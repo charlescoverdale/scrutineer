@@ -1,0 +1,9 @@
+^data-raw$
+^\.gitignore$
+^scrutineer\.Rcheck$
+^scrutineer_.*\.tar\.gz$
+^\.\.\.?Rcheck$
+^vignettes/.*\.Rmd\.orig$
+^vignettes/precompute\.R$
+^\.[^/]+$
+^vignettes/articles$

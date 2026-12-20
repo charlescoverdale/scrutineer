@@ -1,0 +1,186 @@
+#' Tidy a distribution of preferences
+#'
+#' Converts a distribution of preferences into one row per candidate per
+#' count. Accepts the output of `readaec::get_dop()` as it comes, the bundled
+#' [aec_dop] data, or any data frame with the columns listed below, such as a
+#' state electoral commission's results.
+#'
+#' Count 0 holds first preferences. At each later count one candidate is
+#' excluded and their ballots are passed on. Rows for candidates excluded at
+#' an earlier count are dropped, so each count holds the candidates still in
+#' plus the one excluded at that count.
+#'
+#' @param x A data frame. Either the output of `readaec::get_dop()`, or a
+#'   data frame with columns `division`, `count`, `candidate` and `votes`, and
+#'   optionally `year`, `state`, `party`, `group`, `transfer` and `elected`.
+#' @param groups Party groups used to fill the `group` column when `x` has
+#'   none. See [sc_party_groups()].
+#'
+#' @return A data frame with one row per candidate per count and columns
+#'   `year`, `state`, `division`, `count`, `candidate`, `party`, `group`,
+#'   `votes`, `transfer`, `share` (percent of the votes in the count at that
+#'   stage), `remaining` (candidates still in after the count), `excluded`
+#'   (`TRUE` for the candidate excluded at that count) and `elected`.
+#' @export
+#' @examples
+#' st <- sc_stages(aec_dop[aec_dop$year == 2025 & aec_dop$division == "Richmond", ])
+#' st[st$count == max(st$count) - 1, c("candidate", "party", "share")]
+sc_stages <- function(x, groups = sc_party_groups()) {
+  if (!is.data.frame(x)) stop("`x` must be a data frame.", call. = FALSE)
+  if ("calculationtype" %in% names(x)) x <- from_aec_dop(x)
+
+  need <- c("division", "count", "candidate", "votes")
+  miss <- setdiff(need, names(x))
+  if (length(miss)) {
+    stop("`x` is missing column(s): ", paste(miss, collapse = ", "), ".",
+         call. = FALSE)
+  }
+  x <- as.data.frame(x, stringsAsFactors = FALSE)
+  if (!"year" %in% names(x)) x$year <- NA_integer_
+  if (!"state" %in% names(x)) x$state <- NA_character_
+  if (!"party" %in% names(x)) x$party <- NA_character_
+  if (!"transfer" %in% names(x)) x$transfer <- NA_real_
+  if (!"elected" %in% names(x)) x$elected <- NA
+  if (!"group" %in% names(x)) x$group <- sc_group(x$party, groups)
+
+  x$count <- as.integer(x$count)
+  x$votes <- as.numeric(x$votes)
+  x$transfer[x$count == 0 & is.na(x$transfer)] <- 0
+  x$excluded <- x$count > 0 & x$votes == 0 & !is.na(x$transfer) & x$transfer < 0
+  keep <- x$count == 0 | x$votes > 0 | x$excluded
+  x <- x[keep, , drop = FALSE]
+
+  key <- contest_key(x)
+  stage <- paste(key, x$count, sep = "\r")
+  tot <- stats::ave(x$votes, stage, FUN = sum)
+  x$share <- ifelse(tot > 0, 100 * x$votes / tot, NA_real_)
+  x$remaining <- as.integer(stats::ave(
+    as.numeric(x$count == 0 | x$votes > 0), stage, FUN = sum
+  ))
+
+  x <- x[order(x$year, x$division, x$count, -x$votes), , drop = FALSE]
+  cols <- c("year", "state", "division", "count", "candidate", "party",
+            "group", "votes", "transfer", "share", "remaining", "excluded",
+            "elected")
+  out <- x[, cols]
+  rownames(out) <- NULL
+  out
+}
+
+#' The n-candidate-preferred count
+#'
+#' Returns each seat's vote at the stage of the count when exactly `n`
+#' candidates remain. `n = 2` is the two-candidate-preferred count the AEC
+#' publishes. `n = 3` is the last three, the stage at which a three-way
+#' contest is decided.
+#'
+#' @param x A data frame of count stages, from [sc_stages()] or [sc_count()].
+#' @param n Number of remaining candidates. Seats that never had exactly `n`
+#'   candidates in the count are dropped.
+#'
+#' @return The rows of `x` for the candidates still in at that stage, with a
+#'   `rank` column (1 is the leader).
+#' @export
+#' @examples
+#' st <- sc_stages(aec_dop[aec_dop$year == 2025, ])
+#' last3 <- sc_ncp(st, 3)
+#' head(last3[, c("division", "candidate", "party", "share", "rank")])
+sc_ncp <- function(x, n = 3) {
+  x <- as_stages(x)
+  n <- as.integer(n)
+  if (length(n) != 1 || is.na(n) || n < 1) {
+    stop("`n` must be a single positive whole number.", call. = FALSE)
+  }
+  at <- x$remaining == n & (x$count == 0 | x$votes > 0) & !x$excluded
+  key <- contest_key(x)
+  first <- stats::ave(ifelse(at, x$count, Inf), key, FUN = min)
+  out <- x[at & x$count == first, , drop = FALSE]
+  okey <- contest_key(out)
+  out$rank <- as.integer(stats::ave(-out$votes, okey,
+                                    FUN = function(v) rank(v, ties.method = "first")))
+  out <- out[order(out$year, out$division, out$rank), , drop = FALSE]
+  rownames(out) <- NULL
+  out
+}
+
+#' Preference transfers at each exclusion
+#'
+#' Turns count stages into one row per exclusion per recipient: the ballots
+#' of the excluded candidate (the bundle) and how many went to each candidate
+#' still in the count. These are the observations [sc_flows()] learns from.
+#'
+#' @param x A data frame of count stages, from [sc_stages()].
+#'
+#' @return A data frame with columns `year`, `division`, `count`, `from`,
+#'   `from_party`, `from_group`, `to`, `to_party`, `to_group`, `votes` (ballots
+#'   transferred), `bundle` (all ballots of the excluded candidate) and `share`
+#'   (percent of the bundle). Ballots that exhausted under optional
+#'   preferential voting are the gap between `bundle` and the sum of `votes`.
+#' @export
+#' @examples
+#' tr <- sc_transfers(sc_stages(aec_dop[aec_dop$year == 2025, ]))
+#' head(tr[tr$from_group == "GRN", c("division", "to", "to_group", "share")])
+sc_transfers <- function(x) {
+  x <- as_stages(x)
+  x$stage <- paste(contest_key(x), x$count, sep = "\r")
+  from <- x[x$excluded, c("stage", "year", "division", "count", "candidate",
+                          "party", "group", "transfer")]
+  names(from)[5:8] <- c("from", "from_party", "from_group", "bundle")
+  from$bundle <- -from$bundle
+  to <- x[x$count > 0 & !x$excluded, c("stage", "candidate", "party", "group",
+                                       "transfer")]
+  names(to)[2:5] <- c("to", "to_party", "to_group", "votes")
+  out <- merge(from, to, by = "stage", sort = FALSE)
+  out$share <- ifelse(out$bundle > 0, 100 * out$votes / out$bundle, NA_real_)
+  out <- out[order(out$year, out$division, out$count, -out$votes),
+             c("year", "division", "count", "from", "from_party",
+               "from_group", "to", "to_party", "to_group", "votes",
+               "bundle", "share")]
+  rownames(out) <- NULL
+  out
+}
+
+# Internal -------------------------------------------------------------------
+
+from_aec_dop <- function(x) {
+  names(x) <- tolower(names(x))
+  if (!"division" %in% names(x) && "divisionnm" %in% names(x)) {
+    x$division <- x$divisionnm
+  }
+  if (!"state" %in% names(x) && "stateab" %in% names(x)) x$state <- x$stateab
+  if (!"party" %in% names(x) && "partyab" %in% names(x)) x$party <- x$partyab
+  if (!"given_name" %in% names(x) && "givennm" %in% names(x)) {
+    x$given_name <- x$givennm
+  }
+  if (!"year" %in% names(x)) x$year <- NA_integer_
+  x$candidate <- trimws(paste(x$given_name, x$surname))
+  x$count <- x$countnumber
+
+  pc <- x[x$calculationtype == "Preference Count", ]
+  tc <- x[x$calculationtype == "Transfer Count",
+          c("year", "division", "count", "candidate", "calculationvalue")]
+  names(tc)[5] <- "transfer"
+  pc$votes <- pc$calculationvalue
+  out <- merge(
+    pc[, c("year", "state", "division", "count", "ballotposition",
+           "candidate", "party", "votes", "elected")],
+    tc, by = c("year", "division", "count", "candidate"), all.x = TRUE
+  )
+  out$elected <- out$elected %in% c("Y", "#", TRUE)
+  out
+}
+
+as_stages <- function(x) {
+  need <- c("division", "count", "candidate", "votes", "group", "remaining",
+            "excluded")
+  if (!is.data.frame(x) || !all(need %in% names(x))) {
+    x <- sc_stages(x)
+  }
+  if (!"year" %in% names(x)) x$year <- NA_integer_
+  x
+}
+
+contest_key <- function(x) {
+  yr <- if ("year" %in% names(x)) x$year else NA
+  paste(yr, x$division, sep = "\r")
+}

@@ -1,0 +1,145 @@
+#' Replay a preferential count
+#'
+#' Runs a full preferential count from first preference votes, or from any
+#' later stage of a count, passing each excluded candidate's ballots on with
+#' a flow model from [sc_flows()]. The lowest candidate is excluded at each
+#' count until `to` candidates remain.
+#'
+#' Use it to estimate counts the electoral commission never conducted: the
+#' last three at a polling booth, a seat on new boundaries, or a seat after a
+#' swing in first preferences.
+#'
+#' @param x A data frame with one row per candidate per seat and columns
+#'   `division`, `candidate` and `votes`, plus `party` or `group`, and
+#'   optionally `year` and `state`. If `x` holds several counts per seat (for
+#'   example the output of [sc_stages()]), the replay starts from each seat's
+#'   first count, using the candidates still in at that count.
+#' @param flows An `sc_flows` object from [sc_flows()].
+#' @param to Number of candidates left when the count stops. The default, 2,
+#'   gives the two-candidate-preferred count.
+#' @param exhaust Share of each bundle that exhausts instead of transferring,
+#'   for optional preferential voting (as in New South Wales). A single
+#'   number, or a vector named by group. Federal elections use full
+#'   preferential voting, so the default is 0.
+#' @param groups Party groups used when `x` has a `party` column but no
+#'   `group` column. See [sc_party_groups()].
+#'
+#' @return A data frame of count stages in the format of [sc_stages()].
+#'   Votes are fractional because transfers follow estimated proportions.
+#'   `elected` marks the leader at the final count when `to` is 2.
+#' @export
+#' @examples
+#' fl <- sc_flows(sc_stages(aec_dop[aec_dop$year == 2025, ]))
+#' seat <- data.frame(
+#'   division = "Example",
+#'   candidate = c("Labor", "Liberal", "Greens", "One Nation", "Independent"),
+#'   group = c("ALP", "LIB", "GRN", "ON", "IND"),
+#'   votes = c(30, 32, 18, 12, 8)
+#' )
+#' res <- sc_count(seat, fl)
+#' res[res$count == max(res$count), c("candidate", "share", "elected")]
+sc_count <- function(x, flows, to = 2, exhaust = 0,
+                     groups = sc_party_groups()) {
+  check_flows(flows)
+  if (!is.data.frame(x)) stop("`x` must be a data frame.", call. = FALSE)
+  need <- c("division", "candidate", "votes")
+  miss <- setdiff(need, names(x))
+  if (length(miss)) {
+    stop("`x` is missing column(s): ", paste(miss, collapse = ", "), ".",
+         call. = FALSE)
+  }
+  if (!"group" %in% names(x)) {
+    if (!"party" %in% names(x)) {
+      stop("`x` needs a `party` or a `group` column.", call. = FALSE)
+    }
+    x$group <- sc_group(x$party, groups)
+  }
+  to <- as.integer(to)
+  if (length(to) != 1 || is.na(to) || to < 1) {
+    stop("`to` must be a single positive whole number.", call. = FALSE)
+  }
+  if (!"year" %in% names(x)) x$year <- NA_integer_
+  if (!"state" %in% names(x)) x$state <- NA_character_
+  if (!"party" %in% names(x)) x$party <- NA_character_
+  if (!"count" %in% names(x)) x$count <- 0L
+
+  key <- contest_key(x)
+  start <- stats::ave(x$count, key, FUN = min)
+  live <- x$count == start
+  if ("excluded" %in% names(x)) live <- live & !x$excluded
+  if ("remaining" %in% names(x)) live <- live & (x$votes > 0 | x$count == 0)
+  x <- x[live, , drop = FALSE]
+
+  pieces <- lapply(split(x, contest_key(x), drop = TRUE), function(s) {
+    res <- run_count(s$votes, s$group, flows, to, exhaust)
+    stages_frame(s, res, to)
+  })
+  out <- do.call(rbind, pieces)
+  out <- out[order(out$year, out$division, out$count, -out$votes), ]
+  rownames(out) <- NULL
+  out
+}
+
+# Internal -------------------------------------------------------------------
+
+run_count <- function(votes, groups, flows, to, exhaust = 0) {
+  n <- length(votes)
+  votes <- as.numeric(votes)
+  alive <- rep(TRUE, n)
+  vhist <- list(votes)
+  thist <- list(rep(0, n))
+  out_at <- rep(NA_integer_, n)
+  k <- 0L
+  while (sum(alive) > to) {
+    k <- k + 1L
+    cand <- which(alive)
+    i <- cand[which.min(votes[cand])]
+    rec <- setdiff(cand, i)
+    p <- flow_weights(flows, groups[i], groups[rec])
+    p <- p / sum(p)
+    ex <- exhaust_rate(exhaust, groups[i])
+    tr <- rep(0, n)
+    tr[rec] <- votes[i] * (1 - ex) * p
+    tr[i] <- -votes[i]
+    votes <- votes + tr
+    alive[i] <- FALSE
+    out_at[i] <- k
+    vhist[[k + 1L]] <- votes
+    thist[[k + 1L]] <- tr
+  }
+  list(votes = do.call(cbind, vhist), transfer = do.call(cbind, thist),
+       out_at = out_at)
+}
+
+exhaust_rate <- function(exhaust, group) {
+  if (is.null(names(exhaust))) return(exhaust[1])
+  e <- exhaust[group]
+  if (is.na(e)) 0 else unname(e)
+}
+
+stages_frame <- function(s, res, to) {
+  n <- nrow(s)
+  n_counts <- ncol(res$votes)
+  base <- if ("count" %in% names(s)) min(s$count) else 0L
+  rows <- lapply(seq_len(n_counts), function(j) {
+    k <- j - 1L
+    keep <- is.na(res$out_at) | res$out_at >= k
+    v <- res$votes[keep, j]
+    data.frame(
+      year = s$year[keep], state = s$state[keep], division = s$division[keep],
+      count = base + k, candidate = s$candidate[keep], party = s$party[keep],
+      group = s$group[keep], votes = v, transfer = res$transfer[keep, j],
+      share = 100 * v / sum(v),
+      remaining = sum(is.na(res$out_at) | res$out_at > k),
+      excluded = !is.na(res$out_at[keep]) & res$out_at[keep] == k,
+      elected = NA, stringsAsFactors = FALSE
+    )
+  })
+  out <- do.call(rbind, rows)
+  if (to <= 2) {
+    last <- out$count == max(out$count) & !out$excluded
+    win <- which(last)[which.max(out$votes[last])]
+    out$elected <- out$candidate == out$candidate[win]
+  }
+  out
+}

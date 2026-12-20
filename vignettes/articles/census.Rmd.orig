@@ -1,0 +1,278 @@
+---
+title: "The Census behind every booth"
+output: rmarkdown::html_vignette
+---
+
+<!-- Source file. Edit this, then run Rscript vignettes/precompute.R from the
+     package root to rebuild census.Rmd and its figures. -->
+
+```{r setup, include = FALSE}
+ink    <- "#1d2733"
+muted  <- "#6b7684"
+accent <- "#1f5c99"
+warm   <- "#c4442f"
+grid   <- "#e8ebef"
+light  <- "#b5bcc5"
+party_col <- c(ALP = warm, COAL = accent, GRN = "#5e8c31", IND = "#2f8f8a",
+               ON = "#d08a2e", OTH = "#9aa3ad")
+party_name <- c(ALP = "Labor", COAL = "Coalition", GRN = "Greens",
+                IND = "Independents", ON = "One Nation", OTH = "Others")
+`%||%` <- function(a, b) if (is.null(a)) b else a
+theme_showcase <- function(base = 11) {
+  ggplot2::theme_minimal(base_size = base, base_family = "Lato") +
+    ggplot2::theme(
+      plot.title = ggplot2::element_text(face = "bold", size = ggplot2::rel(1.35),
+                                         colour = ink, margin = ggplot2::margin(b = 4)),
+      plot.subtitle = ggplot2::element_text(colour = muted, lineheight = 1.15,
+                                            margin = ggplot2::margin(b = 14)),
+      plot.caption = ggplot2::element_text(colour = muted, size = ggplot2::rel(0.75),
+                                           hjust = 0, margin = ggplot2::margin(t = 12)),
+      plot.title.position = "plot", plot.caption.position = "plot",
+      axis.text = ggplot2::element_text(colour = muted),
+      axis.title = ggplot2::element_text(colour = muted, size = ggplot2::rel(0.85)),
+      panel.grid.minor = ggplot2::element_blank(),
+      panel.grid.major = ggplot2::element_line(colour = grid, linewidth = 0.4),
+      legend.position = "none",
+      plot.background = ggplot2::element_rect(fill = "white", colour = NA),
+      plot.margin = ggplot2::margin(18, 22, 14, 18)
+    )
+}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 4.5,
+  fig.align = "center", fig.path = "figures/census-", dev = "ragg_png",
+  dpi = 200, out.width = "100%", warning = FALSE, message = FALSE,
+  error = FALSE
+)
+knitr::knit_hooks$set(plot = function(x, options) {
+  sprintf('\n<img src="%s" alt="%s" width="100%%" />\n', x,
+          htmltools::htmlEscape(options$fig.alt %||% "", attribute = TRUE))
+})
+library(ggplot2)
+src <- "Source: AEC votes by SA1 and polling place results, 2025; ABS Census 2021 DataPacks; scrutineer."
+```
+
+```{r compute, include = FALSE}
+library(scrutineer)
+fmt <- function(x, d = 0) formatC(x, format = "f", digits = d)
+b <- booth_census
+b$COAL <- b$fp_lib + b$fp_nat
+b$ALP <- b$fp_alp; b$GRN <- b$fp_grn; b$ON <- b$fp_on; b$IND <- b$fp_ind
+
+# Ten groups of booths with equal numbers of votes, ranked by a Census measure.
+by_tenth <- function(measure, parties = c("ALP", "COAL", "GRN", "ON", "IND")) {
+  d <- b[!is.na(b[[measure]]), ]
+  d <- d[order(d[[measure]]), ]
+  d$tenth <- pmin(10, ceiling(10 * cumsum(d$formal) / sum(d$formal)))
+  out <- do.call(rbind, lapply(parties, function(p) {
+    data.frame(tenth = 1:10, party = p,
+               share = as.numeric(tapply(d[[p]] * d$formal, d$tenth, sum) /
+                                    tapply(d$formal, d$tenth, sum)))
+  }))
+  attr(out, "range") <- tapply(d[[measure]], d$tenth, function(x) range(x))
+  attr(out, "mid") <- as.numeric(tapply(d[[measure]] * d$formal, d$tenth, sum) /
+                                   tapply(d$formal, d$tenth, sum))
+  out
+}
+edu <- by_tenth("degree")
+lang <- by_tenth("other_language")
+at <- function(d, p, t) d$share[d$party == p & d$tenth == t]
+
+# The last three in every seat, against the seat's Census profile.
+st <- sc_stages(aec_dop[aec_dop$year == 2025, ])
+n3 <- sc_ncp(st, 3)
+third <- n3[n3$rank == 3, c("division", "group", "share")]
+names(third) <- c("division", "third_group", "third_share")
+seats <- merge(division_census, third, by = "division")
+fin <- st[st$count == ave(st$count, st$division, FUN = max), ]
+fin <- fin[order(fin$division, -fin$votes), ]
+fin <- fin[!duplicated(fin$division), ]
+win <- ifelse(fin$group %in% c("LIB", "NAT"), "COAL",
+              ifelse(fin$group %in% c("ALP", "GRN", "IND", "ON"), fin$group, "OTH"))
+seats$winner <- win[match(seats$division, fin$division)]
+seats$three_way <- seats$third_share >= 25
+tw <- seats[seats$three_way, ]
+low <- tw[tw$degree < 20, ]
+high <- tw[tw$degree >= 30, ]
+mid_n <- sum(seats$degree >= 20 & seats$degree < 30)
+mid_tw <- sum(seats$three_way & seats$degree >= 20 & seats$degree < 30)
+```
+
+Every polling place in Australia now comes with a Census profile. The AEC
+publishes, for each of the country's 60,000 Statistical Area 1 neighbourhoods,
+how many of its voters voted at each polling place. Join that to the 2021
+Census and every booth gets a description of the people who actually voted
+there: how many hold a degree, how many speak a language other than English
+at home, how old they are, whether they rent.
+
+scrutineer builds that join and bundles it for the 2025 federal election as
+`booth_census`: `r format(nrow(b), big.mark = ",")` polling places and pre-poll
+centres, each with its first-preference result and thirteen Census measures.
+The first thing it shows is how sharply the vote now splits on education.
+
+```{r hero, echo = FALSE, fig.alt = sprintf("Line chart of 2025 first-preference vote by tenth of booths ranked by the share of voters with a university degree. One Nation falls from %s per cent in the least degree-educated tenth to %s per cent in the most; the Greens rise from %s to %s per cent; independents jump to %s per cent in the top tenth.", fmt(at(edu, 'ON', 1)), fmt(at(edu, 'ON', 10)), fmt(at(edu, 'GRN', 1)), fmt(at(edu, 'GRN', 10)), fmt(at(edu, 'IND', 10)))}
+lab <- edu[edu$tenth == 10, ]
+lab$y <- lab$share
+lab$y[lab$party == "COAL"] <- lab$y[lab$party == "COAL"] - 1.2
+lab$y[lab$party == "ALP"] <- lab$y[lab$party == "ALP"] + 1.2
+ggplot(edu, aes(tenth, share, colour = party)) +
+  geom_line(linewidth = 1.1) +
+  geom_point(data = edu[edu$tenth %in% c(1, 10), ], size = 2.4) +
+  geom_text(data = lab, aes(y = y, label = sprintf("%s %s%%", party_name[party], fmt(share))),
+            hjust = 0, nudge_x = 0.25, size = 3.4, family = "Lato", fontface = "bold") +
+  scale_colour_manual(values = party_col) +
+  scale_x_continuous(breaks = c(1, 10), labels = c(sprintf("Fewest graduates\n(%s%% of voters)", fmt(attr(edu, "mid")[1])),
+                                                    sprintf("Most graduates\n(%s%%)", fmt(attr(edu, "mid")[10]))),
+                     limits = c(1, 12.2), expand = expansion(add = c(0.3, 0))) +
+  scale_y_continuous(labels = function(x) paste0(x, "%"), limits = c(0, NA)) +
+  labs(title = sprintf("One Nation's vote falls from %s%% to %s%% across the education divide",
+                       fmt(at(edu, "ON", 1)), fmt(at(edu, "ON", 10))),
+       subtitle = "First-preference vote, 2025, by tenth of booths ranked by the share of voters with a university degree",
+       x = NULL, y = NULL, caption = src) +
+  theme_showcase() +
+  theme(axis.text.x = element_text(colour = ink, lineheight = 1.1))
+```
+
+In the tenth of booths whose voters are least likely to hold a degree, One
+Nation won `r fmt(at(edu, "ON", 1))`% of first preferences and the Greens
+`r fmt(at(edu, "GRN", 1))`%. In the most educated tenth, the Greens won
+`r fmt(at(edu, "GRN", 10))`% and One Nation `r fmt(at(edu, "ON", 10))`%.
+Independents, almost all of them teals at that end, took
+`r fmt(at(edu, "IND", 10))`%. Labor's vote rises with education until the
+very top, where it falls back as the teals take over. The Coalition's falls
+gently across the whole range.
+
+## Language at home
+
+```{r language, echo = FALSE, fig.alt = sprintf("Line chart of 2025 first-preference vote by tenth of booths ranked by the share of voters who speak a language other than English at home. Labor rises from %s to %s per cent and the Coalition falls from %s to %s per cent.", fmt(at(lang, 'ALP', 1)), fmt(at(lang, 'ALP', 10)), fmt(at(lang, 'COAL', 1)), fmt(at(lang, 'COAL', 10)))}
+lg <- lang[lang$party %in% c("ALP", "COAL", "GRN", "ON"), ]
+lab <- lg[lg$tenth == 10, ]
+lab$y <- lab$share
+lab$y[lab$party == "GRN"] <- lab$y[lab$party == "GRN"] + 0.8
+lab$y[lab$party == "ON"] <- lab$y[lab$party == "ON"] - 0.8
+ggplot(lg, aes(tenth, share, colour = party)) +
+  geom_line(linewidth = 1.1) +
+  geom_point(data = lg[lg$tenth %in% c(1, 10), ], size = 2.4) +
+  geom_text(data = lab, aes(y = y, label = sprintf("%s %s%%", party_name[party], fmt(share))),
+            hjust = 0, nudge_x = 0.25, size = 3.4, family = "Lato", fontface = "bold") +
+  scale_colour_manual(values = party_col) +
+  scale_x_continuous(breaks = c(1, 10), labels = c(sprintf("Most English-only\n(%s%% other language)", fmt(attr(lang, "mid")[1])),
+                                                    sprintf("Least English-only\n(%s%%)", fmt(attr(lang, "mid")[10]))),
+                     limits = c(1, 12.2), expand = expansion(add = c(0.3, 0))) +
+  scale_y_continuous(labels = function(x) paste0(x, "%"), limits = c(0, NA)) +
+  labs(title = sprintf("Labor's vote doubles where English is not the language at home"),
+       subtitle = "First-preference vote, 2025, by tenth of booths ranked by the share of voters using another language at home",
+       x = NULL, y = NULL, caption = src) +
+  theme_showcase() +
+  theme(axis.text.x = element_text(colour = ink, lineheight = 1.1))
+```
+
+Language cuts the other way. Labor's first-preference vote runs from
+`r fmt(at(lang, "ALP", 1))`% in the most English-only booths to
+`r fmt(at(lang, "ALP", 10))`% where a language other than English is most
+common at home; the Coalition's falls from `r fmt(at(lang, "COAL", 1))`% to
+`r fmt(at(lang, "COAL", 10))`%. The two measures are not the same divide.
+Western Sydney is multilingual and has few graduates; the inner suburbs of
+Melbourne and Brisbane have many graduates and speak mostly English.
+
+## Three-way contests sit at both ends
+
+The education divide explains where the three-way contests are, and why
+they come in two kinds.
+
+```{r threeway, echo = FALSE, fig.height = 4.8, fig.alt = sprintf("Scatter plot of the 150 seats at the 2025 federal election, with the share of voters holding a degree on the horizontal axis and the vote of the third-placed candidate when three were left on the vertical axis. Of the %d seats where the third candidate held 25 per cent or more, %d are seats where fewer than a fifth of voters hold a degree, such as %s, and %d where 30 per cent or more do, such as %s.", nrow(tw), nrow(low), paste(head(low$division[order(low$degree)], 3), collapse = ', '), nrow(high), paste(head(high$division[order(-high$degree)], 3), collapse = ', '))}
+ggplot(seats, aes(degree, third_share)) +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 25, ymax = Inf, fill = "#f3f5f8") +
+  annotate("text", x = 34.5, y = 33.2, label = "Three-way contests:\nthird place on 25% or more",
+           hjust = 0.5, vjust = 1, colour = muted, size = 3.1, family = "Lato", lineheight = 0.95) +
+  geom_point(data = seats[!seats$three_way, ], colour = light, size = 1.9) +
+  geom_point(data = tw, aes(colour = third_group), size = 2.8) +
+  ggrepel::geom_text_repel(data = tw, aes(label = division, colour = third_group),
+                           size = 3.1, family = "Lato", seed = 1, min.segment.length = 0,
+                           box.padding = 0.45, point.padding = 0.25, segment.size = 0.3, max.overlaps = Inf,
+                           show.legend = FALSE) +
+  scale_colour_manual(values = c(party_col, LIB = accent, NAT = "#7d9fc4"),
+                      breaks = c("ALP", "LIB", "NAT", "GRN", "IND", "ON"),
+                      labels = c("Labor", "Liberal", "National", "Greens", "Independent", "One Nation"),
+                      name = "Third place:") +
+  scale_x_continuous(labels = function(x) paste0(x, "%"), limits = c(5, 57)) +
+  scale_y_continuous(labels = function(x) paste0(x, "%"), limits = c(NA, 33.5)) +
+  labs(title = "Three-way contests sit at both ends of the education divide",
+       subtitle = "Each 2025 seat: vote of the third-placed candidate when three were left, against its voters' degree share",
+       x = "Voters with a university degree", y = "Third place at the last three",
+       caption = src) +
+  theme_showcase() +
+  theme(legend.position = "top", legend.justification = "left",
+        legend.text = element_text(colour = ink), legend.title = element_text(colour = muted))
+```
+
+`r nrow(tw)` seats in 2025 had a third candidate still holding a quarter of
+the vote when three were left. `r nrow(low)` of them are seats where fewer
+than one voter in five holds a degree, all outside the capitals' inner
+suburbs, where the third candidate was an independent, a National or One
+Nation (`r paste(head(low$division[order(low$degree)], 4), collapse = ", ")`).
+`r nrow(high)` are seats where 30% or more do, contests between Labor, the
+Liberals and the Greens or a teal
+(`r paste(head(high$division[order(-high$degree)], 4), collapse = ", ")`). In
+the middle, where between 20% and 30% of voters hold a degree, only
+`r mid_tw` of `r mid_n` seats were three-way contests. The middle is where the
+old Labor-versus-Coalition contest survives.
+
+## Every seat on two axes
+
+```{r map, echo = FALSE, fig.height = 4.8, fig.alt = "Scatter plot of the 150 seats at the 2025 federal election by the share of voters holding a degree and the share using a language other than English at home, coloured by the winning party. Labor seats spread across the multilingual side; Coalition seats cluster where both shares are low; Greens and independent seats sit where degree shares are high."}
+lbl <- seats[seats$division %in% c("Melbourne", "Wentworth", "Kooyong", "Ryan", "Bradfield", "Fowler", "Blaxland", "Flynn", "Werriwa", "Calwell"), ]
+ggplot(seats, aes(degree, other_language, colour = winner)) +
+  geom_point(size = 2.4, alpha = 0.9) +
+  ggrepel::geom_text_repel(data = lbl, aes(label = division), size = 3.1, family = "Lato",
+                           seed = 2, box.padding = 0.5, point.padding = 0.3,
+                           min.segment.length = 0, segment.size = 0.3, show.legend = FALSE) +
+  scale_colour_manual(values = party_col, labels = party_name, name = NULL) +
+  scale_x_continuous(labels = function(x) paste0(x, "%")) +
+  scale_y_continuous(labels = function(x) paste0(x, "%")) +
+  labs(title = "The 2025 map has two axes, not one",
+       subtitle = "Each seat by its voters' degree share and share using another language at home, coloured by the winner",
+       x = "Voters with a university degree", y = "Voters using another language at home", caption = src) +
+  theme_showcase() +
+  theme(legend.position = "top", legend.justification = "left",
+        legend.text = element_text(colour = ink))
+```
+
+The Coalition's 2025 seats sit in the bottom-left corner: few graduates, few
+second languages. Labor holds almost everything up the multilingual side.
+Greens and independents hold the far right, where graduates dominate. A seat's
+place on these two axes says a lot about which three-way contest it is
+likely to have.
+
+## How the profiles are built
+
+Each booth's profile is a voter-weighted average of the SA1s its voters came
+from, using the AEC's count of votes by SA1. That matters most for pre-poll
+centres, which now take about two in five votes and draw from across a city:
+a pre-poll centre gets the profile of the people who voted there, not of its
+street.
+
+Three cautions. These are relationships between places, not people: a booth
+full of graduates voting Green does not prove that the graduates did. The
+Census is from 2021, four years before the election; where voters live in
+suburbs built since, their SA1 had few residents at the Census, and the
+`matched` column records how much of a booth's vote has a usable profile.
+And the AEC's 2019 and 2022 SA1 files use 2016 boundaries, so for now the
+bundled data cover 2025 only.
+
+## Do it yourself
+
+```r
+library(scrutineer)
+
+# Bundled: every 2025 polling place, its result and its Census profile.
+lm(fp_on ~ degree + trade + age_65_plus + other_language,
+   data = booth_census, weights = formal)
+
+# Every 2025 seat's profile, on the 2025 boundaries.
+division_census[order(-division_census$degree), c("division", "degree", "other_language")]
+
+# Build it yourself (about 390 MB of downloads, cached).
+census <- sc_census()
+votes  <- sc_sa1_votes(2025)
+booths <- sc_catchments(votes, census)
+```
