@@ -102,9 +102,6 @@ All CC BY 4.0 (AEC, ABS), so everything runs offline.
 * [readaec](https://github.com/charlescoverdale/readaec) downloads AEC
   results for every federal election since 2007, including the booth-level
   results and distributions of preferences scrutineer reads.
-* [eechidna](https://github.com/jforbes14/eechidna) bundles federal results
-  from 2001 to 2022 with Census data apportioned to divisions. scrutineer
-  goes down to the polling place, and adds the preference count.
 
 ## Limitations
 

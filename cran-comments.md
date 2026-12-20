@@ -3,13 +3,15 @@
 0 errors | 0 warnings | 1 note
 
 * This is a new submission.
-* The ORCID URL in the package help page returns 403 to automated URL
-  checks; it resolves in a browser.
+* "DataPacks", flagged as possibly misspelled, is the name of the
+  Australian Bureau of Statistics' Census product.
+* On macOS the ORCID URL in the package help page returned 403 to the
+  automated URL check; it resolves in a browser.
 
 ## Test environments
 
 * local macOS, R 4.5.2
-* win-builder, R-devel
+* win-builder, R-devel (2026-12-18 r91115 ucrt): 1 NOTE, as above
 
 ## Notes for the reviewer
 

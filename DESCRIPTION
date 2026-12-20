@@ -7,7 +7,9 @@ Authors@R:
            comment = c(ORCID = "0009-0005-0405-6153"))
 Description: Tools for the full preferential count used in Australian lower
     house elections. Estimates party-to-party preference flows from published
-    distributions of preferences, replays a count from any set of first
+    distributions of preferences with a Luce choice model, fitted by the
+    minorisation-maximisation algorithm of Hunter (2004)
+    <doi:10.1214/aos/1079120141>, replays a count from any set of first
     preference votes, and measures how close each seat came to a different
     winner at every exclusion, not only at the final two-candidate count.
     Links each polling place to the Census through the Australian
