@@ -27,7 +27,7 @@ Full documentation: **[charlescoverdale.github.io/scrutineer](https://charlescov
 | :-- | :-- |
 | [The margin that matters](https://charlescoverdale.github.io/scrutineer/articles/margins.html) | Nine 2025 seats were closer than their published margin, and how well flows from past elections replay the next one |
 | [The Census behind every booth](https://charlescoverdale.github.io/scrutineer/articles/census.html) | The education divide in the 2025 vote, and why three-way contests sit at both ends of it |
-| [The 2025 federal election, counted with Victoria's preferences](https://charlescoverdale.github.io/scrutineer/articles/victoria.html) | Same first preferences, Victoria's 2026 preference flows: ten seats change hands |
+| [The 2025 federal election, counted with Victoria's preferences](https://charlescoverdale.github.io/scrutineer/articles/victoria.html) | Same first preferences, Victoria's 2026 preference flows: Labor loses four seats, the Coalition gains |
 
 ## Installation
 
