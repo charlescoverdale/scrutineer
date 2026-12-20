@@ -43,3 +43,21 @@ test_that("a replay of real first preferences mostly finds the real winner", {
   expect_gt(mean(bt$winner_correct), 0.9)
   expect_gt(mean(bt$final_two_correct), 0.9)
 })
+
+test_that("sc_count rejects bad input with clear errors", {
+  fl <- sc_as_flows(matrix(1, 3, 3, dimnames = list(c("ALP", "LIB", "GRN"),
+                                                     c("ALP", "LIB", "GRN"))))
+  seat <- data.frame(division = "X", candidate = c("A", "B", "C"),
+                     group = c("ALP", "LIB", "GRN"), votes = c(40, 35, 25))
+  expect_error(sc_count(seat[0, ], fl), "no rows")
+  bad <- seat
+  bad$votes[2] <- NA
+  expect_error(sc_count(bad, fl), "no missing values")
+  bad$votes[2] <- -1
+  expect_error(sc_count(bad, fl), "non-negative")
+  expect_error(sc_count(seat, fl, exhaust = 2), "between 0 and 1")
+  expect_error(sc_count(seat, fl, exhaust = NA), "between 0 and 1")
+  seat$count <- 0L
+  expect_error(sc_margins(seat[0, ], fl), "no rows")
+  expect_error(sc_backtest(seat[0, ], fl), "no rows")
+})

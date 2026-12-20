@@ -27,6 +27,7 @@
 sc_backtest <- function(x, flows) {
   check_flows(flows)
   x <- as_stages(x)
+  check_rows(x)
   first <- x[x$count == 0, ]
   sim <- sc_count(first, flows, to = 2)
 

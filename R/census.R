@@ -41,9 +41,14 @@
 #' @seealso [sc_sa1_votes()], [sc_catchments()]
 #' @export
 #' @examples
-#' \dontrun{
-#' vic <- sc_census("VIC")
-#' summary(vic$degree)
+#' \donttest{
+#' # The ACT file is about 12 MB; "AUS" is about 380 MB.
+#' op <- options(scrutineer.cache_dir = file.path(tempdir(), "scrutineer"))
+#' try({
+#'   act <- sc_census("ACT")
+#'   summary(act$degree)
+#' })
+#' options(op)
 #' }
 sc_census <- function(state = "AUS", path = NULL, refresh = FALSE) {
   state <- toupper(state)
@@ -168,9 +173,13 @@ census_measures <- function() {
 #' @seealso [sc_census()], [sc_catchments()]
 #' @export
 #' @examples
-#' \dontrun{
-#' v <- sc_sa1_votes(2025)
-#' tapply(v$votes, v$vote_type, sum)
+#' \donttest{
+#' op <- options(scrutineer.cache_dir = file.path(tempdir(), "scrutineer"))
+#' try({
+#'   v <- sc_sa1_votes(2025)
+#'   tapply(v$votes, v$vote_type, sum)
+#' })
+#' options(op)
 #' }
 sc_sa1_votes <- function(year = 2025, refresh = FALSE) {
   urls <- c(
@@ -271,6 +280,9 @@ sc_catchments <- function(votes, census, by = c("polling_place", "division")) {
   }
   measures <- intersect(census_measures(), names(census))
   if (!length(measures)) stop("`census` has no Census measures.", call. = FALSE)
+  if (!nrow(votes) || sum(votes$votes, na.rm = TRUE) <= 0) {
+    stop("`votes` has no votes to profile.", call. = FALSE)
+  }
 
   keys <- if (by == "polling_place") {
     votes <- votes[votes$polling_place_id != 0, , drop = FALSE]
@@ -310,8 +322,13 @@ sc_catchments <- function(votes, census, by = c("polling_place", "division")) {
   out
 }
 
+cache_dir <- function() {
+  getOption("scrutineer.cache_dir",
+            default = tools::R_user_dir("scrutineer", "cache"))
+}
+
 cache_download <- function(url, file, refresh = FALSE) {
-  dir <- tools::R_user_dir("scrutineer", "cache")
+  dir <- cache_dir()
   path <- file.path(dir, file)
   if (file.exists(path) && !refresh) return(path)
   dir.create(dir, recursive = TRUE, showWarnings = FALSE)
@@ -332,4 +349,33 @@ cache_download <- function(url, file, refresh = FALSE) {
   }
   file.rename(tmp, path)
   path
+}
+
+#' Clear the download cache
+#'
+#' [sc_census()] and [sc_sa1_votes()] keep the files they download, so later
+#' calls read them from disk. The Census DataPack for all of Australia is
+#' about 380 MB. `sc_clear_cache()` deletes the files scrutineer downloaded
+#' and nothing else.
+#'
+#' The cache lives in `tools::R_user_dir("scrutineer", "cache")`. Set
+#' `options(scrutineer.cache_dir = )` to use another folder.
+#'
+#' @return The paths of the deleted files, invisibly.
+#' @seealso [sc_census()], [sc_sa1_votes()]
+#' @export
+#' @examples
+#' op <- options(scrutineer.cache_dir = file.path(tempdir(), "scrutineer"))
+#' sc_clear_cache()
+#' options(op)
+sc_clear_cache <- function() {
+  dir <- cache_dir()
+  pattern <- paste0("^(2021_GCP_SA1_for_.*_short-header\\.zip|",
+                    ".*federal-election-votes-sa1.*|",
+                    "polling-place-by-sa1s-.*)(\\.part)?$")
+  files <- list.files(dir, pattern = pattern, full.names = TRUE)
+  unlink(files)
+  message("Removed ", length(files), " cached file",
+          if (length(files) != 1) "s", " from ", dir, ".")
+  invisible(files)
 }

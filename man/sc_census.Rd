@@ -53,9 +53,14 @@ The profiles are meant to be added up, as \code{\link[=sc_catchments]{sc_catchme
 one at a time.
 }
 \examples{
-\dontrun{
-vic <- sc_census("VIC")
-summary(vic$degree)
+\donttest{
+# The ACT file is about 12 MB; "AUS" is about 380 MB.
+op <- options(scrutineer.cache_dir = file.path(tempdir(), "scrutineer"))
+try({
+  act <- sc_census("ACT")
+  summary(act$degree)
+})
+options(op)
 }
 }
 \seealso{

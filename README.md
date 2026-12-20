@@ -48,6 +48,7 @@ m[m$effective_margin < m$tcp_margin,
 | `sc_census()` | 2021 Census profile of every SA1, from the ABS DataPacks |
 | `sc_sa1_votes()` | The AEC's count of votes by SA1 and polling place |
 | `sc_catchments()` | Census profile of the voters at each polling place or division |
+| `sc_clear_cache()` | Delete the Census and SA1 files scrutineer downloaded |
 
 Flows learned from 2016 to 2022 replay 2025 from first preferences with the
 right winner in 145 of 150 seats.

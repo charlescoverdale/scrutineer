@@ -36,11 +36,11 @@ sc_stages <- function(x, groups = sc_party_groups()) {
          call. = FALSE)
   }
   x <- as.data.frame(x, stringsAsFactors = FALSE)
-  if (!"year" %in% names(x)) x$year <- NA_integer_
-  if (!"state" %in% names(x)) x$state <- NA_character_
-  if (!"party" %in% names(x)) x$party <- NA_character_
-  if (!"transfer" %in% names(x)) x$transfer <- NA_real_
-  if (!"elected" %in% names(x)) x$elected <- NA
+  if (!"year" %in% names(x)) x$year <- rep(NA_integer_, nrow(x))
+  if (!"state" %in% names(x)) x$state <- rep(NA_character_, nrow(x))
+  if (!"party" %in% names(x)) x$party <- rep(NA_character_, nrow(x))
+  if (!"transfer" %in% names(x)) x$transfer <- rep(NA_real_, nrow(x))
+  if (!"elected" %in% names(x)) x$elected <- rep(NA, nrow(x))
   if (!"group" %in% names(x)) x$group <- sc_group(x$party, groups)
 
   x$count <- as.integer(x$count)
@@ -152,7 +152,7 @@ from_aec_dop <- function(x) {
   if (!"given_name" %in% names(x) && "givennm" %in% names(x)) {
     x$given_name <- x$givennm
   }
-  if (!"year" %in% names(x)) x$year <- NA_integer_
+  if (!"year" %in% names(x)) x$year <- rep(NA_integer_, nrow(x))
   x$candidate <- trimws(paste(x$given_name, x$surname))
   x$count <- x$countnumber
 
@@ -176,7 +176,7 @@ as_stages <- function(x) {
   if (!is.data.frame(x) || !all(need %in% names(x))) {
     x <- sc_stages(x)
   }
-  if (!"year" %in% names(x)) x$year <- NA_integer_
+  if (!"year" %in% names(x)) x$year <- rep(NA_integer_, nrow(x))
   x
 }
 

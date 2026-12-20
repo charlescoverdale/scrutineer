@@ -94,3 +94,26 @@ test_that("bundled census data hang together", {
   expect_true(all(booth_census$matched > 75))
   expect_true(cor(booth_census$degree, booth_census$fp_grn) > 0.3)
 })
+
+test_that("sc_clear_cache removes only scrutineer's downloads", {
+  dir <- file.path(tempdir(), "sc-cache-test")
+  dir.create(dir, showWarnings = FALSE)
+  on.exit(unlink(dir, recursive = TRUE))
+  ours <- c("2021_GCP_SA1_for_ACT_short-header.zip",
+            "2025-federal-election-votes-sa1-nat.zip",
+            "2022-federal-election-votes-sa1.csv.part",
+            "polling-place-by-sa1s-2019.csv")
+  file.create(file.path(dir, c(ours, "keep-me.csv")))
+  op <- options(scrutineer.cache_dir = dir)
+  on.exit(options(op), add = TRUE)
+  expect_message(gone <- sc_clear_cache(), "Removed 4 cached files")
+  expect_setequal(basename(gone), ours)
+  expect_equal(list.files(dir), "keep-me.csv")
+})
+
+test_that("sc_catchments rejects empty votes", {
+  votes <- data.frame(sa1_7 = character(), polling_place_id = integer(),
+                      division = character(), votes = numeric())
+  census <- data.frame(sa1_7 = "1", degree = 1)
+  expect_error(sc_catchments(votes, census), "no votes")
+})

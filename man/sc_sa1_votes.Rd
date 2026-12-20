@@ -34,9 +34,13 @@ which are counted by polling place, and the Census, which is counted by
 area.
 }
 \examples{
-\dontrun{
-v <- sc_sa1_votes(2025)
-tapply(v$votes, v$vote_type, sum)
+\donttest{
+op <- options(scrutineer.cache_dir = file.path(tempdir(), "scrutineer"))
+try({
+  v <- sc_sa1_votes(2025)
+  tapply(v$votes, v$vote_type, sum)
+})
+options(op)
 }
 }
 \seealso{

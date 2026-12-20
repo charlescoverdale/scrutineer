@@ -58,10 +58,15 @@ sc_count <- function(x, flows, to = 2, exhaust = 0,
   if (length(to) != 1 || is.na(to) || to < 1) {
     stop("`to` must be a single positive whole number.", call. = FALSE)
   }
-  if (!"year" %in% names(x)) x$year <- NA_integer_
-  if (!"state" %in% names(x)) x$state <- NA_character_
-  if (!"party" %in% names(x)) x$party <- NA_character_
-  if (!"count" %in% names(x)) x$count <- 0L
+  if (!is.numeric(exhaust) || !length(exhaust) || anyNA(exhaust) ||
+      any(exhaust < 0 | exhaust > 1)) {
+    stop("`exhaust` must be shares between 0 and 1.", call. = FALSE)
+  }
+  check_rows(x)
+  if (!"year" %in% names(x)) x$year <- rep(NA_integer_, nrow(x))
+  if (!"state" %in% names(x)) x$state <- rep(NA_character_, nrow(x))
+  if (!"party" %in% names(x)) x$party <- rep(NA_character_, nrow(x))
+  if (!"count" %in% names(x)) x$count <- rep(0L, nrow(x))
 
   key <- contest_key(x)
   start <- stats::ave(x$count, key, FUN = min)
@@ -69,6 +74,10 @@ sc_count <- function(x, flows, to = 2, exhaust = 0,
   if ("excluded" %in% names(x)) live <- live & !x$excluded
   if ("remaining" %in% names(x)) live <- live & (x$votes > 0 | x$count == 0)
   x <- x[live, , drop = FALSE]
+  if (!is.numeric(x$votes) || anyNA(x$votes) || any(x$votes < 0)) {
+    stop("`votes` must be non-negative numbers with no missing values.",
+         call. = FALSE)
+  }
 
   pieces <- lapply(split(x, contest_key(x), drop = TRUE), function(s) {
     res <- run_count(s$votes, s$group, flows, to, exhaust)
@@ -142,4 +151,9 @@ stages_frame <- function(s, res, to) {
     out$elected <- out$candidate == out$candidate[win]
   }
   out
+}
+
+check_rows <- function(x) {
+  if (!nrow(x)) stop("`x` has no rows.", call. = FALSE)
+  invisible(x)
 }

@@ -1,6 +1,6 @@
 Package: scrutineer
 Title: Preference Counts and Multi-Cornered Contests in Australian Elections
-Version: 0.0.0.9000
+Version: 0.1.0
 Authors@R:
     person("Charles", "Coverdale", email = "charlesfcoverdale@gmail.com",
            role = c("aut", "cre"),
@@ -37,6 +37,5 @@ Suggests:
     rmarkdown,
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
-VignetteBuilder: knitr
 Roxygen: list(markdown = TRUE)
 Config/roxygen2/version: 8.1.0

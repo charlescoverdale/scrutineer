@@ -49,6 +49,7 @@
 sc_margins <- function(x, flows) {
   check_flows(flows)
   x <- as_stages(x)
+  check_rows(x)
   pieces <- lapply(split(x, contest_key(x), drop = TRUE), seat_margin,
                    flows = flows)
   out <- do.call(rbind, pieces)
