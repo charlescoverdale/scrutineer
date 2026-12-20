@@ -19,7 +19,8 @@ Description: Tools for the full preferential count used in Australian lower
     polling place and division from Australian Bureau of Statistics
     DataPacks <https://www.abs.gov.au/census/find-census-data/datapacks>.
 License: MIT + file LICENSE
-URL: https://github.com/charlescoverdale/scrutineer
+URL: https://charlescoverdale.github.io/scrutineer/,
+    https://github.com/charlescoverdale/scrutineer
 BugReports: https://github.com/charlescoverdale/scrutineer/issues
 Encoding: UTF-8
 Language: en-AU

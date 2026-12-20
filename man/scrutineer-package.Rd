@@ -11,6 +11,7 @@ Tools for the full preferential count used in Australian lower house elections. 
 \seealso{
 Useful links:
 \itemize{
+  \item \url{https://charlescoverdale.github.io/scrutineer/}
   \item \url{https://github.com/charlescoverdale/scrutineer}
   \item Report bugs at \url{https://github.com/charlescoverdale/scrutineer/issues}
 }

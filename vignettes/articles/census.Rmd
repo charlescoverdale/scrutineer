@@ -1,6 +1,8 @@
 ---
 title: "The Census behind every booth"
-output: rmarkdown::html_vignette
+description: >
+  The education divide in the 2025 vote, and why three-way contests sit at
+  both ends of it.
 ---
 
 <!-- Source file. Edit this, then run Rscript vignettes/precompute.R from the

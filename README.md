@@ -1,5 +1,9 @@
 # scrutineer
 
+<!-- badges: start -->
+[![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT) [![Data: CC BY 4.0](https://img.shields.io/badge/data-CC%20BY%204.0-blue.svg)](https://creativecommons.org/licenses/by/4.0/)
+<!-- badges: end -->
+
 Preference counts and multi-cornered contests in Australian elections.
 
 The two-candidate-preferred margin assumes a seat was a contest between the
@@ -12,6 +16,18 @@ each seat came to a different winner at every count.
 At the 2025 federal election Labor held Richmond by a published 10.0 points.
 A shift of 1.6 points from Labor to the Greens at the last three would, on
 2025 flows, have elected the Greens.
+
+![Nine 2025 seats were closer than their published margin: Richmond's published margin was 10.0 points, but a shift of 1.6 points at the last three would have changed the winner.](man/figures/README-margins.png)
+
+## Articles
+
+Full documentation: **[charlescoverdale.github.io/scrutineer](https://charlescoverdale.github.io/scrutineer/)**
+
+| Article | What it covers |
+| :-- | :-- |
+| [The margin that matters](https://charlescoverdale.github.io/scrutineer/articles/margins.html) | Nine 2025 seats were closer than their published margin, and how well flows from past elections replay the next one |
+| [The Census behind every booth](https://charlescoverdale.github.io/scrutineer/articles/census.html) | The education divide in the 2025 vote, and why three-way contests sit at both ends of it |
+| [The 2025 federal election, counted with Victoria's preferences](https://charlescoverdale.github.io/scrutineer/articles/victoria.html) | Same first preferences, Victoria's 2026 preference flows: ten seats change hands |
 
 ## Installation
 
@@ -29,6 +45,8 @@ st <- sc_stages(aec_dop)                 # 2016 to 2025 distributions of prefere
 fl <- sc_flows(st[st$year == 2025, ])    # learn preference flows
 
 sc_split(fl, from = "GRN", to = c("ALP", "LIB"))
+#>   ALP   LIB
+#> 0.828 0.172
 
 m <- sc_margins(st[st$year == 2025, ], fl)
 m[m$effective_margin < m$tcp_margin,
@@ -48,7 +66,7 @@ m[m$effective_margin < m$tcp_margin,
 | `sc_census()` | 2021 Census profile of every SA1, from the ABS DataPacks |
 | `sc_sa1_votes()` | The AEC's count of votes by SA1 and polling place |
 | `sc_catchments()` | Census profile of the voters at each polling place or division |
-| `sc_clear_cache()` | Delete the Census and SA1 files scrutineer downloaded |
+| `sc_clear_cache()` | Deletes the Census and SA1 files scrutineer downloaded |
 
 Flows learned from 2016 to 2022 replay 2025 from first preferences with the
 right winner in 145 of 150 seats.
@@ -66,8 +84,7 @@ lm(fp_on ~ degree + trade + age_65_plus + other_language,
    data = booth_census, weights = formal)
 ```
 
-In the tenth of 2025 booths with the fewest graduates One Nation won 12% of
-first preferences; in the tenth with the most, 2%.
+![One Nation's first-preference vote falls from 12% in the tenth of 2025 booths with the fewest graduates to 2% in the tenth with the most, while the Greens rise from 7% to 19%.](man/figures/README-census.png)
 
 ## Data
 
@@ -78,14 +95,25 @@ first preferences; in the tenth with the most, 2%.
 * `division_census`: the Census profile of each 2025 division, on the 2025
   boundaries.
 
-All CC BY 4.0 (AEC, ABS), so everything runs offline. For other years and
-booth-level results, use [readaec](https://github.com/charlescoverdale/readaec).
+All CC BY 4.0 (AEC, ABS), so everything runs offline.
 
-## Articles
+## Related packages
 
-* *The margin that matters*: nine 2025 seats were closer than their
-  published margin.
-* *The Census behind every booth*: the education divide, and why three-way
-  contests sit at both ends of it.
-* *The 2025 federal election, counted with Victoria's preferences*: same
-  votes, Victoria's 2026 preference flows, ten seats change hands.
+* [readaec](https://github.com/charlescoverdale/readaec) downloads AEC
+  results for every federal election since 2007, including the booth-level
+  results and distributions of preferences scrutineer reads.
+* [eechidna](https://github.com/jforbes14/eechidna) bundles federal results
+  from 2001 to 2022 with Census data apportioned to divisions. scrutineer
+  goes down to the polling place, and adds the preference count.
+
+## Limitations
+
+* Flows are averages for each party group. The model assumes the split
+  between two candidates does not depend on who else is still in the
+  count, so it misses local candidates and how-to-vote cards.
+* Booth profiles describe who voted at a booth, not how any one person
+  voted. Census figures are from 2021, joined to 2025 votes. The ABS
+  perturbs small counts, so SA1 shares with fewer than 20 people behind
+  them are left blank.
+* Bundled data and downloaders cover federal elections. State counts in
+  the same shape still run through `sc_stages()` and the rest.

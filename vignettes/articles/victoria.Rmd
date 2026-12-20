@@ -1,6 +1,8 @@
 ---
 title: "The 2025 federal election, counted with Victoria's preferences"
-output: rmarkdown::html_vignette
+description: >
+  The same 2025 federal first preferences, counted with Victoria's 2026
+  preference flows: ten seats change hands.
 ---
 
 <!-- Source file. Edit this, then run Rscript vignettes/precompute.R from the

@@ -1,6 +1,9 @@
 ---
 title: "The margin that matters"
-output: rmarkdown::html_vignette
+description: >
+  Nine 2025 seats were closer than their published margin, and flows from
+  past elections replay the next one with the right winner in 145 of 150
+  seats.
 ---
 
 <!-- Source file. Edit this, then run Rscript vignettes/precompute.R from the

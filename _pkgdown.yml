@@ -1,0 +1,63 @@
+url: https://charlescoverdale.github.io/scrutineer/
+
+template:
+  bootstrap: 5
+  light-switch: true
+  bslib:
+    primary: "#1f5c99"
+    body-color: "#1d2733"
+    base_font: {google: "Lato"}
+    heading_font: {google: "Lato"}
+    code_font: "Menlo, SFMono-Regular, Consolas, 'Liberation Mono', monospace"
+
+navbar:
+  structure:
+    left:  [articles, reference, news]
+    right: [search, github, lightswitch]
+  components:
+    github:
+      icon: fa-github
+      href: https://github.com/charlescoverdale/scrutineer
+      aria-label: GitHub
+
+articles:
+  - title: "Showcase"
+    navbar: ~
+    contents:
+      - articles/margins
+      - articles/census
+      - articles/victoria
+
+reference:
+  - title: "Count stages"
+    desc: "Tidy a distribution of preferences and read any stage of the count."
+    contents:
+      - sc_stages
+      - sc_ncp
+      - sc_transfers
+  - title: "Preference flows"
+    desc: "Learn where each party's preferences go, or set your own."
+    contents:
+      - sc_party_groups
+      - sc_group
+      - sc_flows
+      - sc_as_flows
+      - sc_split
+  - title: "Replays and margins"
+    desc: "Replay counts that never happened and find the margin that matters."
+    contents:
+      - sc_count
+      - sc_margins
+      - sc_backtest
+  - title: "Census bridge"
+    desc: "Join election results to the 2021 Census through votes by SA1."
+    contents:
+      - sc_census
+      - sc_sa1_votes
+      - sc_catchments
+      - sc_clear_cache
+  - title: "Data"
+    contents:
+      - aec_dop
+      - booth_census
+      - division_census
