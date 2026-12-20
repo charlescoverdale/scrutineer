@@ -4,7 +4,8 @@
 #' party code, because most minor parties stand too few candidates for their
 #' own flows to be estimated. The major parties, the Greens, One Nation and
 #' independents each form their own group. Minor parties are pooled into
-#' `RIGHT`, `PROG` (progressive) or `OTH`.
+#' `RIGHT`, `PROG` (progressive) or `OTH`. Candidates the AEC lists as not
+#' affiliated (`NAFD`, or no code) count as independents.
 #'
 #' The table covers every party code that stood for the House of
 #' Representatives from 2016 to 2025. Codes it does not list map to `OTH`.
@@ -24,7 +25,7 @@ sc_party_groups <- function() {
     NAT = "NP",
     GRN = c("GRN", "GVIC"),
     ON = "ON",
-    IND = "IND",
+    IND = c("IND", "NAFD"),
     RIGHT = c(
       "UAPP", "CYA", "LDP", "LTP", "CDP", "FFP", "FFPA", "AUC", "FACN",
       "RUA", "CEC", "WAP", "ASP", "KAP", "GAP", "IMO", "GRPF", "ALA",
@@ -33,8 +34,8 @@ sc_party_groups <- function() {
     ),
     PROG = c(
       "AJP", "HMP", "DRF", "SOPA", "SAL", "VNS", "FUT", "AUP", "REP",
-      "ARTS", "SEP", "ASXP", "REAS", "AEQ", "CYC", "VEP", "PIR", "AUD",
-      "IAP"
+      "ARTS", "TAP", "SEP", "ASXP", "REAS", "AEQ", "CYC", "VEP", "PIR",
+      "AUD", "IAP"
     ),
     OTH = c(
       "XEN", "SPP", "DHJP", "TNL", "SOL", "MAP", "BTA", "ADVP", "ARF",
@@ -77,4 +78,67 @@ check_groups <- function(groups) {
     stop("`groups` lists a party code more than once.", call. = FALSE)
   }
   invisible(groups)
+}
+
+#' Put chosen candidates in a group of their own
+#'
+#' Party groups pool every independent into one group, `IND`, but
+#' independents are not alike: a well-funded community independent in a
+#' wealthy city seat draws preferences, and passes them on, quite unlike a
+#' local independent in a regional seat. `sc_regroup()` moves named
+#' candidates into a group of their own, so [sc_flows()] estimates their
+#' flows separately.
+#'
+#' The bundled [community_independents] lists the independents Climate 200
+#' funded at the 2022 and 2025 elections, in the group `TEAL`. Any table in
+#' the same shape works, for example to separate a party's breakaway
+#' candidates.
+#'
+#' @param x A data frame with one row per candidate (per count or per
+#'   polling place), with columns `division`, `candidate` and `party` or
+#'   `group`, and optionally `year`: the bundled [aec_dop], the output of
+#'   [sc_stages()] or of [sc_booth_votes()].
+#' @param candidates A data frame with columns `division`, `candidate` and
+#'   `group`, and optionally `year`, naming the candidates to move.
+#'   Candidate names must match `x` exactly.
+#' @param groups Party groups used to fill the `group` column when `x` has
+#'   none. See [sc_party_groups()].
+#'
+#' @return `x`, with a `group` column in which the named candidates have the
+#'   group given in `candidates`.
+#' @export
+#' @examples
+#' dop <- sc_regroup(aec_dop[aec_dop$year == 2025, ], community_independents)
+#' table(dop$group[dop$count == 0])
+#' fl <- sc_flows(sc_stages(dop))
+#' sc_split(fl, "TEAL", c("ALP", "LIB"))
+#' sc_split(fl, "IND", c("ALP", "LIB"))
+sc_regroup <- function(x, candidates, groups = sc_party_groups()) {
+  if (!is.data.frame(x) || !all(c("division", "candidate") %in% names(x))) {
+    stop("`x` must be a data frame with columns `division` and `candidate`.",
+         call. = FALSE)
+  }
+  if (!is.data.frame(candidates) ||
+      !all(c("division", "candidate", "group") %in% names(candidates))) {
+    stop("`candidates` must be a data frame with columns `division`, ",
+         "`candidate` and `group`.", call. = FALSE)
+  }
+  if (!"group" %in% names(x)) {
+    if (!"party" %in% names(x)) {
+      stop("`x` needs a `party` or a `group` column.", call. = FALSE)
+    }
+    x$group <- sc_group(x$party, groups)
+  }
+  use_year <- "year" %in% names(candidates) && "year" %in% names(x)
+  key <- function(d) {
+    if (use_year) paste(d$year, d$division, d$candidate, sep = "\r")
+    else paste(d$division, d$candidate, sep = "\r")
+  }
+  ck <- key(candidates)
+  if (anyDuplicated(ck)) {
+    stop("`candidates` names a candidate more than once.", call. = FALSE)
+  }
+  hit <- match(key(x), ck)
+  x$group[!is.na(hit)] <- candidates$group[hit[!is.na(hit)]]
+  x
 }

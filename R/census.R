@@ -1,17 +1,23 @@
 #' Census profile of every SA1
 #'
-#' Downloads the Australian Bureau of Statistics 2021 Census General Community
-#' Profile DataPack for Statistical Area Level 1 (SA1) and returns a profile
-#' of each SA1: who lives there, what they studied, what language they speak
-#' at home, what they earn and whether they rent. SA1s are the small areas
-#' (about 400 people) that the AEC uses to say where each polling place's
-#' voters live, so these profiles join straight onto [sc_sa1_votes()].
+#' Downloads the Australian Bureau of Statistics Census General Community
+#' Profile DataPack for Statistical Area Level 1 (SA1), from the 2021 or the
+#' 2016 Census, and returns a profile of each SA1: who lives there, what they
+#' studied, what language they speak at home, what they earn and whether they
+#' rent. SA1s are the small areas (about 400 people) that the AEC uses to say
+#' where each polling place's voters live, so these profiles join straight
+#' onto [sc_sa1_votes()].
 #'
-#' The national file is about 380 MB; a single state is 20 MB to 100 MB.
-#' The zip is kept in the cache folder, `tools::R_user_dir("scrutineer",
-#' "cache")`, so it is downloaded once. Only five tables are read from it:
-#' G01 (selected person characteristics), G02 (medians), G14 (religion),
-#' G37 (tenure) and G43 (labour force and education).
+#' Use the Census that matches the AEC's geography: the 2025 votes-by-SA1
+#' file uses 2021 SA1s, and the 2019 and 2022 files use 2016 SA1s.
+#'
+#' The national file is about 380 MB for 2021 and 310 MB for 2016; a single
+#' state is 10 MB to 100 MB. The zip is kept in the cache folder,
+#' `tools::R_user_dir("scrutineer", "cache")`, so it is downloaded once. Only
+#' five tables are read from it. In 2021 they are G01 (selected person
+#' characteristics), G02 (medians), G14 (religion), G37 (tenure) and G43
+#' (labour force and education); in 2016 the same measures are in G01, G02,
+#' G14, G33 and G40.
 #'
 #' The ABS randomly adjusts small cells to protect privacy, so a single SA1's
 #' shares are noisy. A share is left out (`NA`) when fewer than 20 people
@@ -21,23 +27,26 @@
 #'
 #' @param state `"AUS"` for the whole country (the default), or a state or
 #'   territory abbreviation such as `"VIC"` for a smaller download.
+#' @param year Census year: 2021 (the default) or 2016. The 2026 Census will
+#'   be added once the ABS publishes its DataPacks.
 #' @param path Optional path to a DataPack zip already downloaded from
-#'   <https://www.abs.gov.au/census/find-census-data/datapacks> (2021, General
-#'   Community Profile, SA1, short headers). Skips the download.
+#'   <https://www.abs.gov.au/census/find-census-data/datapacks> (General
+#'   Community Profile, SA1, short headers, for `year`). Skips the download.
 #' @param refresh Download again even if the zip is in the cache.
 #'
 #' @return A data frame with one row per SA1 and columns `sa1` (the 11-digit
-#'   ASGS 2021 code), `sa1_7` (the 7-digit code the AEC uses), `state`,
-#'   `persons` and these percentages: `age_65_plus`, `born_overseas`,
-#'   `other_language` (a language other than English used at home),
-#'   `indigenous`, `year_12` (of those who stated their schooling), `degree`
-#'   (bachelor degree or higher, of people 15 and over), `trade` (certificate
-#'   III or IV, of people 15 and over), `unemployment` (of the labour force),
-#'   `renting` and `mortgage` (of occupied private dwellings with a stated
-#'   tenure) and `no_religion` (of those who answered); plus `median_age` and
-#'   `household_income` (median weekly household income, AUD).
+#'   ASGS code; `NA` for 2016, whose DataPacks carry only the 7-digit code),
+#'   `sa1_7` (the 7-digit code the AEC uses), `state`, `persons` and these
+#'   percentages: `age_65_plus`, `born_overseas`, `other_language` (a
+#'   language other than English used at home), `indigenous`, `year_12` (of
+#'   those who stated their schooling), `degree` (bachelor degree or higher,
+#'   of people 15 and over), `trade` (certificate III or IV, of people 15 and
+#'   over), `unemployment` (of the labour force), `renting` and `mortgage` (of
+#'   occupied private dwellings with a stated tenure) and `no_religion` (of
+#'   those who answered); plus `median_age` and `household_income` (median
+#'   weekly household income, AUD, in that Census's dollars).
 #' @source Australian Bureau of Statistics, Census of Population and Housing
-#'   2021, General Community Profile DataPack, CC BY 4.0.
+#'   2016 and 2021, General Community Profile DataPacks, CC BY 4.0.
 #' @seealso [sc_sa1_votes()], [sc_catchments()]
 #' @export
 #' @examples
@@ -50,15 +59,16 @@
 #' })
 #' options(op)
 #' }
-sc_census <- function(state = "AUS", path = NULL, refresh = FALSE) {
+sc_census <- function(state = "AUS", year = 2021, path = NULL, refresh = FALSE) {
   state <- toupper(state)
   states <- c("AUS", "NSW", "VIC", "QLD", "SA", "WA", "TAS", "NT", "ACT", "OT")
   if (length(state) != 1 || !state %in% states) {
     stop("`state` must be one of ", paste(states, collapse = ", "), ".",
          call. = FALSE)
   }
+  spec <- census_spec(year)
   if (is.null(path)) {
-    file <- sprintf("2021_GCP_SA1_for_%s_short-header.zip", state)
+    file <- sprintf("%s_GCP_SA1_for_%s_short-header.zip", spec$year, state)
     url <- paste0("https://www.abs.gov.au/census/find-census-data/datapacks/",
                   "download/", file)
     path <- cache_download(url, file, refresh)
@@ -66,12 +76,11 @@ sc_census <- function(state = "AUS", path = NULL, refresh = FALSE) {
   if (!file.exists(path)) stop("No file at `path`.", call. = FALSE)
 
   inside <- utils::unzip(path, list = TRUE)$Name
-  tables <- c("G01", "G02", "G14", "G37", "G43")
-  want <- vapply(tables, function(g) {
+  want <- vapply(spec$tables, function(g) {
     hit <- grep(sprintf("_%s_[A-Z]+_SA1\\.csv$", g), inside, value = TRUE)
     if (length(hit) != 1) {
-      stop("Can't find table ", g, " in the DataPack. Is it the 2021 ",
-           "General Community Profile for SA1?", call. = FALSE)
+      stop("Can't find table ", g, " in the DataPack. Is it the ", spec$year,
+           " General Community Profile for SA1?", call. = FALSE)
     }
     hit
   }, "")
@@ -79,19 +88,51 @@ sc_census <- function(state = "AUS", path = NULL, refresh = FALSE) {
   on.exit(unlink(dir, recursive = TRUE), add = TRUE)
   utils::unzip(path, files = want, exdir = dir)
   read <- function(f) {
-    utils::read.csv(file.path(dir, f), colClasses = c(SA1_CODE_2021 = "character"),
-                    check.names = FALSE)
+    cc <- stats::setNames("character", spec$id)
+    d <- utils::read.csv(file.path(dir, f), colClasses = cc, check.names = FALSE)
+    names(d)[names(d) == spec$id] <- "id"
+    hit <- names(d) %in% names(spec$rename)
+    names(d)[hit] <- spec$rename[names(d)[hit]]
+    d
   }
-  census_profile(lapply(stats::setNames(want, tables), read))
+  tab <- lapply(stats::setNames(want, names(spec$tables)), read)
+  census_profile(tab, seven = spec$seven)
+}
+
+# Where each measure sits in each Census's DataPack. Tables are named by
+# their 2021 number; 2016 columns are renamed to their 2021 names.
+census_spec <- function(year) {
+  year <- suppressWarnings(as.integer(year))
+  if (length(year) != 1 || is.na(year) || !year %in% c(2016L, 2021L)) {
+    stop("`year` must be 2016 or 2021.", call. = FALSE)
+  }
+  if (year == 2021L) {
+    list(year = year, id = "SA1_CODE_2021", seven = FALSE,
+         tables = c(G01 = "G01", G02 = "G02", G14 = "G14", G37 = "G37",
+                    G43 = "G43"),
+         rename = character())
+  } else {
+    list(year = year, id = "SA1_7DIGITCODE_2016", seven = TRUE,
+         tables = c(G01 = "G01", G02 = "G02", G14 = "G14", G37 = "G33",
+                    G43 = "G40"),
+         rename = c(
+           Lang_spoken_home_Eng_only_P = "Lang_used_home_Eng_only_P",
+           Lang_spoken_home_Oth_Lang_P = "Lang_used_home_Oth_Lang_P",
+           Non_sch_quals_PostGrad_Dgre_P = "non_sch_qual_PostGrad_Dgre_P",
+           Non_sch_quals_Gr_Dip_Gr_Crt_P = "non_sch_qual_Gr_Dip_Gr_Crt_P",
+           Non_sch_quals_Bchelr_Degree_P = "non_sch_qual_Bchelr_Degree_P",
+           Non_sch_quls_Cert3a4_Level_P = "non_sch_qual_Cert3a4_Level_P"
+         ))
+  }
 }
 
 # The profile from the five GCP tables, kept apart from the download so it
 # can be tested.
-census_profile <- function(tab) {
-  ids <- tab$G01$SA1_CODE_2021
+census_profile <- function(tab, seven = FALSE) {
+  ids <- tab$G01$id
   for (g in names(tab)) {
-    if (!identical(tab[[g]]$SA1_CODE_2021, ids)) {
-      tab[[g]] <- tab[[g]][match(ids, tab[[g]]$SA1_CODE_2021), , drop = FALSE]
+    if (!identical(tab[[g]]$id, ids)) {
+      tab[[g]] <- tab[[g]][match(ids, tab[[g]]$id), , drop = FALSE]
     }
   }
   g01 <- tab$G01; g02 <- tab$G02; g14 <- tab$G14; g37 <- tab$G37; g43 <- tab$G43
@@ -109,8 +150,8 @@ census_profile <- function(tab) {
   religion <- g14$Tot_P - g14$Religious_affiliation_ns_P
 
   out <- data.frame(
-    sa1 = ids,
-    sa1_7 = paste0(substr(ids, 1, 1), substr(ids, 6, 11)),
+    sa1 = if (seven) rep(NA_character_, length(ids)) else ids,
+    sa1_7 = if (seven) ids else paste0(substr(ids, 1, 1), substr(ids, 6, 11)),
     state = state_from_code(substr(ids, 1, 1)),
     persons = g01$Tot_P_P,
     median_age = zero_na(g02$Median_age_persons),
@@ -307,8 +348,8 @@ sc_catchments <- function(votes, census, by = c("polling_place", "division")) {
   share <- 100 * sum(wm) / sum(w)
   if (share < 95) {
     warning(sprintf(paste0("Only %.0f%% of votes have an SA1 profile in `census`. The ",
-                           "AEC's 2019 and 2022 files use 2016 SA1 codes; ",
-                           "`sc_census()` returns 2021 SA1s."), share),
+                           "AEC's 2019 and 2022 files use 2016 SA1 codes: ",
+                           "use `sc_census(year = 2016)` for them."), share),
             call. = FALSE)
   }
   for (m in measures) {
@@ -353,16 +394,16 @@ cache_download <- function(url, file, refresh = FALSE) {
 
 #' Clear the download cache
 #'
-#' [sc_census()] and [sc_sa1_votes()] keep the files they download, so later
-#' calls read them from disk. The Census DataPack for all of Australia is
-#' about 380 MB. `sc_clear_cache()` deletes the files scrutineer downloaded
-#' and nothing else.
+#' [sc_census()], [sc_sa1_votes()] and [sc_booth_votes()] keep the files
+#' they download, so later calls read them from disk. The Census DataPack for
+#' all of Australia is about 380 MB. `sc_clear_cache()` deletes the files
+#' scrutineer downloaded and nothing else.
 #'
 #' The cache lives in `tools::R_user_dir("scrutineer", "cache")`. Set
 #' `options(scrutineer.cache_dir = )` to use another folder.
 #'
 #' @return The paths of the deleted files, invisibly.
-#' @seealso [sc_census()], [sc_sa1_votes()]
+#' @seealso [sc_census()], [sc_sa1_votes()], [sc_booth_votes()]
 #' @export
 #' @examples
 #' op <- options(scrutineer.cache_dir = file.path(tempdir(), "scrutineer"))
@@ -370,9 +411,10 @@ cache_download <- function(url, file, refresh = FALSE) {
 #' options(op)
 sc_clear_cache <- function() {
   dir <- cache_dir()
-  pattern <- paste0("^(2021_GCP_SA1_for_.*_short-header\\.zip|",
+  pattern <- paste0("^(20[0-9]{2}_GCP_SA1_for_.*_short-header\\.zip|",
                     ".*federal-election-votes-sa1.*|",
-                    "polling-place-by-sa1s-.*)(\\.part)?$")
+                    "polling-place-by-sa1s-.*|",
+                    "House.*ByPollingPlaceDownload-[0-9]+.*\\.csv)(\\.part)?$")
   files <- list.files(dir, pattern = pattern, full.names = TRUE)
   unlink(files)
   message("Removed ", length(files), " cached file",

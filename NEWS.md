@@ -1,3 +1,30 @@
+# scrutineer (development version)
+
+* `sc_booth_votes()` downloads first preferences, or the two-candidate-preferred
+  count, at every polling place for 2016, 2019, 2022 and 2025. `sc_count()`
+  now counts each polling place separately when given them, so
+  `sc_ncp(sc_count(sc_booth_votes(), flows, to = 3), 3)` gives the last three
+  at every polling place. Checked against the AEC's own two-candidate-preferred
+  count by polling place for 2025: where the estimated final two match, the
+  estimate is off by 1.7 percentage points on average.
+* `sc_notional()` moves an election's votes onto other boundaries (new
+  divisions, state electorates, local government areas) through votes by SA1,
+  ready for `sc_count()`. Rebuilt on the 2025 divisions, it reproduces each
+  division's first preference shares to within 0.3 points on average.
+* `sc_census()` gains `year = 2016`, the Census whose SA1s the AEC's 2019 and
+  2022 votes-by-SA1 files use.
+* `sc_regroup()` moves named candidates into a group of their own, and the new
+  `community_independents` lists the independents Climate 200 funded in 2022
+  and 2025 (group `TEAL`), so their preference flows are estimated apart from
+  other independents'.
+* `sc_flows()` gains `boot`, which keeps refits on resampled seats, and
+  `sc_margins()` uses them to add an interval for each effective margin and
+  the probability that the route to a different winner holds (`alt_prob`).
+* Candidates the AEC lists as not affiliated (`NAFD`) now count as
+  independents, and the 2016 code for The Arts Party (`TAP`) as progressive.
+* `sc_count()` builds its output much faster, which matters for thousands of
+  polling places.
+
 # scrutineer 0.1.0
 
 * First release.

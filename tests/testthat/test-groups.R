@@ -16,3 +16,32 @@ test_that("a group table with duplicate codes is rejected", {
   g <- rbind(sc_party_groups(), data.frame(party = "ALP", group = "X"))
   expect_error(sc_group("ALP", g), "more than once")
 })
+
+test_that("unaffiliated and 2016 Arts Party codes are grouped", {
+  expect_equal(sc_group(c("NAFD", "TAP")), c("IND", "PROG"))
+})
+
+test_that("sc_regroup moves named candidates only", {
+  x <- data.frame(year = c(2022, 2025, 2025), division = "Kooyong",
+                  candidate = c("Monique RYAN", "Monique RYAN", "Other PERSON"),
+                  party = "IND")
+  cand <- data.frame(year = 2025, division = "Kooyong", candidate = "Monique RYAN",
+                     group = "TEAL")
+  expect_equal(sc_regroup(x, cand)$group, c("IND", "TEAL", "IND"))
+  cand$year <- NULL
+  expect_equal(sc_regroup(x, cand)$group, c("TEAL", "TEAL", "IND"))
+  expect_error(sc_regroup(x, data.frame(division = "K")), "`candidates`")
+  expect_error(sc_regroup(x[, c("year", "division", "candidate")], cand), "`party` or a `group`")
+  expect_error(sc_regroup(x, rbind(cand, cand)), "more than once")
+})
+
+test_that("every community independent is in the bundled counts", {
+  d <- sc_regroup(aec_dop, community_independents)
+  hit <- unique(d[d$group == "TEAL" & d$count == 0, c("year", "division")])
+  expect_equal(nrow(hit), nrow(community_independents))
+  expect_true(all(is.na(aec_dop$party[match(
+    paste(community_independents$year, community_independents$candidate),
+    paste(aec_dop$year, aec_dop$candidate))]) |
+    aec_dop$party[match(paste(community_independents$year, community_independents$candidate),
+                        paste(aec_dop$year, aec_dop$candidate))] %in% c("IND", "NAFD")))
+})

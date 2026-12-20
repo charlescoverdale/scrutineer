@@ -4,12 +4,15 @@
 \alias{sc_margins}
 \title{How close each seat came to a different winner}
 \usage{
-sc_margins(x, flows)
+sc_margins(x, flows, level = 0.9)
 }
 \arguments{
 \item{x}{Count stages from \code{\link[=sc_stages]{sc_stages()}}, or anything it accepts.}
 
 \item{flows}{An \code{sc_flows} object from \code{\link[=sc_flows]{sc_flows()}}.}
+
+\item{level}{Coverage of the interval for the effective margin, used
+when \code{flows} carries resampled refits.}
 }
 \value{
 A data frame with one row per seat and columns \code{year}, \code{state},
@@ -23,7 +26,14 @@ would have been excluded instead), \code{alt_winner}, \code{alt_winner_party} an
 \code{alt_share} (who would have won by that route and their final share,
 from the replay), \code{routes} (how many counts offer a route to a
 different winner) and \code{unreplayed} (counts skipped because the replay
-from them did not elect the real winner).
+from them did not elect the real winner). When \code{flows} carries
+resampled refits, also \code{effective_low} and \code{effective_high} (the
+interval for the effective margin across refits), \code{early_prob} (the
+share of refits in which the smallest route starts before the final
+count) and \code{alt_prob} (the share of refits under which the route at
+\code{pivot_count} holds: replaying from that count elects the real winner,
+and moving the votes elects \code{alt_winner} instead; 1 when the route is
+the final count, which needs no replay).
 }
 \description{
 The published margin is the winner's two-candidate-preferred vote minus
@@ -50,6 +60,11 @@ tallied in \code{unreplayed}.
 Counts up to the tested stage are the real ones. Only the counts after it
 are replayed, so the answer depends on the flow model only where the real
 count never went.
+
+The flow model is estimated, so a route can hinge on it. If \code{flows} was
+fitted with \code{boot} above 0, each seat is also tested with every
+resampled refit, which adds an interval for the effective margin and the
+probability that the route found really elects \code{alt_winner}.
 }
 \examples{
 st <- sc_stages(aec_dop[aec_dop$year == 2025, ])

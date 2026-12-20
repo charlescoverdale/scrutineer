@@ -10,10 +10,10 @@ sc_clear_cache()
 The paths of the deleted files, invisibly.
 }
 \description{
-\code{\link[=sc_census]{sc_census()}} and \code{\link[=sc_sa1_votes]{sc_sa1_votes()}} keep the files they download, so later
-calls read them from disk. The Census DataPack for all of Australia is
-about 380 MB. \code{sc_clear_cache()} deletes the files scrutineer downloaded
-and nothing else.
+\code{\link[=sc_census]{sc_census()}}, \code{\link[=sc_sa1_votes]{sc_sa1_votes()}} and \code{\link[=sc_booth_votes]{sc_booth_votes()}} keep the files
+they download, so later calls read them from disk. The Census DataPack for
+all of Australia is about 380 MB. \code{sc_clear_cache()} deletes the files
+scrutineer downloaded and nothing else.
 }
 \details{
 The cache lives in \code{tools::R_user_dir("scrutineer", "cache")}. Set
@@ -25,5 +25,5 @@ sc_clear_cache()
 options(op)
 }
 \seealso{
-\code{\link[=sc_census]{sc_census()}}, \code{\link[=sc_sa1_votes]{sc_sa1_votes()}}
+\code{\link[=sc_census]{sc_census()}}, \code{\link[=sc_sa1_votes]{sc_sa1_votes()}}, \code{\link[=sc_booth_votes]{sc_booth_votes()}}
 }

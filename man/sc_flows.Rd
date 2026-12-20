@@ -4,14 +4,21 @@
 \alias{sc_flows}
 \title{Estimate preference flows from distributions of preferences}
 \usage{
-sc_flows(x, prior = 5000, tol = 1e-10, max_iter = 10000)
+sc_flows(x, prior = 5000, boot = 0, tol = 1e-10, max_iter = 10000)
 }
 \arguments{
 \item{x}{A data frame of transfers from \code{\link[=sc_transfers]{sc_transfers()}}, or count stages
-from \code{\link[=sc_stages]{sc_stages()}}.}
+from \code{\link[=sc_stages]{sc_stages()}}.
+Set \code{boot} to also refit the model on \code{boot} resamples of the seats
+(drawn with replacement, keeping each seat's exclusions together). The
+refits travel with the flows: \code{\link[=sc_margins]{sc_margins()}} uses them to say how sure
+each effective margin is. Call \code{\link[base:set.seed]{base::set.seed()}} first for reproducible
+resamples.}
 
 \item{prior}{Number of pseudo-ballots that shrink each group's weights
 towards the pooled fit. Larger values mean more shrinkage.}
+
+\item{boot}{Number of resampled refits to keep, 0 (the default) for none.}
 
 \item{tol, max_iter}{Convergence tolerance and iteration limit.}
 }
@@ -19,7 +26,8 @@ towards the pooled fit. Larger values mean more shrinkage.}
 An object of class \code{sc_flows}: a list with \code{weights} (a matrix,
 rows are the excluded group and columns the receiving group, rows sum to
 one), \code{pooled} (the pooled weights), \code{exclusions} and \code{ballots} (the
-number of exclusions and ballots behind each row) and \code{prior}.
+number of exclusions and ballots behind each row), \code{prior} and, when
+\code{boot} is above 0, \code{draws} (a list of \code{sc_flows} refits).
 }
 \description{
 Fits a model of where an excluded candidate's ballots go, using every

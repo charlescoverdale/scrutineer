@@ -3,7 +3,7 @@ census_tables <- function() {
   n <- function(...) c(...)
   list(
     G01 = data.frame(
-      SA1_CODE_2021 = ids, Tot_P_P = n(400, 10),
+      id = ids, Tot_P_P = n(400, 10),
       Age_65_74_yr_P = n(40, 1), Age_75_84_yr_P = n(20, 1), Age_85ov_P = n(0, 0),
       Birthplace_Australia_P = n(300, 5), Birthplace_Elsewhere_P = n(100, 5),
       Lang_used_home_Eng_only_P = n(320, 9), Lang_used_home_Oth_Lang_P = n(80, 1),
@@ -12,14 +12,14 @@ census_tables <- function() {
       High_yr_schl_comp_Yr_10_eq_P = n(50, 1), High_yr_schl_comp_Yr_9_eq_P = n(25, 0),
       High_yr_schl_comp_Yr_8_belw_P = n(25, 0), High_yr_schl_comp_D_n_g_sch_P = n(0, 0)
     ),
-    G02 = data.frame(SA1_CODE_2021 = rev(ids), Median_age_persons = n(60, 41),
+    G02 = data.frame(id = rev(ids), Median_age_persons = n(60, 41),
                      Median_tot_hhd_inc_weekly = n(900, 1800)),
-    G14 = data.frame(SA1_CODE_2021 = ids, SB_OSB_NRA_Tot_P = n(150, 4),
+    G14 = data.frame(id = ids, SB_OSB_NRA_Tot_P = n(150, 4),
                      Tot_P = n(400, 10), Religious_affiliation_ns_P = n(100, 0)),
-    G37 = data.frame(SA1_CODE_2021 = ids, R_Tot_Total = n(40, 1), O_MTG_Total = n(60, 2),
+    G37 = data.frame(id = ids, R_Tot_Total = n(40, 1), O_MTG_Total = n(60, 2),
                      Total_Total = n(160, 4), Ten_type_NS_Total = n(10, 0)),
     G43 = data.frame(
-      SA1_CODE_2021 = ids, P_15_yrs_over_P = n(320, 8),
+      id = ids, P_15_yrs_over_P = n(320, 8),
       non_sch_qual_PostGrad_Dgre_P = n(32, 1), non_sch_qual_Gr_Dip_Gr_Crt_P = n(16, 0),
       non_sch_qual_Bchelr_Degree_P = n(48, 2), non_sch_qual_Cert3a4_Level_P = n(64, 2),
       lfs_Unmplyed_lookng_for_wrk_P = n(10, 1), lfs_Tot_LF_P = n(200, 5)
@@ -116,4 +116,23 @@ test_that("sc_catchments rejects empty votes", {
                       division = character(), votes = numeric())
   census <- data.frame(sa1_7 = "1", degree = 1)
   expect_error(sc_catchments(votes, census), "no votes")
+})
+
+test_that("2016 profiles carry only the 7-digit code", {
+  tab <- census_tables()
+  tab <- lapply(tab, function(d) { d$id <- c("1100701", "2100101")[match(d$id, c("10102100701", "20101100101"))]; d })
+  p <- census_profile(tab, seven = TRUE)
+  expect_true(all(is.na(p$sa1)))
+  expect_equal(p$sa1_7, c("1100701", "2100101"))
+  expect_equal(p$state, c("NSW", "VIC"))
+  expect_equal(p$degree[1], 30)
+})
+
+test_that("census_spec maps 2016 tables and rejects other years", {
+  s16 <- census_spec(2016)
+  expect_equal(unname(s16$tables[c("G37", "G43")]), c("G33", "G40"))
+  expect_equal(s16$rename[["Lang_spoken_home_Oth_Lang_P"]], "Lang_used_home_Oth_Lang_P")
+  expect_equal(census_spec("2021")$id, "SA1_CODE_2021")
+  expect_error(census_spec(2011), "2016 or 2021")
+  expect_error(sc_census("ACT", 2026), "2016 or 2021")
 })

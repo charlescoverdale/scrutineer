@@ -31,3 +31,17 @@ test_that("Richmond 2025 turns at the last three, not the final count", {
   expect_equal(round(m$effective_margin, 1), 1.6)
   expect_equal(m$alt_winner_party, "GRN")
 })
+
+test_that("refits add intervals and probabilities to margins", {
+  st <- st25()
+  set.seed(1)
+  fl <- sc_flows(st, boot = 5)
+  m <- sc_margins(st[st$division %in% c("Richmond", "Clark"), ], fl)
+  expect_true(all(c("effective_low", "effective_high", "early_prob", "alt_prob")
+                  %in% names(m)))
+  expect_true(all(m$effective_low <= m$effective_high))
+  expect_true(all(m$alt_prob >= 0 & m$alt_prob <= 1))
+  expect_true(all(m$early_prob >= 0 & m$early_prob <= 1))
+  expect_false("alt_prob" %in% names(sc_margins(st[st$division == "Clark", ], sc_flows(st))))
+  expect_error(sc_margins(st[st$division == "Clark", ], fl, level = 2), "`level`")
+})

@@ -37,3 +37,14 @@ test_that("user-supplied flows are rescaled and printed", {
   m <- matrix(c(0, 3, 1, 0), 2, dimnames = list(c("A", "B"), c("A", "B")))
   expect_equal(unname(sc_split(sc_as_flows(m), "A", c("A", "B"))), c(0, 1))
 })
+
+test_that("boot keeps resampled refits", {
+  st <- st25()
+  set.seed(1)
+  fl <- sc_flows(st[st$state == "TAS", ], boot = 3)
+  expect_length(fl$draws, 3)
+  expect_s3_class(fl$draws[[1]], "sc_flows")
+  expect_output(print(fl), "3 resampled refits")
+  expect_null(sc_flows(st[st$state == "TAS", ])$draws)
+  expect_error(sc_flows(st, boot = -1), "`boot`")
+})

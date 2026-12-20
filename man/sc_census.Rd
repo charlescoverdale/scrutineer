@@ -5,46 +5,57 @@
 \title{Census profile of every SA1}
 \source{
 Australian Bureau of Statistics, Census of Population and Housing
-2021, General Community Profile DataPack, CC BY 4.0.
+2016 and 2021, General Community Profile DataPacks, CC BY 4.0.
 }
 \usage{
-sc_census(state = "AUS", path = NULL, refresh = FALSE)
+sc_census(state = "AUS", year = 2021, path = NULL, refresh = FALSE)
 }
 \arguments{
 \item{state}{\code{"AUS"} for the whole country (the default), or a state or
 territory abbreviation such as \code{"VIC"} for a smaller download.}
 
+\item{year}{Census year: 2021 (the default) or 2016. The 2026 Census will
+be added once the ABS publishes its DataPacks.}
+
 \item{path}{Optional path to a DataPack zip already downloaded from
-\url{https://www.abs.gov.au/census/find-census-data/datapacks} (2021, General
-Community Profile, SA1, short headers). Skips the download.}
+\url{https://www.abs.gov.au/census/find-census-data/datapacks} (General
+Community Profile, SA1, short headers, for \code{year}). Skips the download.}
 
 \item{refresh}{Download again even if the zip is in the cache.}
 }
 \value{
 A data frame with one row per SA1 and columns \code{sa1} (the 11-digit
-ASGS 2021 code), \code{sa1_7} (the 7-digit code the AEC uses), \code{state},
-\code{persons} and these percentages: \code{age_65_plus}, \code{born_overseas},
-\code{other_language} (a language other than English used at home),
-\code{indigenous}, \code{year_12} (of those who stated their schooling), \code{degree}
-(bachelor degree or higher, of people 15 and over), \code{trade} (certificate
-III or IV, of people 15 and over), \code{unemployment} (of the labour force),
-\code{renting} and \code{mortgage} (of occupied private dwellings with a stated
-tenure) and \code{no_religion} (of those who answered); plus \code{median_age} and
-\code{household_income} (median weekly household income, AUD).
+ASGS code; \code{NA} for 2016, whose DataPacks carry only the 7-digit code),
+\code{sa1_7} (the 7-digit code the AEC uses), \code{state}, \code{persons} and these
+percentages: \code{age_65_plus}, \code{born_overseas}, \code{other_language} (a
+language other than English used at home), \code{indigenous}, \code{year_12} (of
+those who stated their schooling), \code{degree} (bachelor degree or higher,
+of people 15 and over), \code{trade} (certificate III or IV, of people 15 and
+over), \code{unemployment} (of the labour force), \code{renting} and \code{mortgage} (of
+occupied private dwellings with a stated tenure) and \code{no_religion} (of
+those who answered); plus \code{median_age} and \code{household_income} (median
+weekly household income, AUD, in that Census's dollars).
 }
 \description{
-Downloads the Australian Bureau of Statistics 2021 Census General Community
-Profile DataPack for Statistical Area Level 1 (SA1) and returns a profile
-of each SA1: who lives there, what they studied, what language they speak
-at home, what they earn and whether they rent. SA1s are the small areas
-(about 400 people) that the AEC uses to say where each polling place's
-voters live, so these profiles join straight onto \code{\link[=sc_sa1_votes]{sc_sa1_votes()}}.
+Downloads the Australian Bureau of Statistics Census General Community
+Profile DataPack for Statistical Area Level 1 (SA1), from the 2021 or the
+2016 Census, and returns a profile of each SA1: who lives there, what they
+studied, what language they speak at home, what they earn and whether they
+rent. SA1s are the small areas (about 400 people) that the AEC uses to say
+where each polling place's voters live, so these profiles join straight
+onto \code{\link[=sc_sa1_votes]{sc_sa1_votes()}}.
 }
 \details{
-The national file is about 380 MB; a single state is 20 MB to 100 MB.
-The zip is kept in the cache folder, \code{tools::R_user_dir("scrutineer", "cache")}, so it is downloaded once. Only five tables are read from it:
-G01 (selected person characteristics), G02 (medians), G14 (religion),
-G37 (tenure) and G43 (labour force and education).
+Use the Census that matches the AEC's geography: the 2025 votes-by-SA1
+file uses 2021 SA1s, and the 2019 and 2022 files use 2016 SA1s.
+
+The national file is about 380 MB for 2021 and 310 MB for 2016; a single
+state is 10 MB to 100 MB. The zip is kept in the cache folder,
+\code{tools::R_user_dir("scrutineer", "cache")}, so it is downloaded once. Only
+five tables are read from it. In 2021 they are G01 (selected person
+characteristics), G02 (medians), G14 (religion), G37 (tenure) and G43
+(labour force and education); in 2016 the same measures are in G01, G02,
+G14, G33 and G40.
 
 The ABS randomly adjusts small cells to protect privacy, so a single SA1's
 shares are noisy. A share is left out (\code{NA}) when fewer than 20 people

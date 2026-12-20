@@ -40,6 +40,7 @@ reference:
     contents:
       - sc_party_groups
       - sc_group
+      - sc_regroup
       - sc_flows
       - sc_as_flows
       - sc_split
@@ -49,8 +50,13 @@ reference:
       - sc_count
       - sc_margins
       - sc_backtest
+  - title: "Polling places and boundaries"
+    desc: "Count every polling place, and move votes onto other boundaries."
+    contents:
+      - sc_booth_votes
+      - sc_notional
   - title: "Census bridge"
-    desc: "Join election results to the 2021 Census through votes by SA1."
+    desc: "Join election results to the 2016 or 2021 Census through votes by SA1."
     contents:
       - sc_census
       - sc_sa1_votes
@@ -59,5 +65,6 @@ reference:
   - title: "Data"
     contents:
       - aec_dop
+      - community_independents
       - booth_census
       - division_census

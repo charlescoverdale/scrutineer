@@ -6,8 +6,11 @@
 #' count until `to` candidates remain.
 #'
 #' Use it to estimate counts the electoral commission never conducted: the
-#' last three at a polling booth, a seat on new boundaries, or a seat after a
+#' last three at a polling place, a seat on new boundaries, or a seat after a
 #' swing in first preferences.
+#'
+#' Each seat is counted separately; if `x` has a `polling_place_id` column
+#' (as from [sc_booth_votes()]), each polling place is.
 #'
 #' @param x A data frame with one row per candidate per seat and columns
 #'   `division`, `candidate` and `votes`, plus `party` or `group`, and
@@ -79,12 +82,16 @@ sc_count <- function(x, flows, to = 2, exhaust = 0,
          call. = FALSE)
   }
 
-  pieces <- lapply(split(x, contest_key(x), drop = TRUE), function(s) {
+  key <- contest_key(x)
+  pieces <- lapply(split(seq_len(nrow(x)), factor(key, unique(key))),
+                   function(i) {
+    s <- x[i, , drop = FALSE]
     res <- run_count(s$votes, s$group, flows, to, exhaust)
     stages_frame(s, res, to)
   })
-  out <- do.call(rbind, pieces)
-  out <- out[order(out$year, out$division, out$count, -out$votes), ]
+  out <- bind_pieces(pieces)
+  out <- out[order(out$year, out$division, booth_order(out), out$count,
+                   -out$votes), ]
   rownames(out) <- NULL
   out
 }
@@ -126,31 +133,53 @@ exhaust_rate <- function(exhaust, group) {
   if (is.na(e)) 0 else unname(e)
 }
 
+# The stages of one replayed count, as a list of columns.
 stages_frame <- function(s, res, to) {
   n <- nrow(s)
   n_counts <- ncol(res$votes)
   base <- if ("count" %in% names(s)) min(s$count) else 0L
-  rows <- lapply(seq_len(n_counts), function(j) {
-    k <- j - 1L
-    keep <- is.na(res$out_at) | res$out_at >= k
-    v <- res$votes[keep, j]
-    data.frame(
-      year = s$year[keep], state = s$state[keep], division = s$division[keep],
-      count = base + k, candidate = s$candidate[keep], party = s$party[keep],
-      group = s$group[keep], votes = v, transfer = res$transfer[keep, j],
-      share = 100 * v / sum(v),
-      remaining = sum(is.na(res$out_at) | res$out_at > k),
-      excluded = !is.na(res$out_at[keep]) & res$out_at[keep] == k,
-      elected = NA, stringsAsFactors = FALSE
-    )
-  })
-  out <- do.call(rbind, rows)
+  out_at <- res$out_at
+  k <- rep(seq_len(n_counts) - 1L, each = n)
+  i <- rep(seq_len(n), times = n_counts)
+  keep <- is.na(out_at[i]) | out_at[i] >= k
+  i <- i[keep]
+  k <- k[keep]
+  v <- res$votes[cbind(i, k + 1L)]
+  remaining <- vapply(seq_len(n_counts) - 1L,
+                      function(j) sum(is.na(out_at) | out_at > j), 1L)
+  out <- list(
+    year = s$year[i], state = s$state[i], division = s$division[i]
+  )
+  if ("polling_place_id" %in% names(s)) {
+    out$polling_place_id <- s$polling_place_id[i]
+    out$polling_place <- if ("polling_place" %in% names(s)) {
+      s$polling_place[i]
+    } else {
+      rep(NA_character_, length(i))
+    }
+  }
+  out <- c(out, list(
+    count = base + k, candidate = s$candidate[i], party = s$party[i],
+    group = s$group[i], votes = v, transfer = res$transfer[cbind(i, k + 1L)],
+    share = 100 * v / stats::ave(v, k, FUN = sum),
+    remaining = remaining[k + 1L],
+    excluded = !is.na(out_at[i]) & out_at[i] == k,
+    elected = rep(NA, length(i))
+  ))
   if (to <= 2) {
     last <- out$count == max(out$count) & !out$excluded
     win <- which(last)[which.max(out$votes[last])]
     out$elected <- out$candidate == out$candidate[win]
   }
   out
+}
+
+# Bind lists of equal-named columns into one data frame.
+bind_pieces <- function(pieces) {
+  cols <- names(pieces[[1]])
+  out <- lapply(stats::setNames(cols, cols),
+                function(cn) unlist(lapply(pieces, `[[`, cn), use.names = FALSE))
+  as.data.frame(out, stringsAsFactors = FALSE)
 }
 
 check_rows <- function(x) {

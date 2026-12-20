@@ -98,7 +98,8 @@ sc_ncp <- function(x, n = 3) {
   okey <- contest_key(out)
   out$rank <- as.integer(stats::ave(-out$votes, okey,
                                     FUN = function(v) rank(v, ties.method = "first")))
-  out <- out[order(out$year, out$division, out$rank), , drop = FALSE]
+  out <- out[order(out$year, out$division, booth_order(out), out$rank), ,
+             drop = FALSE]
   rownames(out) <- NULL
   out
 }
@@ -180,7 +181,17 @@ as_stages <- function(x) {
   x
 }
 
+# One contest per election and division, or per polling place when `x`
+# holds polling places (as from sc_booth_votes()).
 contest_key <- function(x) {
   yr <- if ("year" %in% names(x)) x$year else NA
-  paste(yr, x$division, sep = "\r")
+  key <- paste(yr, x$division, sep = "\r")
+  if ("polling_place_id" %in% names(x)) {
+    key <- paste(key, x$polling_place_id, sep = "\r")
+  }
+  key
+}
+
+booth_order <- function(x) {
+  if ("polling_place_id" %in% names(x)) x$polling_place_id else rep(0L, nrow(x))
 }

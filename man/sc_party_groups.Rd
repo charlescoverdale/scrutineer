@@ -15,7 +15,8 @@ Preference flows are estimated for groups of parties rather than for every
 party code, because most minor parties stand too few candidates for their
 own flows to be estimated. The major parties, the Greens, One Nation and
 independents each form their own group. Minor parties are pooled into
-\code{RIGHT}, \code{PROG} (progressive) or \code{OTH}.
+\code{RIGHT}, \code{PROG} (progressive) or \code{OTH}. Candidates the AEC lists as not
+affiliated (\code{NAFD}, or no code) count as independents.
 }
 \details{
 The table covers every party code that stood for the House of

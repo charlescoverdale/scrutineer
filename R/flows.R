@@ -24,14 +24,22 @@
 #'
 #' @param x A data frame of transfers from [sc_transfers()], or count stages
 #'   from [sc_stages()].
+#' Set `boot` to also refit the model on `boot` resamples of the seats
+#' (drawn with replacement, keeping each seat's exclusions together). The
+#' refits travel with the flows: [sc_margins()] uses them to say how sure
+#' each effective margin is. Call [base::set.seed()] first for reproducible
+#' resamples.
+#'
 #' @param prior Number of pseudo-ballots that shrink each group's weights
 #'   towards the pooled fit. Larger values mean more shrinkage.
+#' @param boot Number of resampled refits to keep, 0 (the default) for none.
 #' @param tol,max_iter Convergence tolerance and iteration limit.
 #'
 #' @return An object of class `sc_flows`: a list with `weights` (a matrix,
 #'   rows are the excluded group and columns the receiving group, rows sum to
 #'   one), `pooled` (the pooled weights), `exclusions` and `ballots` (the
-#'   number of exclusions and ballots behind each row) and `prior`.
+#'   number of exclusions and ballots behind each row), `prior` and, when
+#'   `boot` is above 0, `draws` (a list of `sc_flows` refits).
 #'
 #' @references Hunter, D. R. (2004). MM algorithms for generalized
 #'   Bradley-Terry models. *The Annals of Statistics*, 32(1), 384-406.
@@ -44,7 +52,8 @@
 #' fl
 #' # A Labor bundle with Greens and Liberal candidates still in the count
 #' sc_split(fl, "ALP", c("GRN", "LIB"))
-sc_flows <- function(x, prior = 5000, tol = 1e-10, max_iter = 10000) {
+sc_flows <- function(x, prior = 5000, boot = 0, tol = 1e-10,
+                     max_iter = 10000) {
   if (!all(c("from_group", "to_group", "votes") %in% names(x))) {
     x <- sc_transfers(x)
   }
@@ -52,6 +61,9 @@ sc_flows <- function(x, prior = 5000, tol = 1e-10, max_iter = 10000) {
   if (!nrow(x)) stop("No transfers to learn from.", call. = FALSE)
   if (!is.numeric(prior) || length(prior) != 1 || prior < 0) {
     stop("`prior` must be a single non-negative number.", call. = FALSE)
+  }
+  if (!is.numeric(boot) || length(boot) != 1 || is.na(boot) || boot < 0) {
+    stop("`boot` must be a single non-negative whole number.", call. = FALSE)
   }
 
   groups <- sort(unique(c(x$from_group, x$to_group)))
@@ -91,11 +103,28 @@ sc_flows <- function(x, prior = 5000, tol = 1e-10, max_iter = 10000) {
     }
   }
 
-  structure(
+  out <- structure(
     list(weights = w, pooled = stats::setNames(pooled, groups),
          exclusions = excl, ballots = ballots, prior = prior),
     class = "sc_flows"
   )
+  if (boot >= 1) out$draws <- flows_boot(x, floor(boot), prior, tol, max_iter)
+  out
+}
+
+# Refit on resamples of seats. A seat drawn twice enters as two seats.
+flows_boot <- function(x, boot, prior, tol, max_iter) {
+  key <- paste(x$year, x$division, sep = "\r")
+  seats <- unique(key)
+  rows <- split(seq_len(nrow(x)), factor(key, seats))
+  lapply(seq_len(boot), function(b) {
+    pick <- sample.int(length(seats), length(seats), replace = TRUE)
+    i <- unlist(rows[pick], use.names = FALSE)
+    xb <- x[i, , drop = FALSE]
+    xb$division <- paste(xb$division, rep(seq_along(pick), lengths(rows[pick])),
+                         sep = "\r")
+    sc_flows(xb, prior = prior, tol = tol, max_iter = max_iter)
+  })
 }
 
 #' How an excluded candidate's ballots split
@@ -183,7 +212,9 @@ print.sc_flows <- function(x, digits = 0, ...) {
   w <- x$weights
   src <- if (is.na(x$prior)) "user-supplied" else
     paste(sum(x$exclusions), "exclusions")
-  cat("<sc_flows> Luce preference flows,", nrow(w), "groups,", src, "\n")
+  cat("<sc_flows> Luce preference flows,", nrow(w), "groups,", src,
+      if (length(x$draws)) paste0("(", length(x$draws), " resampled refits)"),
+      "\n")
   cat("Rows: group excluded. Columns: relative weight of each receiving group\n")
   cat("(percent; a bundle splits in proportion to the weights of the\n",
       "candidates still in the count).\n\n", sep = "")

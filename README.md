@@ -58,15 +58,18 @@ m[m$effective_margin < m$tcp_margin,
 | `sc_stages()` | Tidies a distribution of preferences (from `readaec::get_dop()` or any source) |
 | `sc_ncp()` | The count when *n* candidates remain: `n = 3` is the last three |
 | `sc_transfers()` | Where each excluded candidate's ballots went |
-| `sc_flows()`, `sc_as_flows()` | Learns preference flows from exclusions, or takes your own |
+| `sc_flows()`, `sc_as_flows()` | Learns preference flows from exclusions (with resampled refits if asked), or takes your own |
+| `sc_regroup()` | Gives named candidates a group of their own, such as teal independents |
 | `sc_split()` | How a bundle splits among a given set of candidates |
 | `sc_count()` | Replays a count from first preferences or any later stage |
-| `sc_margins()` | Published margin against the smallest shift that changes the winner |
+| `sc_margins()` | Published margin against the smallest shift that changes the winner, with how sure it is |
 | `sc_backtest()` | Tests a flow model against real counts |
-| `sc_census()` | 2021 Census profile of every SA1, from the ABS DataPacks |
+| `sc_booth_votes()` | First preferences or the two-candidate-preferred count at every polling place |
+| `sc_notional()` | Moves an election's votes onto other boundaries, through votes by SA1 |
+| `sc_census()` | 2016 or 2021 Census profile of every SA1, from the ABS DataPacks |
 | `sc_sa1_votes()` | The AEC's count of votes by SA1 and polling place |
 | `sc_catchments()` | Census profile of the voters at each polling place or division |
-| `sc_clear_cache()` | Deletes the Census and SA1 files scrutineer downloaded |
+| `sc_clear_cache()` | Deletes the files scrutineer downloaded |
 
 Flows learned from 2016 to 2022 replay 2025 from first preferences with the
 right winner in 145 of 150 seats.
@@ -94,6 +97,8 @@ lm(fp_on ~ degree + trade + age_65_plus + other_language,
   voters at each of 8,912 polling places and pre-poll centres in 2025.
 * `division_census`: the Census profile of each 2025 division, on the 2025
   boundaries.
+* `community_independents`: the independents Climate 200 funded in 2022 and
+  2025, for `sc_regroup()`.
 
 All CC BY 4.0 (AEC, ABS), so everything runs offline.
 
@@ -107,7 +112,11 @@ All CC BY 4.0 (AEC, ABS), so everything runs offline.
 
 * Flows are averages for each party group. The model assumes the split
   between two candidates does not depend on who else is still in the
-  count, so it misses local candidates and how-to-vote cards.
+  count, so it misses local candidates and how-to-vote cards. Independents
+  are one group unless split with `sc_regroup()`.
+* Counts at polling places and notional results apply seat-wide flows to
+  each place, and notional results assume an SA1's voters vote like the
+  rest of the polling place they used.
 * Booth profiles describe who voted at a booth, not how any one person
   voted. Census figures are from 2021, joined to 2025 votes. The ABS
   perturbs small counts, so SA1 shares with fewer than 20 people behind

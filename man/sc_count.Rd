@@ -39,8 +39,11 @@ count until \code{to} candidates remain.
 }
 \details{
 Use it to estimate counts the electoral commission never conducted: the
-last three at a polling booth, a seat on new boundaries, or a seat after a
+last three at a polling place, a seat on new boundaries, or a seat after a
 swing in first preferences.
+
+Each seat is counted separately; if \code{x} has a \code{polling_place_id} column
+(as from \code{\link[=sc_booth_votes]{sc_booth_votes()}}), each polling place is.
 }
 \examples{
 fl <- sc_flows(sc_stages(aec_dop[aec_dop$year == 2025, ]))
