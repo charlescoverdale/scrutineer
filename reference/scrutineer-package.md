@@ -2,16 +2,19 @@
 
 Tools for the full preferential count used in Australian lower house
 elections. Estimates party-to-party preference flows from published
-distributions of preferences, replays a count from any set of first
-preference votes, and measures how close each seat came to a different
-winner at every exclusion, not only at the final two-candidate count.
-Links each polling place to the Census through the Australian Electoral
-Commission's count of votes by Statistical Area 1, giving a profile of
-the voters at every booth and in every division. Bundles the Australian
-Electoral Commission's distributions of preferences for the 2016, 2019,
-2022 and 2025 federal elections <https://results.aec.gov.au>, and the
-2021 Census profile of every 2025 polling place and division from
-Australian Bureau of Statistics DataPacks
+distributions of preferences with a Luce choice model, fitted by the
+minorisation-maximisation algorithm of Hunter (2004)
+[doi:10.1214/aos/1079120141](https://doi.org/10.1214/aos/1079120141) ,
+replays a count from any set of first preference votes, and measures how
+close each seat came to a different winner at every exclusion, not only
+at the final two-candidate count. Links each polling place to the Census
+through the Australian Electoral Commission's count of votes by
+Statistical Area 1, giving a profile of the voters at every booth and in
+every division. Bundles the Australian Electoral Commission's
+distributions of preferences for the 2016, 2019, 2022 and 2025 federal
+elections <https://results.aec.gov.au>, and the 2021 Census profile of
+every 2025 polling place and division from Australian Bureau of
+Statistics DataPacks
 <https://www.abs.gov.au/census/find-census-data/datapacks>.
 
 ## See also
