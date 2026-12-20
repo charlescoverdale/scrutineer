@@ -1,0 +1,34 @@
+# Party groups used to pool preference flows
+
+Preference flows are estimated for groups of parties rather than for
+every party code, because most minor parties stand too few candidates
+for their own flows to be estimated. The major parties, the Greens, One
+Nation and independents each form their own group. Minor parties are
+pooled into `RIGHT`, `PROG` (progressive) or `OTH`.
+
+## Usage
+
+``` r
+sc_party_groups()
+```
+
+## Value
+
+A data frame with columns `party` (the AEC party code) and `group`.
+
+## Details
+
+The table covers every party code that stood for the House of
+Representatives from 2016 to 2025. Codes it does not list map to `OTH`.
+Edit the returned table and pass it to
+[`sc_group()`](https://charlescoverdale.github.io/scrutineer/reference/sc_group.md)
+(or to the `groups` argument of
+[`sc_stages()`](https://charlescoverdale.github.io/scrutineer/reference/sc_stages.md))
+to use your own grouping.
+
+## Examples
+
+``` r
+head(sc_party_groups())
+table(sc_party_groups()$group)
+```
