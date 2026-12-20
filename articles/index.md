@@ -19,4 +19,4 @@
   preferences](https://charlescoverdale.github.io/scrutineer/articles/victoria.md):
 
   The same 2025 federal first preferences, counted with Victoria’s 2026
-  preference flows: ten seats change hands.
+  preference flows: Labor loses four seats and the Coalition gains.

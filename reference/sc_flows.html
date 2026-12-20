@@ -9,7 +9,7 @@ exclusion in one or more distributions of preferences."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scrutineer</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -54,7 +54,7 @@ exclusion in one or more distributions of preferences.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sc_flows</span><span class="op">(</span><span class="va">x</span>, prior <span class="op">=</span> <span class="fl">5000</span>, tol <span class="op">=</span> <span class="fl">1e-10</span>, max_iter <span class="op">=</span> <span class="fl">10000</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sc_flows</span><span class="op">(</span><span class="va">x</span>, prior <span class="op">=</span> <span class="fl">5000</span>, boot <span class="op">=</span> <span class="fl">0</span>, tol <span class="op">=</span> <span class="fl">1e-10</span>, max_iter <span class="op">=</span> <span class="fl">10000</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -63,12 +63,21 @@ exclusion in one or more distributions of preferences.</p>
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
 <dd><p>A data frame of transfers from <code><a href="sc_transfers.html">sc_transfers()</a></code>, or count stages
-from <code><a href="sc_stages.html">sc_stages()</a></code>.</p></dd>
+from <code><a href="sc_stages.html">sc_stages()</a></code>.
+Set <code>boot</code> to also refit the model on <code>boot</code> resamples of the seats
+(drawn with replacement, keeping each seat's exclusions together). The
+refits travel with the flows: <code><a href="sc_margins.html">sc_margins()</a></code> uses them to say how sure
+each effective margin is. Call <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">base::set.seed()</a></code> first for reproducible
+resamples.</p></dd>
 
 
 <dt id="arg-prior">prior<a class="anchor" aria-label="anchor" href="#arg-prior"></a></dt>
 <dd><p>Number of pseudo-ballots that shrink each group's weights
 towards the pooled fit. Larger values mean more shrinkage.</p></dd>
+
+
+<dt id="arg-boot">boot<a class="anchor" aria-label="anchor" href="#arg-boot"></a></dt>
+<dd><p>Number of resampled refits to keep, 0 (the default) for none.</p></dd>
 
 
 <dt id="arg-tol-max-iter">tol, max_iter<a class="anchor" aria-label="anchor" href="#arg-tol-max-iter"></a></dt>
@@ -80,7 +89,8 @@ towards the pooled fit. Larger values mean more shrinkage.</p></dd>
     <p>An object of class <code>sc_flows</code>: a list with <code>weights</code> (a matrix,
 rows are the excluded group and columns the receiving group, rows sum to
 one), <code>pooled</code> (the pooled weights), <code>exclusions</code> and <code>ballots</code> (the
-number of exclusions and ballots behind each row) and <code>prior</code>.</p>
+number of exclusions and ballots behind each row), <code>prior</code> and, when
+<code>boot</code> is above 0, <code>draws</code> (a list of <code>sc_flows</code> refits).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>

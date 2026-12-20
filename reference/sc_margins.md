@@ -9,7 +9,7 @@ the candidate who finished third is excluded ahead of someone else.
 ## Usage
 
 ``` r
-sc_margins(x, flows)
+sc_margins(x, flows, level = 0.9)
 ```
 
 ## Arguments
@@ -25,6 +25,11 @@ sc_margins(x, flows)
   An `sc_flows` object from
   [`sc_flows()`](https://charlescoverdale.github.io/scrutineer/reference/sc_flows.md).
 
+- level:
+
+  Coverage of the interval for the effective margin, used when `flows`
+  carries resampled refits.
+
 ## Value
 
 A data frame with one row per seat and columns `year`, `state`,
@@ -38,7 +43,14 @@ been excluded instead), `alt_winner`, `alt_winner_party` and `alt_share`
 (who would have won by that route and their final share, from the
 replay), `routes` (how many counts offer a route to a different winner)
 and `unreplayed` (counts skipped because the replay from them did not
-elect the real winner).
+elect the real winner). When `flows` carries resampled refits, also
+`effective_low` and `effective_high` (the interval for the effective
+margin across refits), `early_prob` (the share of refits in which the
+smallest route starts before the final count) and `alt_prob` (the share
+of refits under which the route at `pivot_count` holds: replaying from
+that count elects the real winner, and moving the votes elects
+`alt_winner` instead; 1 when the route is the final count, which needs
+no replay).
 
 ## Details
 
@@ -59,6 +71,11 @@ are tallied in `unreplayed`.
 Counts up to the tested stage are the real ones. Only the counts after
 it are replayed, so the answer depends on the flow model only where the
 real count never went.
+
+The flow model is estimated, so a route can hinge on it. If `flows` was
+fitted with `boot` above 0, each seat is also tested with every
+resampled refit, which adds an interval for the effective margin and the
+probability that the route found really elects `alt_winner`.
 
 ## Examples
 

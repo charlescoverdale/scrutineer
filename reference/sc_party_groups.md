@@ -4,7 +4,8 @@ Preference flows are estimated for groups of parties rather than for
 every party code, because most minor parties stand too few candidates
 for their own flows to be estimated. The major parties, the Greens, One
 Nation and independents each form their own group. Minor parties are
-pooled into `RIGHT`, `PROG` (progressive) or `OTH`.
+pooled into `RIGHT`, `PROG` (progressive) or `OTH`. Candidates the AEC
+lists as not affiliated (`NAFD`, or no code) count as independents.
 
 ## Usage
 

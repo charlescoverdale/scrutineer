@@ -58,8 +58,13 @@ Votes are fractional because transfers follow estimated proportions.
 ## Details
 
 Use it to estimate counts the electoral commission never conducted: the
-last three at a polling booth, a seat on new boundaries, or a seat after
+last three at a polling place, a seat on new boundaries, or a seat after
 a swing in first preferences.
+
+Each seat is counted separately; if `x` has a `polling_place_id` column
+(as from
+[`sc_booth_votes()`](https://charlescoverdale.github.io/scrutineer/reference/sc_booth_votes.md)),
+each polling place is.
 
 ## Examples
 

@@ -1,8 +1,9 @@
 # Clear the download cache
 
-[`sc_census()`](https://charlescoverdale.github.io/scrutineer/reference/sc_census.md)
-and
+[`sc_census()`](https://charlescoverdale.github.io/scrutineer/reference/sc_census.md),
 [`sc_sa1_votes()`](https://charlescoverdale.github.io/scrutineer/reference/sc_sa1_votes.md)
+and
+[`sc_booth_votes()`](https://charlescoverdale.github.io/scrutineer/reference/sc_booth_votes.md)
 keep the files they download, so later calls read them from disk. The
 Census DataPack for all of Australia is about 380 MB. `sc_clear_cache()`
 deletes the files scrutineer downloaded and nothing else.
@@ -25,7 +26,8 @@ The cache lives in `tools::R_user_dir("scrutineer", "cache")`. Set
 ## See also
 
 [`sc_census()`](https://charlescoverdale.github.io/scrutineer/reference/sc_census.md),
-[`sc_sa1_votes()`](https://charlescoverdale.github.io/scrutineer/reference/sc_sa1_votes.md)
+[`sc_sa1_votes()`](https://charlescoverdale.github.io/scrutineer/reference/sc_sa1_votes.md),
+[`sc_booth_votes()`](https://charlescoverdale.github.io/scrutineer/reference/sc_booth_votes.md)
 
 ## Examples
 

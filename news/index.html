@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">scrutineer</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,6 +45,22 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="scrutineer-development-version">scrutineer (development version)<a class="anchor" aria-label="anchor" href="#scrutineer-development-version"></a></h2>
+<ul><li>
+<code><a href="../reference/sc_booth_votes.html">sc_booth_votes()</a></code> downloads first preferences, or the two-candidate-preferred count, at every polling place for 2016, 2019, 2022 and 2025. <code><a href="../reference/sc_count.html">sc_count()</a></code> now counts each polling place separately when given them, so <code>sc_ncp(sc_count(sc_booth_votes(), flows, to = 3), 3)</code> gives the last three at every polling place. Checked against the AEC’s own two-candidate-preferred count by polling place for 2025: where the estimated final two match, the estimate is off by 1.7 percentage points on average.</li>
+<li>
+<code><a href="../reference/sc_notional.html">sc_notional()</a></code> moves an election’s votes onto other boundaries (new divisions, state electorates, local government areas) through votes by SA1, ready for <code><a href="../reference/sc_count.html">sc_count()</a></code>. Rebuilt on the 2025 divisions, it reproduces each division’s first preference shares to within 0.3 points on average.</li>
+<li>
+<code><a href="../reference/sc_census.html">sc_census()</a></code> gains <code>year = 2016</code>, the Census whose SA1s the AEC’s 2019 and 2022 votes-by-SA1 files use.</li>
+<li>
+<code><a href="../reference/sc_regroup.html">sc_regroup()</a></code> moves named candidates into a group of their own, and the new <code>community_independents</code> lists the independents Climate 200 funded in 2022 and 2025 (group <code>TEAL</code>), so their preference flows are estimated apart from other independents’.</li>
+<li>
+<code><a href="../reference/sc_flows.html">sc_flows()</a></code> gains <code>boot</code>, which keeps refits on resampled seats, and <code><a href="../reference/sc_margins.html">sc_margins()</a></code> uses them to add an interval for each effective margin and the probability that the route to a different winner holds (<code>alt_prob</code>).</li>
+<li>Candidates the AEC lists as not affiliated (<code>NAFD</code>) now count as independents, and the 2016 code for The Arts Party (<code>TAP</code>) as progressive.</li>
+<li>
+<code><a href="../reference/sc_count.html">sc_count()</a></code> builds its output much faster, which matters for thousands of polling places.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0" id="scrutineer-010">scrutineer 0.1.0<a class="anchor" aria-label="anchor" href="#scrutineer-010"></a></h2>
 <ul><li>First release.</li>
 <li>Counts: <code><a href="../reference/sc_stages.html">sc_stages()</a></code> tidies a distribution of preferences into count stages, <code><a href="../reference/sc_ncp.html">sc_ncp()</a></code> gives the n-candidate-preferred count and <code><a href="../reference/sc_transfers.html">sc_transfers()</a></code> the preference transfers at each exclusion.</li>
@@ -53,7 +69,8 @@
 <li>Census bridge: <code><a href="../reference/sc_census.html">sc_census()</a></code> reads the 2021 Census DataPack for SA1s, <code><a href="../reference/sc_sa1_votes.html">sc_sa1_votes()</a></code> reads the AEC’s votes by SA1 and polling place, <code><a href="../reference/sc_catchments.html">sc_catchments()</a></code> profiles the voters at each polling place or division and <code><a href="../reference/sc_clear_cache.html">sc_clear_cache()</a></code> deletes the downloaded files.</li>
 <li>Data: the AEC distributions of preferences for the 2016, 2019, 2022 and 2025 federal elections (<code>aec_dop</code>), and the 2021 Census profile of every 2025 polling place (<code>booth_census</code>) and division (<code>division_census</code>).</li>
 </ul></div>
-  </main></div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">

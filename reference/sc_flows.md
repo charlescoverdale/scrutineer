@@ -6,7 +6,7 @@ exclusion in one or more distributions of preferences.
 ## Usage
 
 ``` r
-sc_flows(x, prior = 5000, tol = 1e-10, max_iter = 10000)
+sc_flows(x, prior = 5000, boot = 0, tol = 1e-10, max_iter = 10000)
 ```
 
 ## Arguments
@@ -17,11 +17,22 @@ sc_flows(x, prior = 5000, tol = 1e-10, max_iter = 10000)
   [`sc_transfers()`](https://charlescoverdale.github.io/scrutineer/reference/sc_transfers.md),
   or count stages from
   [`sc_stages()`](https://charlescoverdale.github.io/scrutineer/reference/sc_stages.md).
+  Set `boot` to also refit the model on `boot` resamples of the seats
+  (drawn with replacement, keeping each seat's exclusions together). The
+  refits travel with the flows:
+  [`sc_margins()`](https://charlescoverdale.github.io/scrutineer/reference/sc_margins.md)
+  uses them to say how sure each effective margin is. Call
+  [`base::set.seed()`](https://rdrr.io/r/base/Random.html) first for
+  reproducible resamples.
 
 - prior:
 
   Number of pseudo-ballots that shrink each group's weights towards the
   pooled fit. Larger values mean more shrinkage.
+
+- boot:
+
+  Number of resampled refits to keep, 0 (the default) for none.
 
 - tol, max_iter:
 
@@ -32,7 +43,8 @@ sc_flows(x, prior = 5000, tol = 1e-10, max_iter = 10000)
 An object of class `sc_flows`: a list with `weights` (a matrix, rows are
 the excluded group and columns the receiving group, rows sum to one),
 `pooled` (the pooled weights), `exclusions` and `ballots` (the number of
-exclusions and ballots behind each row) and `prior`.
+exclusions and ballots behind each row), `prior` and, when `boot` is
+above 0, `draws` (a list of `sc_flows` refits).
 
 ## Details
 

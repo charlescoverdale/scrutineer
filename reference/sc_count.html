@@ -13,7 +13,7 @@ count until to candidates remain."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">scrutineer</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -105,8 +105,10 @@ Votes are fractional because transfers follow estimated proportions.
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Use it to estimate counts the electoral commission never conducted: the
-last three at a polling booth, a seat on new boundaries, or a seat after a
+last three at a polling place, a seat on new boundaries, or a seat after a
 swing in first preferences.</p>
+<p>Each seat is counted separately; if <code>x</code> has a <code>polling_place_id</code> column
+(as from <code><a href="sc_booth_votes.html">sc_booth_votes()</a></code>), each polling place is.</p>
     </div>
 
     <div class="section level2">
