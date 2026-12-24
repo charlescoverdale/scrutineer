@@ -37,6 +37,17 @@
 - [`sc_count()`](https://charlescoverdale.github.io/scrutineer/reference/sc_count.md)
   builds its output much faster, which matters for thousands of polling
   places.
+- Downloads stop with a clear message when the AEC sends a web page in
+  place of a results file. When its results site is offline the AEC
+  redirects every file to its home page, and
+  [`sc_booth_votes()`](https://charlescoverdale.github.io/scrutineer/reference/sc_booth_votes.md)
+  saved that page as the CSV and kept reading it from the cache after
+  the site came back.
+  [`sc_sa1_votes()`](https://charlescoverdale.github.io/scrutineer/reference/sc_sa1_votes.md)
+  and
+  [`sc_census()`](https://charlescoverdale.github.io/scrutineer/reference/sc_census.md)
+  use the same download code. A web page already in the cache is
+  downloaded again.
 
 ## scrutineer 0.1.0
 

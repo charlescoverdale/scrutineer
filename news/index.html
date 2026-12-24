@@ -59,6 +59,7 @@
 <li>Candidates the AEC lists as not affiliated (<code>NAFD</code>) now count as independents, and the 2016 code for The Arts Party (<code>TAP</code>) as progressive.</li>
 <li>
 <code><a href="../reference/sc_count.html">sc_count()</a></code> builds its output much faster, which matters for thousands of polling places.</li>
+<li>Downloads stop with a clear message when the AEC sends a web page in place of a results file. When its results site is offline the AEC redirects every file to its home page, and <code><a href="../reference/sc_booth_votes.html">sc_booth_votes()</a></code> saved that page as the CSV and kept reading it from the cache after the site came back. <code><a href="../reference/sc_sa1_votes.html">sc_sa1_votes()</a></code> and <code><a href="../reference/sc_census.html">sc_census()</a></code> use the same download code. A web page already in the cache is downloaded again.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0" id="scrutineer-010">scrutineer 0.1.0<a class="anchor" aria-label="anchor" href="#scrutineer-010"></a></h2>
