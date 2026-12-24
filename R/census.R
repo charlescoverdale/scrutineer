@@ -371,7 +371,7 @@ cache_dir <- function() {
 cache_download <- function(url, file, refresh = FALSE) {
   dir <- cache_dir()
   path <- file.path(dir, file)
-  if (file.exists(path) && !refresh) return(path)
+  if (file.exists(path) && !refresh && !is_web_page(path)) return(path)
   dir.create(dir, recursive = TRUE, showWarnings = FALSE)
   op <- options(timeout = max(3600, getOption("timeout")))
   on.exit(options(op), add = TRUE)
@@ -388,8 +388,21 @@ cache_download <- function(url, file, refresh = FALSE) {
          if (inherits(status, "error")) paste0("\n", conditionMessage(status)),
          call. = FALSE)
   }
+  if (is_web_page(tmp)) {
+    unlink(tmp)
+    stop("Got a web page instead of ", file, ". The site may be offline or ",
+         "the file may have moved: ", url, call. = FALSE)
+  }
   file.rename(tmp, path)
   path
+}
+
+# The AEC redirects its results files to its home page when they are offline,
+# which downloads without an error. No CSV or zip starts with "<".
+is_web_page <- function(path) {
+  start <- readBin(path, "raw", n = 512L)
+  start <- start[!start %in% as.raw(c(0xef, 0xbb, 0xbf, 0x09, 0x0a, 0x0d, 0x20))]
+  length(start) > 0 && start[1] == as.raw(0x3c)
 }
 
 #' Clear the download cache

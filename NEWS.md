@@ -24,6 +24,12 @@
   independents, and the 2016 code for The Arts Party (`TAP`) as progressive.
 * `sc_count()` builds its output much faster, which matters for thousands of
   polling places.
+* Downloads stop with a clear message when the AEC sends a web page in place of
+  a results file. When its results site is offline the AEC redirects every file
+  to its home page, and `sc_booth_votes()` saved that page as the CSV and kept
+  reading it from the cache after the site came back. `sc_sa1_votes()` and
+  `sc_census()` use the same download code. A web page already in the cache is
+  downloaded again.
 
 # scrutineer 0.1.0
 
