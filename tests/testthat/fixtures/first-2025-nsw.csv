@@ -1,0 +1,29 @@
+2025 Federal Election House of Representatives First Preferences By Candidate By Polling Place for NSW [Event:31496 Phase:FinalResults Generated:2025-06-16T10:38:47 Cycle:194a421d-c559-4a18-a78a-90c7cf2acb4e Created:2025-06-16T10:36:42 Environment:PROD Site:CANBERRA Server:Internal Version:10.11.386.0]
+StateAb,DivisionID,DivisionNm,PollingPlaceID,PollingPlace,CandidateID,Surname,GivenNm,BallotPosition,Elected,HistoricElected,PartyAb,PartyNm,OrdinaryVotes,Swing
+NSW,136,Newcastle,1882,New Lambton,41695,STEFANAC,Jennifer,1,N,N,CYA,Trumpet of Patriots,69,3.63
+NSW,136,Newcastle,1882,New Lambton,42049,O'BRIEN,Steve,2,N,N,SAL,Socialist Alliance,9,0.57
+NSW,136,Newcastle,1882,New Lambton,41620,McCABE,Charlotte,3,N,N,GRN,The Greens,359,5.55
+NSW,136,Newcastle,1882,New Lambton,41488,McPHEE,Asarri,4,N,N,LP,Liberal,323,-7.04
+NSW,136,Newcastle,1882,New Lambton,41422,CLAYDON,Sharon,5,Y,Y,ALP,Labor,695,-0.78
+NSW,136,Newcastle,1882,New Lambton,41807,BRIGGS,Jason,6,N,N,FFP,Family First,28,1.78
+NSW,136,Newcastle,1882,New Lambton,41993,CREECH,Robert,7,N,N,NAFD,,9,0.57
+NSW,136,Newcastle,1882,New Lambton,41893,HEYNE,Phillip,8,N,N,ON,Pauline Hanson's One Nation,79,1.9
+NSW,136,Newcastle,1882,New Lambton,999,Informal,Informal,999,N,N,,Informal,128,1.83
+NSW,136,Newcastle,109243,Special Hospital Team 3,41695,STEFANAC,Jennifer,1,N,N,CYA,Trumpet of Patriots,6,2.88
+NSW,136,Newcastle,109243,Special Hospital Team 3,42049,O'BRIEN,Steve,2,N,N,SAL,Socialist Alliance,3,1.85
+NSW,136,Newcastle,109243,Special Hospital Team 3,41620,McCABE,Charlotte,3,N,N,GRN,The Greens,20,-1.59
+NSW,136,Newcastle,109243,Special Hospital Team 3,41488,McPHEE,Asarri,4,N,N,LP,Liberal,32,-8.55
+NSW,136,Newcastle,109243,Special Hospital Team 3,41422,CLAYDON,Sharon,5,Y,Y,ALP,Labor,93,10.22
+NSW,136,Newcastle,109243,Special Hospital Team 3,41807,BRIGGS,Jason,6,N,N,FFP,Family First,4,2.47
+NSW,136,Newcastle,109243,Special Hospital Team 3,41993,CREECH,Robert,7,N,N,NAFD,,1,0.62
+NSW,136,Newcastle,109243,Special Hospital Team 3,41893,HEYNE,Phillip,8,N,N,ON,Pauline Hanson's One Nation,3,-2.14
+NSW,136,Newcastle,109243,Special Hospital Team 3,999,Informal,Informal,999,N,N,,Informal,17,5.6
+NSW,136,Newcastle,83436,Wallsend NEWCASTLE PPVC,41695,STEFANAC,Jennifer,1,N,N,CYA,Trumpet of Patriots,478,2.81
+NSW,136,Newcastle,83436,Wallsend NEWCASTLE PPVC,42049,O'BRIEN,Steve,2,N,N,SAL,Socialist Alliance,88,0.71
+NSW,136,Newcastle,83436,Wallsend NEWCASTLE PPVC,41620,McCABE,Charlotte,3,N,N,GRN,The Greens,1742,4.08
+NSW,136,Newcastle,83436,Wallsend NEWCASTLE PPVC,41488,McPHEE,Asarri,4,N,N,LP,Liberal,2633,-4.13
+NSW,136,Newcastle,83436,Wallsend NEWCASTLE PPVC,41422,CLAYDON,Sharon,5,Y,Y,ALP,Labor,6241,-0.97
+NSW,136,Newcastle,83436,Wallsend NEWCASTLE PPVC,41807,BRIGGS,Jason,6,N,N,FFP,Family First,319,2.57
+NSW,136,Newcastle,83436,Wallsend NEWCASTLE PPVC,41993,CREECH,Robert,7,N,N,NAFD,,88,0.71
+NSW,136,Newcastle,83436,Wallsend NEWCASTLE PPVC,41893,HEYNE,Phillip,8,N,N,ON,Pauline Hanson's One Nation,831,0.18
+NSW,136,Newcastle,83436,Wallsend NEWCASTLE PPVC,999,Informal,Informal,999,N,N,,Informal,1162,2.65

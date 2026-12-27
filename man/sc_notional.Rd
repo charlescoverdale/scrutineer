@@ -28,7 +28,8 @@ If \code{NULL}, each SA1 is its own region.}
 
 \item{by}{\code{"group"} (the default) to count by party group, or \code{"party"}
 to count by party code. Two candidates of the same group or party in a
-division are added together.}
+division are added together, and so are independents from different
+divisions that fall in the same region.}
 
 \item{groups}{Party groups used when \code{booths} has no \code{group} column. See
 \code{\link[=sc_party_groups]{sc_party_groups()}}.}
@@ -38,7 +39,7 @@ A data frame with one row per region per group (or party) and
 columns \code{year}, \code{division} (the region), \code{candidate} and \code{group} (or
 \code{party}), \code{votes} (estimated votes, fractional) and \code{share} (percent of
 the region's votes). The AEC's votes by SA1 count every ballot, formal
-or not, so \code{votes} runs about 5 per cent above the formal vote; the
+or not, so \code{votes} runs 5 to 6 per cent above the formal vote; the
 shares are shares of formal votes.
 }
 \description{
@@ -53,9 +54,8 @@ Declaration votes (postal, absent, provisional and declaration pre-poll),
 and votes at polling places with no results, are split in the
 proportions of that SA1's other votes, or of its division's polling
 places when it has none. The SA1 estimates are then added up over
-\code{regions}. This is the method behind most published notional results;
-it assumes that an SA1's voters vote like the rest of the polling place
-they used.
+\code{regions}. The method assumes that an SA1's voters vote like the rest of
+the polling place they used.
 
 The result is a first preference count, one row per region per group (or
 party), ready for \code{\link[=sc_count]{sc_count()}}: \code{sc_count(sc_notional(...), flows)} gives

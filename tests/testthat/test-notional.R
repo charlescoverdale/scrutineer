@@ -51,3 +51,20 @@ test_that("sc_notional rejects bad input", {
   expect_error(sc_notional(nb(), nv(), data.frame(sa1_7 = "9", region = "A")),
                "No SA1")
 })
+
+test_that("SA1s from the wrong edition give a warning", {
+  r <- data.frame(sa1_7 = c("2100101", "2199999"), region = "A")
+  expect_warning(sc_notional(nb(), nv(), r), "50% of the SA1s")
+})
+
+test_that("regions that count voters twice are refused", {
+  expect_error(sc_notional(nb(), nv(), data.frame(sa1_7 = c("2100101", "2100101"),
+                                                  region = c("A", "B"))), "weight")
+  expect_error(sc_notional(nb(), nv(), data.frame(sa1_7 = c("2100101", "2100101"),
+                                                  region = c("A", "B"), weight = 0.7)),
+               "more than 1")
+  expect_error(sc_notional(nb(), nv(), data.frame(sa1_7 = c("2100101", "2100101"),
+                                                  region = "A", weight = 0.5)),
+               "more than once")
+  expect_error(sc_notional(nb(), nv(), data.frame(sa1_7 = NA, region = "A")), "missing")
+})

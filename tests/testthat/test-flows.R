@@ -48,3 +48,64 @@ test_that("boot keeps resampled refits", {
   expect_null(sc_flows(st[st$state == "TAS", ])$draws)
   expect_error(sc_flows(st, boot = -1), "`boot`")
 })
+
+test_that("the fit is the maximum of the likelihood", {
+  # The same likelihood, maximised by a general optimiser.
+  set.seed(4)
+  tr <- do.call(rbind, lapply(1:60, function(i) {
+    to <- sort(sample(c("B", "C", "D", "E"), 3))
+    data.frame(year = 1L, division = "d", count = i, from_group = "A", to_group = to,
+               votes = stats::rmultinom(1, 500, c(B = 4, C = 3, D = 2, E = 1)[to])[, 1])
+  }))
+  loglik <- function(par) {
+    w <- exp(c(B = 0, C = par[1], D = par[2], E = par[3]))
+    p <- w[tr$to_group] / stats::ave(w[tr$to_group], tr$count, FUN = sum)
+    -sum(tr$votes * log(p))
+  }
+  o <- stats::optim(c(0, 0, 0), loglik, method = "BFGS",
+                    control = list(reltol = 1e-14))
+  est <- sc_flows(tr, prior = 0)$weights["A", c("B", "C", "D", "E")]
+  expect_equal(unname(log(est[-1] / est[1])), o$par, tolerance = 1e-4)
+})
+
+test_that("spread finds how far seats differ, not how few ballots they have", {
+  sim <- function(sd, n) {
+    do.call(rbind, lapply(1:400, function(i) {
+      w <- c(B = 3, C = 2, D = 1) * exp(stats::rnorm(3, 0, sd))
+      data.frame(year = 1L, division = paste0("d", i), count = 1L, from_group = "A",
+                 to_group = names(w), votes = stats::rmultinom(1, n, w)[, 1])
+    }))
+  }
+  set.seed(2)
+  expect_equal(sc_flows(sim(0.3, 5000), prior = 0)$spread[["A"]], 0.3, tolerance = 0.1)
+  expect_lt(sc_flows(sim(0, 5000), prior = 0)$spread[["A"]], 0.05)
+})
+
+test_that("refits cover the same groups as the full fit", {
+  st <- st25()
+  set.seed(1)
+  fl <- sc_flows(st[st$state %in% c("TAS", "NT"), ], boot = 5)
+  for (d in fl$draws) {
+    expect_identical(dimnames(d$weights), dimnames(fl$weights))
+    expect_equal(unname(rowSums(d$weights)), rep(1, nrow(d$weights)))
+    expect_true(all(is.finite(d$weights)))
+  }
+})
+
+test_that("flows that cannot be right are refused", {
+  pair <- function(...) data.frame(from = c("A", "A", "B"), to = c("B", "C", "A"), ...)
+  expect_error(sc_as_flows(pair(weight = c(1, NA, 1))), "weight")
+  expect_error(sc_as_flows(pair(weight = c(1, Inf, 1))), "weight")
+  expect_error(sc_as_flows(pair(weight = c("1", "2", "3"))), "weight|number")
+  expect_error(sc_as_flows(data.frame(from = c("A", "A"), to = "B", weight = 1:2)),
+               "more than once")
+  expect_error(sc_split(sc_flows(st25()), "GRN", c("ALP", "TEAL")), "TEAL")
+  expect_error(sc_flows(data.frame(a = 1)), "missing column")
+  tr <- sc_transfers(st25())
+  tr$votes[1] <- -5
+  expect_error(sc_flows(tr), "negative")
+})
+
+test_that("a fit that has not settled says so", {
+  expect_warning(sc_flows(st25(), max_iter = 2), "not settled")
+})

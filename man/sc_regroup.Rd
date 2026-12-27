@@ -33,7 +33,7 @@ flows separately.
 }
 \details{
 The bundled \link{community_independents} lists the independents Climate 200
-funded at the 2022 and 2025 elections, in the group \code{TEAL}. Any table in
+supported at the 2022 and 2025 elections, in the group \code{TEAL}. Any table in
 the same shape works, for example to separate a party's breakaway
 candidates.
 }

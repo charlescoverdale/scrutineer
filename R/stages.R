@@ -1,18 +1,25 @@
 #' Tidy a distribution of preferences
 #'
 #' Converts a distribution of preferences into one row per candidate per
-#' count. Accepts the output of `readaec::get_dop()` as it comes, the bundled
-#' [aec_dop] data, or any data frame with the columns listed below, such as a
-#' state electoral commission's results.
+#' count. Accepts the output of `readaec::get_dop()` as it comes, the
+#' Australian Electoral Commission's own distribution of preferences file, the
+#' bundled [aec_dop] data, or any data frame with the columns listed below,
+#' such as a state electoral commission's results.
 #'
 #' Count 0 holds first preferences. At each later count one candidate is
 #' excluded and their ballots are passed on. Rows for candidates excluded at
 #' an earlier count are dropped, so each count holds the candidates still in
 #' plus the one excluded at that count.
 #'
+#' If `x` has no `transfer` column, transfers are worked out from the change in
+#' each candidate's votes from one count to the next, and a candidate who
+#' drops out of `x` at a count is taken to be excluded at it.
+#'
 #' @param x A data frame. Either the output of `readaec::get_dop()`, or a
-#'   data frame with columns `division`, `count`, `candidate` and `votes`, and
-#'   optionally `year`, `state`, `party`, `group`, `transfer` and `elected`.
+#'   data frame with columns `division`, `count` (0 for first preferences),
+#'   `candidate` and `votes`, and optionally `year`, `state`, `party`,
+#'   `group`, `transfer` and `elected`. Candidates in the same seat need
+#'   distinct names.
 #' @param groups Party groups used to fill the `group` column when `x` has
 #'   none. See [sc_party_groups()].
 #'
@@ -27,7 +34,7 @@
 #' st[st$count == max(st$count) - 1, c("candidate", "party", "share")]
 sc_stages <- function(x, groups = sc_party_groups()) {
   if (!is.data.frame(x)) stop("`x` must be a data frame.", call. = FALSE)
-  if ("calculationtype" %in% names(x)) x <- from_aec_dop(x)
+  if ("calculationtype" %in% tolower(names(x))) x <- from_aec_dop(x)
 
   need <- c("division", "count", "candidate", "votes")
   miss <- setdiff(need, names(x))
@@ -39,12 +46,24 @@ sc_stages <- function(x, groups = sc_party_groups()) {
   if (!"year" %in% names(x)) x$year <- rep(NA_integer_, nrow(x))
   if (!"state" %in% names(x)) x$state <- rep(NA_character_, nrow(x))
   if (!"party" %in% names(x)) x$party <- rep(NA_character_, nrow(x))
-  if (!"transfer" %in% names(x)) x$transfer <- rep(NA_real_, nrow(x))
   if (!"elected" %in% names(x)) x$elected <- rep(NA, nrow(x))
   if (!"group" %in% names(x)) x$group <- sc_group(x$party, groups)
+  for (v in c("division", "candidate", "party", "group")) {
+    x[[v]] <- as.character(x[[v]])
+  }
 
+  if (!is.numeric(x$count) || anyNA(x$count) || any(x$count < 0) ||
+      any(x$count != floor(x$count))) {
+    stop("`count` must be whole numbers from 0.", call. = FALSE)
+  }
+  if (!is.numeric(x$votes) || anyNA(x$votes) || any(x$votes < 0)) {
+    stop("`votes` must be non-negative numbers with no missing values.",
+         call. = FALSE)
+  }
   x$count <- as.integer(x$count)
   x$votes <- as.numeric(x$votes)
+  check_candidates(x, paste(contest_key(x), x$count, sep = "\r"))
+  if (!"transfer" %in% names(x)) x <- add_transfers(x)
   x$transfer[x$count == 0 & is.na(x$transfer)] <- 0
   x$excluded <- x$count > 0 & x$votes == 0 & !is.na(x$transfer) & x$transfer < 0
   keep <- x$count == 0 | x$votes > 0 | x$excluded
@@ -87,10 +106,7 @@ sc_stages <- function(x, groups = sc_party_groups()) {
 #' head(last3[, c("division", "candidate", "party", "share", "rank")])
 sc_ncp <- function(x, n = 3) {
   x <- as_stages(x)
-  n <- as.integer(n)
-  if (length(n) != 1 || is.na(n) || n < 1) {
-    stop("`n` must be a single positive whole number.", call. = FALSE)
-  }
+  n <- check_whole(n, "n", 1)
   at <- x$remaining == n & (x$count == 0 | x$votes > 0) & !x$excluded
   key <- contest_key(x)
   first <- stats::ave(ifelse(at, x$count, Inf), key, FUN = min)
@@ -154,7 +170,18 @@ from_aec_dop <- function(x) {
     x$given_name <- x$givennm
   }
   if (!"year" %in% names(x)) x$year <- rep(NA_integer_, nrow(x))
-  x$candidate <- trimws(paste(x$given_name, x$surname))
+  need <- c("division", "countnumber", "given_name", "surname", "party",
+            "calculationtype", "calculationvalue", "ballotposition", "elected")
+  miss <- setdiff(need, names(x))
+  if (length(miss)) {
+    stop("`x` looks like an AEC distribution of preferences but is missing ",
+         "column(s): ", paste(miss, collapse = ", "), ".", call. = FALSE)
+  }
+  if (!"state" %in% names(x)) x$state <- rep(NA_character_, nrow(x))
+  for (v in c("countnumber", "ballotposition", "calculationvalue")) {
+    x[[v]] <- aec_number(x[[v]], v)
+  }
+  x$candidate <- full_name(x$given_name, x$surname)
   x$count <- x$countnumber
 
   pc <- x[x$calculationtype == "Preference Count", ]
@@ -169,6 +196,56 @@ from_aec_dop <- function(x) {
   )
   out$elected <- out$elected %in% c("Y", "#", TRUE)
   out
+}
+
+# The AEC's files are often read as text, to keep codes and names as printed.
+aec_number <- function(x, name) {
+  if (is.numeric(x)) return(x)
+  out <- suppressWarnings(as.numeric(as.character(x)))
+  if (anyNA(out)) {
+    stop("Column `", name, "` holds something other than numbers: ",
+         as.character(x)[is.na(out)][1], ".", call. = FALSE)
+  }
+  out
+}
+
+# Some candidates have a single name, which the AEC files as a surname with an
+# empty given name.
+full_name <- function(given, surname) {
+  given[is.na(given)] <- ""
+  surname[is.na(surname)] <- ""
+  trimws(paste(trimws(given), trimws(surname)))
+}
+
+# Transfers from the change in votes between counts. A candidate missing from
+# a count, after being in the one before, gets a row there with no votes.
+add_transfers <- function(x) {
+  if (!nrow(x)) {
+    x$transfer <- numeric()
+    return(x)
+  }
+  key <- contest_key(x)
+  pieces <- lapply(split(x, factor(key, unique(key))), function(s) {
+    counts <- sort(unique(s$count))
+    s$transfer <- ifelse(s$count == counts[1], 0, NA_real_)
+    for (k in seq_along(counts)[-1]) {
+      was <- s[s$count == counts[k - 1], , drop = FALSE]
+      now <- s$count == counts[k]
+      before <- was$votes[match(s$candidate[now], was$candidate)]
+      before[is.na(before)] <- 0
+      s$transfer[now] <- s$votes[now] - before
+      gone <- was[was$votes > 0 & !was$candidate %in% s$candidate[now], ,
+                  drop = FALSE]
+      if (nrow(gone)) {
+        gone$count <- counts[k]
+        gone$transfer <- -gone$votes
+        gone$votes <- 0
+        s <- rbind(s, gone)
+      }
+    }
+    s
+  })
+  do.call(rbind, pieces)
 }
 
 as_stages <- function(x) {

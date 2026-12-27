@@ -22,15 +22,16 @@ division (\code{year}, \code{state}, \code{division}), then \code{voters} (votes
 with a Census profile), \code{matched} (those votes as a percentage of all
 votes) and the Census measures of \code{\link[=sc_census]{sc_census()}}, each a voter-weighted
 average. \code{matched} falls where voters live in SA1s that were empty or
-nearly so at the Census, such as new suburbs. Medians (\code{median_age}, \code{household_income}) are averaged across
-SA1s, so they approximate rather than equal the median of all voters.
+nearly so at the Census, such as new suburbs. Medians (\code{median_age},
+\code{household_income}) are averaged across SA1s, so they approximate rather
+than equal the median of all voters.
 }
 \description{
 Joins where voters live (\code{\link[=sc_sa1_votes]{sc_sa1_votes()}}) to who lives there
-(\code{\link[=sc_census]{sc_census()}}) and returns the Census profile of the people who voted at
-each polling place, or in each division. Each SA1 counts in proportion to
+(\code{\link[=sc_census]{sc_census()}}) and returns, for each polling place or division, the Census
+profile of the neighbourhoods its voters came from. Each SA1 counts in proportion to
 the votes it cast there, so a pre-poll centre that drew voters from across
-a city gets the profile of those voters, not of its street.
+a city gets the profile of where they live, not of its own street.
 }
 \details{
 Booths are the right unit for asking how a place's make-up relates to its

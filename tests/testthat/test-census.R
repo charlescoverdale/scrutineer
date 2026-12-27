@@ -136,3 +136,17 @@ test_that("census_spec maps 2016 tables and rejects other years", {
   expect_error(census_spec(2011), "2016 or 2021")
   expect_error(sc_census("ACT", 2026), "2016 or 2021")
 })
+
+test_that("the AEC's three layouts of votes by SA1 are read alike", {
+  for (y in c(2019, 2022, 2025)) {
+    raw <- utils::read.csv(test_path("fixtures", paste0("sa1-", y, ".csv")),
+                           colClasses = "character", na.strings = character())
+    v <- sa1_votes_tidy(raw)
+    expect_equal(sum(v$votes), sum(as.numeric(raw$votes)))
+    expect_equal(unique(v$division), "Bass")
+    expect_equal(unique(v$state), "TAS")
+    expect_equal(unique(v$year), y)
+    expect_true(all(nchar(v$sa1_7) == 7))
+    expect_true(all(c("absent", "postal", "ordinary", "pre-poll") %in% v$vote_type))
+  }
+})

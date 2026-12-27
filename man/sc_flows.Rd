@@ -8,26 +8,24 @@ sc_flows(x, prior = 5000, boot = 0, tol = 1e-10, max_iter = 10000)
 }
 \arguments{
 \item{x}{A data frame of transfers from \code{\link[=sc_transfers]{sc_transfers()}}, or count stages
-from \code{\link[=sc_stages]{sc_stages()}}.
-Set \code{boot} to also refit the model on \code{boot} resamples of the seats
-(drawn with replacement, keeping each seat's exclusions together). The
-refits travel with the flows: \code{\link[=sc_margins]{sc_margins()}} uses them to say how sure
-each effective margin is. Call \code{\link[base:set.seed]{base::set.seed()}} first for reproducible
-resamples.}
+from \code{\link[=sc_stages]{sc_stages()}}.}
 
 \item{prior}{Number of pseudo-ballots that shrink each group's weights
 towards the pooled fit. Larger values mean more shrinkage.}
 
 \item{boot}{Number of resampled refits to keep, 0 (the default) for none.}
 
-\item{tol, max_iter}{Convergence tolerance and iteration limit.}
+\item{tol, max_iter}{Convergence tolerance and iteration limit. A fit that
+reaches the limit gives a warning.}
 }
 \value{
 An object of class \code{sc_flows}: a list with \code{weights} (a matrix,
 rows are the excluded group and columns the receiving group, rows sum to
 one), \code{pooled} (the pooled weights), \code{exclusions} and \code{ballots} (the
-number of exclusions and ballots behind each row), \code{prior} and, when
-\code{boot} is above 0, \code{draws} (a list of \code{sc_flows} refits).
+number of exclusions and ballots behind each row), \code{exhaust} (the share
+of each group's bundles that went to nobody, 0 under full preferential
+voting), \code{spread} (see Details), \code{prior} and, when \code{boot} is above 0,
+\code{draws} (a list of \code{sc_flows} refits).
 }
 \description{
 Fits a model of where an excluded candidate's ballots go, using every
@@ -52,6 +50,20 @@ late in the count includes ballots that reached the Greens from earlier
 exclusions, and the model treats them as Greens ballots. The AEC does not
 publish ballot-level preferences for the House, so the bundle is the
 finest unit available.
+
+Set \code{boot} to also refit the model on \code{boot} resamples of the seats
+(drawn with replacement, keeping each seat's exclusions together). The
+refits travel with the flows, and \code{\link[=sc_margins]{sc_margins()}} uses them to say how sure
+each effective margin is. Call \code{\link[base:set.seed]{base::set.seed()}} first for reproducible
+resamples.
+
+No seat follows the average exactly: how-to-vote cards, local candidates
+and local history all move preferences. \code{spread} measures how far. It is
+the standard deviation, across seats, of the log weight of a receiving
+candidate around the fitted one, after taking out the noise of counting a
+finite number of ballots, with large bundles counting for more. A value of
+0.25 means the odds of a ballot going to one candidate over another
+typically sit within a factor of about 1.4 of the fitted odds.
 }
 \examples{
 fl <- sc_flows(sc_stages(aec_dop[aec_dop$year == 2025, ]))

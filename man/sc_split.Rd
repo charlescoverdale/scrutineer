@@ -9,7 +9,8 @@ sc_split(flows, from, to)
 \arguments{
 \item{flows}{An \code{sc_flows} object from \code{\link[=sc_flows]{sc_flows()}}.}
 
-\item{from}{Group of the excluded candidate.}
+\item{from}{Group of the excluded candidate. It must be one the flows
+know, as must every group in \code{to}.}
 
 \item{to}{Groups of the candidates still in the count, one entry per
 candidate (repeat a group if two of its candidates remain).}

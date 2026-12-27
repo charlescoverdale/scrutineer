@@ -1,0 +1,2 @@
+tests/testthat/fixtures/* -text
+vignettes/articles/data/* -text

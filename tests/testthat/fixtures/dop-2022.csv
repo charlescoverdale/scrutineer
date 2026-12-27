@@ -1,0 +1,226 @@
+2022 Federal Election House of Representatives Distribution of Preferences By Division [Event:27966 Phase:FinalResults Generated:2022-07-19T10:30:09 Cycle:06578790-03c6-4cf4-b786-103cfb915abd Created:2022-07-19T10:24:10 Environment:PROD Site:CANBERRA Server:TALLYROOM Version:10.9.9.0]
+StateAb,DivisionID,DivisionNm,CountNumber,BallotPosition,CandidateID,Surname,GivenNm,PartyAb,PartyNm,Elected,HistoricElected,CalculationType,CalculationValue
+VIC,223,La Trobe,0,1,36734,WOOD,Jason,LP,Liberal,Y,Y,Preference Count,41786
+VIC,223,La Trobe,0,1,36734,WOOD,Jason,LP,Liberal,Y,Y,Preference Percent,45.58
+VIC,223,La Trobe,0,1,36734,WOOD,Jason,LP,Liberal,Y,Y,Transfer Count,0
+VIC,223,La Trobe,0,1,36734,WOOD,Jason,LP,Liberal,Y,Y,Transfer Percent,0
+VIC,223,La Trobe,0,2,37655,ERVIN,Hadden,ON,Pauline Hanson's One Nation,N,N,Preference Count,4555
+VIC,223,La Trobe,0,2,37655,ERVIN,Hadden,ON,Pauline Hanson's One Nation,N,N,Preference Percent,4.97
+VIC,223,La Trobe,0,2,37655,ERVIN,Hadden,ON,Pauline Hanson's One Nation,N,N,Transfer Count,0
+VIC,223,La Trobe,0,2,37655,ERVIN,Hadden,ON,Pauline Hanson's One Nation,N,N,Transfer Percent,0
+VIC,223,La Trobe,0,3,36549,SCHILLING,Michael,GVIC,The Greens,N,N,Preference Count,9980
+VIC,223,La Trobe,0,3,36549,SCHILLING,Michael,GVIC,The Greens,N,N,Preference Percent,10.89
+VIC,223,La Trobe,0,3,36549,SCHILLING,Michael,GVIC,The Greens,N,N,Transfer Count,0
+VIC,223,La Trobe,0,3,36549,SCHILLING,Michael,GVIC,The Greens,N,N,Transfer Percent,0
+VIC,223,La Trobe,0,4,36037,MOTT,Merryn,UAPP,United Australia Party,N,N,Preference Count,6182
+VIC,223,La Trobe,0,4,36037,MOTT,Merryn,UAPP,United Australia Party,N,N,Preference Percent,6.74
+VIC,223,La Trobe,0,4,36037,MOTT,Merryn,UAPP,United Australia Party,N,N,Transfer Count,0
+VIC,223,La Trobe,0,4,36037,MOTT,Merryn,UAPP,United Australia Party,N,N,Transfer Percent,0
+VIC,223,La Trobe,0,5,36458,ABHIMANYU KUMAR,,ALP,Australian Labor Party,N,N,Preference Count,23918
+VIC,223,La Trobe,0,5,36458,ABHIMANYU KUMAR,,ALP,Australian Labor Party,N,N,Preference Percent,26.09
+VIC,223,La Trobe,0,5,36458,ABHIMANYU KUMAR,,ALP,Australian Labor Party,N,N,Transfer Count,0
+VIC,223,La Trobe,0,5,36458,ABHIMANYU KUMAR,,ALP,Australian Labor Party,N,N,Transfer Percent,0
+VIC,223,La Trobe,0,6,37829,SKINNER,Rebecca,CYA,Australian Federation Party,N,N,Preference Count,890
+VIC,223,La Trobe,0,6,37829,SKINNER,Rebecca,CYA,Australian Federation Party,N,N,Preference Percent,0.97
+VIC,223,La Trobe,0,6,37829,SKINNER,Rebecca,CYA,Australian Federation Party,N,N,Transfer Count,0
+VIC,223,La Trobe,0,6,37829,SKINNER,Rebecca,CYA,Australian Federation Party,N,N,Transfer Percent,0
+VIC,223,La Trobe,0,7,36965,ABELMAN,Michael,LDP,Liberal Democrats,N,N,Preference Count,1911
+VIC,223,La Trobe,0,7,36965,ABELMAN,Michael,LDP,Liberal Democrats,N,N,Preference Percent,2.08
+VIC,223,La Trobe,0,7,36965,ABELMAN,Michael,LDP,Liberal Democrats,N,N,Transfer Count,0
+VIC,223,La Trobe,0,7,36965,ABELMAN,Michael,LDP,Liberal Democrats,N,N,Transfer Percent,0
+VIC,223,La Trobe,0,8,36689,JEGES,Helen,AJP,Animal Justice Party,N,N,Preference Count,2450
+VIC,223,La Trobe,0,8,36689,JEGES,Helen,AJP,Animal Justice Party,N,N,Preference Percent,2.67
+VIC,223,La Trobe,0,8,36689,JEGES,Helen,AJP,Animal Justice Party,N,N,Transfer Count,0
+VIC,223,La Trobe,0,8,36689,JEGES,Helen,AJP,Animal Justice Party,N,N,Transfer Percent,0
+VIC,223,La Trobe,1,1,36734,WOOD,Jason,LP,Liberal,Y,Y,Preference Count,41896
+VIC,223,La Trobe,1,1,36734,WOOD,Jason,LP,Liberal,Y,Y,Preference Percent,45.7
+VIC,223,La Trobe,1,1,36734,WOOD,Jason,LP,Liberal,Y,Y,Transfer Count,110
+VIC,223,La Trobe,1,1,36734,WOOD,Jason,LP,Liberal,Y,Y,Transfer Percent,12.36
+VIC,223,La Trobe,1,2,37655,ERVIN,Hadden,ON,Pauline Hanson's One Nation,N,N,Preference Count,4730
+VIC,223,La Trobe,1,2,37655,ERVIN,Hadden,ON,Pauline Hanson's One Nation,N,N,Preference Percent,5.16
+VIC,223,La Trobe,1,2,37655,ERVIN,Hadden,ON,Pauline Hanson's One Nation,N,N,Transfer Count,175
+VIC,223,La Trobe,1,2,37655,ERVIN,Hadden,ON,Pauline Hanson's One Nation,N,N,Transfer Percent,19.66
+VIC,223,La Trobe,1,3,36549,SCHILLING,Michael,GVIC,The Greens,N,N,Preference Count,10061
+VIC,223,La Trobe,1,3,36549,SCHILLING,Michael,GVIC,The Greens,N,N,Preference Percent,10.97
+VIC,223,La Trobe,1,3,36549,SCHILLING,Michael,GVIC,The Greens,N,N,Transfer Count,81
+VIC,223,La Trobe,1,3,36549,SCHILLING,Michael,GVIC,The Greens,N,N,Transfer Percent,9.1
+VIC,223,La Trobe,1,4,36037,MOTT,Merryn,UAPP,United Australia Party,N,N,Preference Count,6300
+VIC,223,La Trobe,1,4,36037,MOTT,Merryn,UAPP,United Australia Party,N,N,Preference Percent,6.87
+VIC,223,La Trobe,1,4,36037,MOTT,Merryn,UAPP,United Australia Party,N,N,Transfer Count,118
+VIC,223,La Trobe,1,4,36037,MOTT,Merryn,UAPP,United Australia Party,N,N,Transfer Percent,13.26
+VIC,223,La Trobe,1,5,36458,ABHIMANYU KUMAR,,ALP,Australian Labor Party,N,N,Preference Count,24007
+VIC,223,La Trobe,1,5,36458,ABHIMANYU KUMAR,,ALP,Australian Labor Party,N,N,Preference Percent,26.19
+VIC,223,La Trobe,1,5,36458,ABHIMANYU KUMAR,,ALP,Australian Labor Party,N,N,Transfer Count,89
+VIC,223,La Trobe,1,5,36458,ABHIMANYU KUMAR,,ALP,Australian Labor Party,N,N,Transfer Percent,10
+VIC,223,La Trobe,1,6,37829,SKINNER,Rebecca,CYA,Australian Federation Party,N,N,Preference Count,0
+VIC,223,La Trobe,1,6,37829,SKINNER,Rebecca,CYA,Australian Federation Party,N,N,Preference Percent,0
+VIC,223,La Trobe,1,6,37829,SKINNER,Rebecca,CYA,Australian Federation Party,N,N,Transfer Count,-890
+VIC,223,La Trobe,1,6,37829,SKINNER,Rebecca,CYA,Australian Federation Party,N,N,Transfer Percent,-100
+VIC,223,La Trobe,1,7,36965,ABELMAN,Michael,LDP,Liberal Democrats,N,N,Preference Count,2077
+VIC,223,La Trobe,1,7,36965,ABELMAN,Michael,LDP,Liberal Democrats,N,N,Preference Percent,2.27
+VIC,223,La Trobe,1,7,36965,ABELMAN,Michael,LDP,Liberal Democrats,N,N,Transfer Count,166
+VIC,223,La Trobe,1,7,36965,ABELMAN,Michael,LDP,Liberal Democrats,N,N,Transfer Percent,18.65
+VIC,223,La Trobe,1,8,36689,JEGES,Helen,AJP,Animal Justice Party,N,N,Preference Count,2601
+VIC,223,La Trobe,1,8,36689,JEGES,Helen,AJP,Animal Justice Party,N,N,Preference Percent,2.84
+VIC,223,La Trobe,1,8,36689,JEGES,Helen,AJP,Animal Justice Party,N,N,Transfer Count,151
+VIC,223,La Trobe,1,8,36689,JEGES,Helen,AJP,Animal Justice Party,N,N,Transfer Percent,16.97
+VIC,223,La Trobe,2,1,36734,WOOD,Jason,LP,Liberal,Y,Y,Preference Count,42245
+VIC,223,La Trobe,2,1,36734,WOOD,Jason,LP,Liberal,Y,Y,Preference Percent,46.08
+VIC,223,La Trobe,2,1,36734,WOOD,Jason,LP,Liberal,Y,Y,Transfer Count,349
+VIC,223,La Trobe,2,1,36734,WOOD,Jason,LP,Liberal,Y,Y,Transfer Percent,16.8
+VIC,223,La Trobe,2,2,37655,ERVIN,Hadden,ON,Pauline Hanson's One Nation,N,N,Preference Count,5343
+VIC,223,La Trobe,2,2,37655,ERVIN,Hadden,ON,Pauline Hanson's One Nation,N,N,Preference Percent,5.83
+VIC,223,La Trobe,2,2,37655,ERVIN,Hadden,ON,Pauline Hanson's One Nation,N,N,Transfer Count,613
+VIC,223,La Trobe,2,2,37655,ERVIN,Hadden,ON,Pauline Hanson's One Nation,N,N,Transfer Percent,29.51
+VIC,223,La Trobe,2,3,36549,SCHILLING,Michael,GVIC,The Greens,N,N,Preference Count,10139
+VIC,223,La Trobe,2,3,36549,SCHILLING,Michael,GVIC,The Greens,N,N,Preference Percent,11.06
+VIC,223,La Trobe,2,3,36549,SCHILLING,Michael,GVIC,The Greens,N,N,Transfer Count,78
+VIC,223,La Trobe,2,3,36549,SCHILLING,Michael,GVIC,The Greens,N,N,Transfer Percent,3.76
+VIC,223,La Trobe,2,4,36037,MOTT,Merryn,UAPP,United Australia Party,N,N,Preference Count,7037
+VIC,223,La Trobe,2,4,36037,MOTT,Merryn,UAPP,United Australia Party,N,N,Preference Percent,7.68
+VIC,223,La Trobe,2,4,36037,MOTT,Merryn,UAPP,United Australia Party,N,N,Transfer Count,737
+VIC,223,La Trobe,2,4,36037,MOTT,Merryn,UAPP,United Australia Party,N,N,Transfer Percent,35.48
+VIC,223,La Trobe,2,5,36458,ABHIMANYU KUMAR,,ALP,Australian Labor Party,N,N,Preference Count,24134
+VIC,223,La Trobe,2,5,36458,ABHIMANYU KUMAR,,ALP,Australian Labor Party,N,N,Preference Percent,26.33
+VIC,223,La Trobe,2,5,36458,ABHIMANYU KUMAR,,ALP,Australian Labor Party,N,N,Transfer Count,127
+VIC,223,La Trobe,2,5,36458,ABHIMANYU KUMAR,,ALP,Australian Labor Party,N,N,Transfer Percent,6.11
+VIC,223,La Trobe,2,6,37829,SKINNER,Rebecca,CYA,Australian Federation Party,N,N,Preference Count,0
+VIC,223,La Trobe,2,6,37829,SKINNER,Rebecca,CYA,Australian Federation Party,N,N,Preference Percent,0
+VIC,223,La Trobe,2,6,37829,SKINNER,Rebecca,CYA,Australian Federation Party,N,N,Transfer Count,0
+VIC,223,La Trobe,2,6,37829,SKINNER,Rebecca,CYA,Australian Federation Party,N,N,Transfer Percent,0
+VIC,223,La Trobe,2,7,36965,ABELMAN,Michael,LDP,Liberal Democrats,N,N,Preference Count,0
+VIC,223,La Trobe,2,7,36965,ABELMAN,Michael,LDP,Liberal Democrats,N,N,Preference Percent,0
+VIC,223,La Trobe,2,7,36965,ABELMAN,Michael,LDP,Liberal Democrats,N,N,Transfer Count,-2077
+VIC,223,La Trobe,2,7,36965,ABELMAN,Michael,LDP,Liberal Democrats,N,N,Transfer Percent,-100
+VIC,223,La Trobe,2,8,36689,JEGES,Helen,AJP,Animal Justice Party,N,N,Preference Count,2774
+VIC,223,La Trobe,2,8,36689,JEGES,Helen,AJP,Animal Justice Party,N,N,Preference Percent,3.03
+VIC,223,La Trobe,2,8,36689,JEGES,Helen,AJP,Animal Justice Party,N,N,Transfer Count,173
+VIC,223,La Trobe,2,8,36689,JEGES,Helen,AJP,Animal Justice Party,N,N,Transfer Percent,8.33
+VIC,223,La Trobe,3,1,36734,WOOD,Jason,LP,Liberal,Y,Y,Preference Count,42627
+VIC,223,La Trobe,3,1,36734,WOOD,Jason,LP,Liberal,Y,Y,Preference Percent,46.5
+VIC,223,La Trobe,3,1,36734,WOOD,Jason,LP,Liberal,Y,Y,Transfer Count,382
+VIC,223,La Trobe,3,1,36734,WOOD,Jason,LP,Liberal,Y,Y,Transfer Percent,13.77
+VIC,223,La Trobe,3,2,37655,ERVIN,Hadden,ON,Pauline Hanson's One Nation,N,N,Preference Count,5732
+VIC,223,La Trobe,3,2,37655,ERVIN,Hadden,ON,Pauline Hanson's One Nation,N,N,Preference Percent,6.25
+VIC,223,La Trobe,3,2,37655,ERVIN,Hadden,ON,Pauline Hanson's One Nation,N,N,Transfer Count,389
+VIC,223,La Trobe,3,2,37655,ERVIN,Hadden,ON,Pauline Hanson's One Nation,N,N,Transfer Percent,14.02
+VIC,223,La Trobe,3,3,36549,SCHILLING,Michael,GVIC,The Greens,N,N,Preference Count,11070
+VIC,223,La Trobe,3,3,36549,SCHILLING,Michael,GVIC,The Greens,N,N,Preference Percent,12.08
+VIC,223,La Trobe,3,3,36549,SCHILLING,Michael,GVIC,The Greens,N,N,Transfer Count,931
+VIC,223,La Trobe,3,3,36549,SCHILLING,Michael,GVIC,The Greens,N,N,Transfer Percent,33.56
+VIC,223,La Trobe,3,4,36037,MOTT,Merryn,UAPP,United Australia Party,N,N,Preference Count,7503
+VIC,223,La Trobe,3,4,36037,MOTT,Merryn,UAPP,United Australia Party,N,N,Preference Percent,8.18
+VIC,223,La Trobe,3,4,36037,MOTT,Merryn,UAPP,United Australia Party,N,N,Transfer Count,466
+VIC,223,La Trobe,3,4,36037,MOTT,Merryn,UAPP,United Australia Party,N,N,Transfer Percent,16.8
+VIC,223,La Trobe,3,5,36458,ABHIMANYU KUMAR,,ALP,Australian Labor Party,N,N,Preference Count,24740
+VIC,223,La Trobe,3,5,36458,ABHIMANYU KUMAR,,ALP,Australian Labor Party,N,N,Preference Percent,26.99
+VIC,223,La Trobe,3,5,36458,ABHIMANYU KUMAR,,ALP,Australian Labor Party,N,N,Transfer Count,606
+VIC,223,La Trobe,3,5,36458,ABHIMANYU KUMAR,,ALP,Australian Labor Party,N,N,Transfer Percent,21.85
+VIC,223,La Trobe,3,6,37829,SKINNER,Rebecca,CYA,Australian Federation Party,N,N,Preference Count,0
+VIC,223,La Trobe,3,6,37829,SKINNER,Rebecca,CYA,Australian Federation Party,N,N,Preference Percent,0
+VIC,223,La Trobe,3,6,37829,SKINNER,Rebecca,CYA,Australian Federation Party,N,N,Transfer Count,0
+VIC,223,La Trobe,3,6,37829,SKINNER,Rebecca,CYA,Australian Federation Party,N,N,Transfer Percent,0
+VIC,223,La Trobe,3,7,36965,ABELMAN,Michael,LDP,Liberal Democrats,N,N,Preference Count,0
+VIC,223,La Trobe,3,7,36965,ABELMAN,Michael,LDP,Liberal Democrats,N,N,Preference Percent,0
+VIC,223,La Trobe,3,7,36965,ABELMAN,Michael,LDP,Liberal Democrats,N,N,Transfer Count,0
+VIC,223,La Trobe,3,7,36965,ABELMAN,Michael,LDP,Liberal Democrats,N,N,Transfer Percent,0
+VIC,223,La Trobe,3,8,36689,JEGES,Helen,AJP,Animal Justice Party,N,N,Preference Count,0
+VIC,223,La Trobe,3,8,36689,JEGES,Helen,AJP,Animal Justice Party,N,N,Preference Percent,0
+VIC,223,La Trobe,3,8,36689,JEGES,Helen,AJP,Animal Justice Party,N,N,Transfer Count,-2774
+VIC,223,La Trobe,3,8,36689,JEGES,Helen,AJP,Animal Justice Party,N,N,Transfer Percent,-100
+VIC,223,La Trobe,4,1,36734,WOOD,Jason,LP,Liberal,Y,Y,Preference Count,43653
+VIC,223,La Trobe,4,1,36734,WOOD,Jason,LP,Liberal,Y,Y,Preference Percent,47.62
+VIC,223,La Trobe,4,1,36734,WOOD,Jason,LP,Liberal,Y,Y,Transfer Count,1026
+VIC,223,La Trobe,4,1,36734,WOOD,Jason,LP,Liberal,Y,Y,Transfer Percent,17.9
+VIC,223,La Trobe,4,2,37655,ERVIN,Hadden,ON,Pauline Hanson's One Nation,N,N,Preference Count,0
+VIC,223,La Trobe,4,2,37655,ERVIN,Hadden,ON,Pauline Hanson's One Nation,N,N,Preference Percent,0
+VIC,223,La Trobe,4,2,37655,ERVIN,Hadden,ON,Pauline Hanson's One Nation,N,N,Transfer Count,-5732
+VIC,223,La Trobe,4,2,37655,ERVIN,Hadden,ON,Pauline Hanson's One Nation,N,N,Transfer Percent,-100
+VIC,223,La Trobe,4,3,36549,SCHILLING,Michael,GVIC,The Greens,N,N,Preference Count,11641
+VIC,223,La Trobe,4,3,36549,SCHILLING,Michael,GVIC,The Greens,N,N,Preference Percent,12.7
+VIC,223,La Trobe,4,3,36549,SCHILLING,Michael,GVIC,The Greens,N,N,Transfer Count,571
+VIC,223,La Trobe,4,3,36549,SCHILLING,Michael,GVIC,The Greens,N,N,Transfer Percent,9.96
+VIC,223,La Trobe,4,4,36037,MOTT,Merryn,UAPP,United Australia Party,N,N,Preference Count,11151
+VIC,223,La Trobe,4,4,36037,MOTT,Merryn,UAPP,United Australia Party,N,N,Preference Percent,12.16
+VIC,223,La Trobe,4,4,36037,MOTT,Merryn,UAPP,United Australia Party,N,N,Transfer Count,3648
+VIC,223,La Trobe,4,4,36037,MOTT,Merryn,UAPP,United Australia Party,N,N,Transfer Percent,63.64
+VIC,223,La Trobe,4,5,36458,ABHIMANYU KUMAR,,ALP,Australian Labor Party,N,N,Preference Count,25227
+VIC,223,La Trobe,4,5,36458,ABHIMANYU KUMAR,,ALP,Australian Labor Party,N,N,Preference Percent,27.52
+VIC,223,La Trobe,4,5,36458,ABHIMANYU KUMAR,,ALP,Australian Labor Party,N,N,Transfer Count,487
+VIC,223,La Trobe,4,5,36458,ABHIMANYU KUMAR,,ALP,Australian Labor Party,N,N,Transfer Percent,8.5
+VIC,223,La Trobe,4,6,37829,SKINNER,Rebecca,CYA,Australian Federation Party,N,N,Preference Count,0
+VIC,223,La Trobe,4,6,37829,SKINNER,Rebecca,CYA,Australian Federation Party,N,N,Preference Percent,0
+VIC,223,La Trobe,4,6,37829,SKINNER,Rebecca,CYA,Australian Federation Party,N,N,Transfer Count,0
+VIC,223,La Trobe,4,6,37829,SKINNER,Rebecca,CYA,Australian Federation Party,N,N,Transfer Percent,0
+VIC,223,La Trobe,4,7,36965,ABELMAN,Michael,LDP,Liberal Democrats,N,N,Preference Count,0
+VIC,223,La Trobe,4,7,36965,ABELMAN,Michael,LDP,Liberal Democrats,N,N,Preference Percent,0
+VIC,223,La Trobe,4,7,36965,ABELMAN,Michael,LDP,Liberal Democrats,N,N,Transfer Count,0
+VIC,223,La Trobe,4,7,36965,ABELMAN,Michael,LDP,Liberal Democrats,N,N,Transfer Percent,0
+VIC,223,La Trobe,4,8,36689,JEGES,Helen,AJP,Animal Justice Party,N,N,Preference Count,0
+VIC,223,La Trobe,4,8,36689,JEGES,Helen,AJP,Animal Justice Party,N,N,Preference Percent,0
+VIC,223,La Trobe,4,8,36689,JEGES,Helen,AJP,Animal Justice Party,N,N,Transfer Count,0
+VIC,223,La Trobe,4,8,36689,JEGES,Helen,AJP,Animal Justice Party,N,N,Transfer Percent,0
+VIC,223,La Trobe,5,1,36734,WOOD,Jason,LP,Liberal,Y,Y,Preference Count,50075
+VIC,223,La Trobe,5,1,36734,WOOD,Jason,LP,Liberal,Y,Y,Preference Percent,54.62
+VIC,223,La Trobe,5,1,36734,WOOD,Jason,LP,Liberal,Y,Y,Transfer Count,6422
+VIC,223,La Trobe,5,1,36734,WOOD,Jason,LP,Liberal,Y,Y,Transfer Percent,57.59
+VIC,223,La Trobe,5,2,37655,ERVIN,Hadden,ON,Pauline Hanson's One Nation,N,N,Preference Count,0
+VIC,223,La Trobe,5,2,37655,ERVIN,Hadden,ON,Pauline Hanson's One Nation,N,N,Preference Percent,0
+VIC,223,La Trobe,5,2,37655,ERVIN,Hadden,ON,Pauline Hanson's One Nation,N,N,Transfer Count,0
+VIC,223,La Trobe,5,2,37655,ERVIN,Hadden,ON,Pauline Hanson's One Nation,N,N,Transfer Percent,0
+VIC,223,La Trobe,5,3,36549,SCHILLING,Michael,GVIC,The Greens,N,N,Preference Count,14290
+VIC,223,La Trobe,5,3,36549,SCHILLING,Michael,GVIC,The Greens,N,N,Preference Percent,15.59
+VIC,223,La Trobe,5,3,36549,SCHILLING,Michael,GVIC,The Greens,N,N,Transfer Count,2649
+VIC,223,La Trobe,5,3,36549,SCHILLING,Michael,GVIC,The Greens,N,N,Transfer Percent,23.76
+VIC,223,La Trobe,5,4,36037,MOTT,Merryn,UAPP,United Australia Party,N,N,Preference Count,0
+VIC,223,La Trobe,5,4,36037,MOTT,Merryn,UAPP,United Australia Party,N,N,Preference Percent,0
+VIC,223,La Trobe,5,4,36037,MOTT,Merryn,UAPP,United Australia Party,N,N,Transfer Count,-11151
+VIC,223,La Trobe,5,4,36037,MOTT,Merryn,UAPP,United Australia Party,N,N,Transfer Percent,-100
+VIC,223,La Trobe,5,5,36458,ABHIMANYU KUMAR,,ALP,Australian Labor Party,N,N,Preference Count,27307
+VIC,223,La Trobe,5,5,36458,ABHIMANYU KUMAR,,ALP,Australian Labor Party,N,N,Preference Percent,29.79
+VIC,223,La Trobe,5,5,36458,ABHIMANYU KUMAR,,ALP,Australian Labor Party,N,N,Transfer Count,2080
+VIC,223,La Trobe,5,5,36458,ABHIMANYU KUMAR,,ALP,Australian Labor Party,N,N,Transfer Percent,18.65
+VIC,223,La Trobe,5,6,37829,SKINNER,Rebecca,CYA,Australian Federation Party,N,N,Preference Count,0
+VIC,223,La Trobe,5,6,37829,SKINNER,Rebecca,CYA,Australian Federation Party,N,N,Preference Percent,0
+VIC,223,La Trobe,5,6,37829,SKINNER,Rebecca,CYA,Australian Federation Party,N,N,Transfer Count,0
+VIC,223,La Trobe,5,6,37829,SKINNER,Rebecca,CYA,Australian Federation Party,N,N,Transfer Percent,0
+VIC,223,La Trobe,5,7,36965,ABELMAN,Michael,LDP,Liberal Democrats,N,N,Preference Count,0
+VIC,223,La Trobe,5,7,36965,ABELMAN,Michael,LDP,Liberal Democrats,N,N,Preference Percent,0
+VIC,223,La Trobe,5,7,36965,ABELMAN,Michael,LDP,Liberal Democrats,N,N,Transfer Count,0
+VIC,223,La Trobe,5,7,36965,ABELMAN,Michael,LDP,Liberal Democrats,N,N,Transfer Percent,0
+VIC,223,La Trobe,5,8,36689,JEGES,Helen,AJP,Animal Justice Party,N,N,Preference Count,0
+VIC,223,La Trobe,5,8,36689,JEGES,Helen,AJP,Animal Justice Party,N,N,Preference Percent,0
+VIC,223,La Trobe,5,8,36689,JEGES,Helen,AJP,Animal Justice Party,N,N,Transfer Count,0
+VIC,223,La Trobe,5,8,36689,JEGES,Helen,AJP,Animal Justice Party,N,N,Transfer Percent,0
+VIC,223,La Trobe,6,1,36734,WOOD,Jason,LP,Liberal,Y,Y,Preference Count,53803
+VIC,223,La Trobe,6,1,36734,WOOD,Jason,LP,Liberal,Y,Y,Preference Percent,58.69
+VIC,223,La Trobe,6,1,36734,WOOD,Jason,LP,Liberal,Y,Y,Transfer Count,3728
+VIC,223,La Trobe,6,1,36734,WOOD,Jason,LP,Liberal,Y,Y,Transfer Percent,26.09
+VIC,223,La Trobe,6,2,37655,ERVIN,Hadden,ON,Pauline Hanson's One Nation,N,N,Preference Count,0
+VIC,223,La Trobe,6,2,37655,ERVIN,Hadden,ON,Pauline Hanson's One Nation,N,N,Preference Percent,0
+VIC,223,La Trobe,6,2,37655,ERVIN,Hadden,ON,Pauline Hanson's One Nation,N,N,Transfer Count,0
+VIC,223,La Trobe,6,2,37655,ERVIN,Hadden,ON,Pauline Hanson's One Nation,N,N,Transfer Percent,0
+VIC,223,La Trobe,6,3,36549,SCHILLING,Michael,GVIC,The Greens,N,N,Preference Count,0
+VIC,223,La Trobe,6,3,36549,SCHILLING,Michael,GVIC,The Greens,N,N,Preference Percent,0
+VIC,223,La Trobe,6,3,36549,SCHILLING,Michael,GVIC,The Greens,N,N,Transfer Count,-14290
+VIC,223,La Trobe,6,3,36549,SCHILLING,Michael,GVIC,The Greens,N,N,Transfer Percent,-100
+VIC,223,La Trobe,6,4,36037,MOTT,Merryn,UAPP,United Australia Party,N,N,Preference Count,0
+VIC,223,La Trobe,6,4,36037,MOTT,Merryn,UAPP,United Australia Party,N,N,Preference Percent,0
+VIC,223,La Trobe,6,4,36037,MOTT,Merryn,UAPP,United Australia Party,N,N,Transfer Count,0
+VIC,223,La Trobe,6,4,36037,MOTT,Merryn,UAPP,United Australia Party,N,N,Transfer Percent,0
+VIC,223,La Trobe,6,5,36458,ABHIMANYU KUMAR,,ALP,Australian Labor Party,N,N,Preference Count,37869
+VIC,223,La Trobe,6,5,36458,ABHIMANYU KUMAR,,ALP,Australian Labor Party,N,N,Preference Percent,41.31
+VIC,223,La Trobe,6,5,36458,ABHIMANYU KUMAR,,ALP,Australian Labor Party,N,N,Transfer Count,10562
+VIC,223,La Trobe,6,5,36458,ABHIMANYU KUMAR,,ALP,Australian Labor Party,N,N,Transfer Percent,73.91
+VIC,223,La Trobe,6,6,37829,SKINNER,Rebecca,CYA,Australian Federation Party,N,N,Preference Count,0
+VIC,223,La Trobe,6,6,37829,SKINNER,Rebecca,CYA,Australian Federation Party,N,N,Preference Percent,0
+VIC,223,La Trobe,6,6,37829,SKINNER,Rebecca,CYA,Australian Federation Party,N,N,Transfer Count,0
+VIC,223,La Trobe,6,6,37829,SKINNER,Rebecca,CYA,Australian Federation Party,N,N,Transfer Percent,0
+VIC,223,La Trobe,6,7,36965,ABELMAN,Michael,LDP,Liberal Democrats,N,N,Preference Count,0
+VIC,223,La Trobe,6,7,36965,ABELMAN,Michael,LDP,Liberal Democrats,N,N,Preference Percent,0
+VIC,223,La Trobe,6,7,36965,ABELMAN,Michael,LDP,Liberal Democrats,N,N,Transfer Count,0
+VIC,223,La Trobe,6,7,36965,ABELMAN,Michael,LDP,Liberal Democrats,N,N,Transfer Percent,0
+VIC,223,La Trobe,6,8,36689,JEGES,Helen,AJP,Animal Justice Party,N,N,Preference Count,0
+VIC,223,La Trobe,6,8,36689,JEGES,Helen,AJP,Animal Justice Party,N,N,Preference Percent,0
+VIC,223,La Trobe,6,8,36689,JEGES,Helen,AJP,Animal Justice Party,N,N,Transfer Count,0
+VIC,223,La Trobe,6,8,36689,JEGES,Helen,AJP,Animal Justice Party,N,N,Transfer Percent,0

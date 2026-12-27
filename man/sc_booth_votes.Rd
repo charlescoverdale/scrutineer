@@ -5,7 +5,7 @@
 \title{Votes at every polling place}
 \source{
 Australian Electoral Commission, \url{https://results.aec.gov.au},
-CC BY 4.0.
+licensed under CC BY 4.0.
 }
 \usage{
 sc_booth_votes(year = 2025, type = c("first", "tcp"), refresh = FALSE)
@@ -14,8 +14,8 @@ sc_booth_votes(year = 2025, type = c("first", "tcp"), refresh = FALSE)
 \item{year}{Election year: 2016, 2019, 2022 or 2025.}
 
 \item{type}{\code{"first"} for first preferences (eight files, one per state
-and territory, about 15 MB in all) or \code{"tcp"} for the
-two-candidate-preferred count (one file, about 1.5 MB).}
+and territory, about 7 MB in all) or \code{"tcp"} for the
+two-candidate-preferred count (one file, about 2 MB).}
 
 \item{refresh}{Download again even if the files are in the cache.}
 }
@@ -42,6 +42,15 @@ conducts at polling places, such as the last three:
 \code{sc_ncp(sc_count(sc_booth_votes(), flows, to = 3), 3)}. The AEC's own
 two-candidate-preferred count by polling place (\code{type = "tcp"}) is the
 check on such estimates.
+
+The AEC sometimes takes its results site offline and sends every visitor to
+its home page, as it did in late December 2026. Files already in the cache
+still work. For the rest, the Internet Archive holds copies as they stood
+on the day they were saved. To read from there, set this and then set it
+back to \code{NULL} when done:
+
+\if{html}{\out{<div class="sourceCode">}}\preformatted{options(scrutineer.aec_url = "https://web.archive.org/web/2026id_/https://results.aec.gov.au")
+}\if{html}{\out{</div>}}
 }
 \examples{
 \donttest{

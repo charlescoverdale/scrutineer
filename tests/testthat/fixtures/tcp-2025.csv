@@ -1,0 +1,8 @@
+2025 Federal Election House of Representatives Two Candidate Preferred By Candidate By Polling Place [Event:31496 Phase:FinalResults Generated:2025-06-16T10:38:57 Cycle:194a421d-c559-4a18-a78a-90c7cf2acb4e Created:2025-06-16T10:36:42 Environment:PROD Site:CANBERRA Server:Internal Version:10.11.386.0]
+StateAb,DivisionID,DivisionNm,PollingPlaceID,PollingPlace,CandidateID,Surname,GivenNm,BallotPosition,Elected,HistoricElected,PartyAb,PartyNm,OrdinaryVotes,Swing
+NSW,136,Newcastle,1882,New Lambton,41620,McCABE,Charlotte,3,N,N,GRN,The Greens,534,33.99
+NSW,136,Newcastle,1882,New Lambton,41422,CLAYDON,Sharon,5,Y,Y,ALP,Labor,1037,66.01
+NSW,136,Newcastle,109243,Special Hospital Team 3,41620,McCABE,Charlotte,3,N,N,GRN,The Greens,41,25.31
+NSW,136,Newcastle,109243,Special Hospital Team 3,41422,CLAYDON,Sharon,5,Y,Y,ALP,Labor,121,74.69
+NSW,136,Newcastle,83436,Wallsend NEWCASTLE PPVC,41620,McCABE,Charlotte,3,N,N,GRN,The Greens,3148,25.35
+NSW,136,Newcastle,83436,Wallsend NEWCASTLE PPVC,41422,CLAYDON,Sharon,5,Y,Y,ALP,Labor,9272,74.65

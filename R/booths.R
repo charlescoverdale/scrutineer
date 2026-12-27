@@ -13,10 +13,20 @@
 #' two-candidate-preferred count by polling place (`type = "tcp"`) is the
 #' check on such estimates.
 #'
+#' The AEC sometimes takes its results site offline and sends every visitor to
+#' its home page, as it did in late December 2026. Files already in the cache
+#' still work. For the rest, the Internet Archive holds copies as they stood
+#' on the day they were saved. To read from there, set this and then set it
+#' back to `NULL` when done:
+#'
+#' ```
+#' options(scrutineer.aec_url = "https://web.archive.org/web/2026id_/https://results.aec.gov.au")
+#' ```
+#'
 #' @param year Election year: 2016, 2019, 2022 or 2025.
 #' @param type `"first"` for first preferences (eight files, one per state
-#'   and territory, about 15 MB in all) or `"tcp"` for the
-#'   two-candidate-preferred count (one file, about 1.5 MB).
+#'   and territory, about 7 MB in all) or `"tcp"` for the
+#'   two-candidate-preferred count (one file, about 2 MB).
 #' @param refresh Download again even if the files are in the cache.
 #'
 #' @return A data frame with one row per candidate per polling place and
@@ -27,7 +37,7 @@
 #'   (formal ordinary votes). Informal votes and polling places with no
 #'   formal votes are dropped.
 #' @source Australian Electoral Commission, <https://results.aec.gov.au>,
-#'   CC BY 4.0.
+#'   licensed under CC BY 4.0.
 #' @seealso [sc_count()] to count each polling place, [sc_notional()] to
 #'   move the votes onto other boundaries.
 #' @export
@@ -50,7 +60,7 @@ sc_booth_votes <- function(year = 2025, type = c("first", "tcp"),
          call. = FALSE)
   }
   ev <- events[[as.character(year)]]
-  base <- sprintf("https://results.aec.gov.au/%d/Website/Downloads/", ev)
+  base <- sprintf("%s/%d/Website/Downloads/", aec_url(), ev)
   files <- if (type == "first") {
     sprintf("HouseStateFirstPrefsByPollingPlaceDownload-%d-%s.csv", ev,
             c("NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT"))
@@ -59,10 +69,27 @@ sc_booth_votes <- function(year = 2025, type = c("first", "tcp"),
   }
   raw <- lapply(files, function(f) {
     path <- cache_download(paste0(base, f), f, refresh)
-    utils::read.csv(path, skip = 1, colClasses = "character",
-                    check.names = FALSE, encoding = "UTF-8")
+    read_aec(path)
   })
   booth_votes_tidy(do.call(rbind, raw), year)
+}
+
+# Where the AEC's results files are read from.
+aec_url <- function() {
+  url <- getOption("scrutineer.aec_url", default = "https://results.aec.gov.au")
+  if (!is.character(url) || length(url) != 1 || is.na(url) ||
+      !grepl("^https?://", url)) {
+    stop("Option `scrutineer.aec_url` must be one web address starting with ",
+         "https://.", call. = FALSE)
+  }
+  sub("/+$", "", url)
+}
+
+# The AEC's results files carry a title line above the header. A candidate can
+# be called NA, so nothing is read as missing.
+read_aec <- function(path) {
+  utils::read.csv(path, skip = 1, colClasses = "character", check.names = FALSE,
+                  encoding = "UTF-8", na.strings = character())
 }
 
 booth_votes_tidy <- function(x, year) {
@@ -85,7 +112,7 @@ booth_votes_tidy <- function(x, year) {
     polling_place = name,
     vote_type = ifelse(grepl("PPVC|PREPOLL|Pre-Poll", name, ignore.case = TRUE),
                        "pre-poll", "ordinary"),
-    candidate = trimws(paste(x$GivenNm, x$Surname)),
+    candidate = full_name(x$GivenNm, x$Surname),
     party = party,
     ballot_position = as.integer(x$BallotPosition),
     votes = as.numeric(x$OrdinaryVotes),

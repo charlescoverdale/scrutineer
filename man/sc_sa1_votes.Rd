@@ -23,7 +23,8 @@ voting centres, \code{"postal"}, \code{"absent"}, \code{"provisional"} or
 
 SA1 codes follow the AEC's geography at the time: the 2025 file uses
 2021 SA1s, which match \code{\link[=sc_census]{sc_census()}}; the 2019 and 2022 files use 2016
-SA1s, about a fifth of which changed in 2021.
+SA1s, and 15 per cent of those codes, with nearly a fifth of the votes, no
+longer exist in 2021. Use \code{sc_census(year = 2016)} with them.
 }
 \description{
 Downloads the AEC's count of votes by SA1 and polling place for a federal

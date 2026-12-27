@@ -44,3 +44,36 @@ test_that("sc_count counts each polling place on its own", {
   expect_equal(nrow(l3), 6)
   expect_equal(l3$rank[l3$polling_place_id == 20], 1:3)
 })
+
+test_that("the AEC's files give one row per candidate with votes", {
+  b <- booth_votes_tidy(read_aec(test_path("fixtures", "first-2025-nsw.csv")), 2025)
+  raw <- read_aec(test_path("fixtures", "first-2025-nsw.csv"))
+  raw <- raw[raw$Surname != "Informal", ]
+  expect_equal(sum(b$votes), sum(as.numeric(raw$OrdinaryVotes)))
+  expect_equal(length(unique(b$polling_place_id)), 3)
+  expect_true("Charlotte McCABE" %in% b$candidate)
+  # An unaffiliated candidate carries the code NAFD and is an independent.
+  expect_equal(unique(sc_group(b$party[b$party %in% "NAFD"])), "IND")
+
+  tcp <- booth_votes_tidy(read_aec(test_path("fixtures", "tcp-2025.csv")), 2025)
+  expect_equal(nrow(tcp), 6)
+  expect_setequal(unique(tcp$party), c("ALP", "GRN"))
+})
+
+test_that("the bundled polling places use the current party groups", {
+  # The table was once left as it was when unaffiliated candidates moved from
+  # OTH to IND.
+  b <- booth_votes_tidy(read_aec(test_path("fixtures", "first-2025-nsw.csv")), 2025)
+  b$group <- sc_group(b$party)
+  for (id in unique(b$polling_place_id)) {
+    mine <- b[b$polling_place_id == id, ]
+    row <- booth_census[booth_census$polling_place_id == id &
+                          booth_census$division == "Newcastle", ]
+    expect_equal(nrow(row), 1)
+    expect_equal(row$formal, sum(mine$votes))
+    for (g in unique(sc_party_groups()$group)) {
+      expect_equal(row[[paste0("fp_", tolower(g))]],
+                   round(100 * sum(mine$votes[mine$group == g]) / sum(mine$votes), 2))
+    }
+  }
+})

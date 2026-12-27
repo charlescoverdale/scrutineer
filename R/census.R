@@ -11,8 +11,8 @@
 #' Use the Census that matches the AEC's geography: the 2025 votes-by-SA1
 #' file uses 2021 SA1s, and the 2019 and 2022 files use 2016 SA1s.
 #'
-#' The national file is about 380 MB for 2021 and 310 MB for 2016; a single
-#' state is 10 MB to 100 MB. The zip is kept in the cache folder,
+#' The national file for 2021 is about 380 MB; a single state is much smaller.
+#' The zip is kept in the cache folder,
 #' `tools::R_user_dir("scrutineer", "cache")`, so it is downloaded once. Only
 #' five tables are read from it. In 2021 they are G01 (selected person
 #' characteristics), G02 (medians), G14 (religion), G37 (tenure) and G43
@@ -51,7 +51,7 @@
 #' @export
 #' @examples
 #' \donttest{
-#' # The ACT file is about 12 MB; "AUS" is about 380 MB.
+#' # The ACT file is one of the smallest; "AUS" is about 380 MB.
 #' op <- options(scrutineer.cache_dir = file.path(tempdir(), "scrutineer"))
 #' try({
 #'   act <- sc_census("ACT")
@@ -209,7 +209,8 @@ census_measures <- function() {
 #'
 #'   SA1 codes follow the AEC's geography at the time: the 2025 file uses
 #'   2021 SA1s, which match [sc_census()]; the 2019 and 2022 files use 2016
-#'   SA1s, about a fifth of which changed in 2021.
+#'   SA1s, and 15 per cent of those codes, with nearly a fifth of the votes, no
+#'   longer exist in 2021. Use `sc_census(year = 2016)` with them.
 #' @source Australian Electoral Commission, CC BY 4.0.
 #' @seealso [sc_census()], [sc_catchments()]
 #' @export
@@ -241,7 +242,7 @@ sc_sa1_votes <- function(year = 2025, refresh = FALSE) {
     utils::unzip(path, files = csv, exdir = dir)
     path <- file.path(dir, csv)
   }
-  x <- utils::read.csv(path, colClasses = "character")
+  x <- utils::read.csv(path, colClasses = "character", na.strings = character())
   sa1_votes_tidy(x)
 }
 
@@ -278,10 +279,10 @@ sa1_votes_tidy <- function(x) {
 #' Census profile of each polling place or division
 #'
 #' Joins where voters live ([sc_sa1_votes()]) to who lives there
-#' ([sc_census()]) and returns the Census profile of the people who voted at
-#' each polling place, or in each division. Each SA1 counts in proportion to
+#' ([sc_census()]) and returns, for each polling place or division, the Census
+#' profile of the neighbourhoods its voters came from. Each SA1 counts in proportion to
 #' the votes it cast there, so a pre-poll centre that drew voters from across
-#' a city gets the profile of those voters, not of its street.
+#' a city gets the profile of where they live, not of its own street.
 #'
 #' Booths are the right unit for asking how a place's make-up relates to its
 #' vote: their votes are counted, not estimated. The relationships are
@@ -300,8 +301,9 @@ sa1_votes_tidy <- function(x) {
 #'   with a Census profile), `matched` (those votes as a percentage of all
 #'   votes) and the Census measures of [sc_census()], each a voter-weighted
 #'   average. `matched` falls where voters live in SA1s that were empty or
-#'   nearly so at the Census, such as new suburbs. Medians (`median_age`, `household_income`) are averaged across
-#'   SA1s, so they approximate rather than equal the median of all voters.
+#'   nearly so at the Census, such as new suburbs. Medians (`median_age`,
+#'   `household_income`) are averaged across SA1s, so they approximate rather
+#'   than equal the median of all voters.
 #' @export
 #' @examples
 #' votes <- data.frame(
@@ -391,7 +393,10 @@ cache_download <- function(url, file, refresh = FALSE) {
   if (is_web_page(tmp)) {
     unlink(tmp)
     stop("Got a web page instead of ", file, ". The site may be offline or ",
-         "the file may have moved: ", url, call. = FALSE)
+         "the file may have moved: ", url,
+         if (grepl("^https://results.aec.gov.au", url)) {
+           "\n?sc_booth_votes says how to read the Internet Archive's copy."
+         }, call. = FALSE)
   }
   file.rename(tmp, path)
   path
@@ -399,8 +404,11 @@ cache_download <- function(url, file, refresh = FALSE) {
 
 # The AEC redirects its results files to its home page when they are offline,
 # which downloads without an error. No CSV or zip starts with "<".
+# gzfile() also reads files that are not compressed.
 is_web_page <- function(path) {
-  start <- readBin(path, "raw", n = 512L)
+  con <- gzfile(path, "rb")
+  on.exit(close(con))
+  start <- readBin(con, "raw", n = 512L)
   start <- start[!start %in% as.raw(c(0xef, 0xbb, 0xbf, 0x09, 0x0a, 0x0d, 0x20))]
   length(start) > 0 && start[1] == as.raw(0x3c)
 }

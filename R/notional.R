@@ -10,9 +10,8 @@
 #' and votes at polling places with no results, are split in the
 #' proportions of that SA1's other votes, or of its division's polling
 #' places when it has none. The SA1 estimates are then added up over
-#' `regions`. This is the method behind most published notional results;
-#' it assumes that an SA1's voters vote like the rest of the polling place
-#' they used.
+#' `regions`. The method assumes that an SA1's voters vote like the rest of
+#' the polling place they used.
 #'
 #' The result is a first preference count, one row per region per group (or
 #' party), ready for [sc_count()]: `sc_count(sc_notional(...), flows)` gives
@@ -33,7 +32,8 @@
 #'   If `NULL`, each SA1 is its own region.
 #' @param by `"group"` (the default) to count by party group, or `"party"`
 #'   to count by party code. Two candidates of the same group or party in a
-#'   division are added together.
+#'   division are added together, and so are independents from different
+#'   divisions that fall in the same region.
 #' @param groups Party groups used when `booths` has no `group` column. See
 #'   [sc_party_groups()].
 #'
@@ -41,7 +41,7 @@
 #'   columns `year`, `division` (the region), `candidate` and `group` (or
 #'   `party`), `votes` (estimated votes, fractional) and `share` (percent of
 #'   the region's votes). The AEC's votes by SA1 count every ballot, formal
-#'   or not, so `votes` runs about 5 per cent above the formal vote; the
+#'   or not, so `votes` runs 5 to 6 per cent above the formal vote; the
 #'   shares are shares of formal votes.
 #' @seealso [sc_count()], [sc_booth_votes()], [sc_sa1_votes()]
 #' @export
@@ -85,10 +85,28 @@ sc_notional <- function(booths, votes, regions = NULL, by = c("group", "party"),
       stop("`regions` must be a data frame with columns `sa1_7` and `region`.",
            call. = FALSE)
     }
-    if (!"weight" %in% names(regions)) regions$weight <- 1
+    regions$sa1_7 <- as.character(regions$sa1_7)
+    if (anyNA(regions$sa1_7) || anyNA(regions$region)) {
+      stop("`regions` has missing SA1s or region names.", call. = FALSE)
+    }
+    if (anyDuplicated(regions[c("sa1_7", "region")])) {
+      stop("`regions` lists an SA1 in the same region more than once.",
+           call. = FALSE)
+    }
+    if (!"weight" %in% names(regions)) {
+      if (anyDuplicated(regions$sa1_7)) {
+        stop("`regions` puts an SA1 in more than one region. Give a `weight` ",
+             "column with the share of its voters in each.", call. = FALSE)
+      }
+      regions$weight <- 1
+    }
     if (!is.numeric(regions$weight) || anyNA(regions$weight) ||
         any(regions$weight < 0)) {
       stop("`regions$weight` must be non-negative numbers.", call. = FALSE)
+    }
+    if (any(rowsum(regions$weight, regions$sa1_7) > 1 + 1e-6)) {
+      stop("`regions$weight` adds up to more than 1 for some SA1s.",
+           call. = FALSE)
     }
   }
 
@@ -139,6 +157,12 @@ sc_notional <- function(booths, votes, regions = NULL, by = c("group", "party"),
   r <- match(regions$sa1_7, rownames(est))
   ok <- !is.na(r)
   if (!any(ok)) stop("No SA1 in `regions` has votes.", call. = FALSE)
+  if (mean(ok) < 0.9) {
+    warning(sprintf(paste0("Only %.0f%% of the SA1s in `regions` have votes. ",
+                           "Check they are the edition `votes` uses: 2021 SA1s ",
+                           "for 2025, 2016 SA1s for 2019 and 2022."),
+                    100 * mean(ok)), call. = FALSE)
+  }
   reg <- rowsum(regions$weight[ok] * est[r[ok], , drop = FALSE],
                 as.character(regions$region[ok]))
 

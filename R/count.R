@@ -12,6 +12,12 @@
 #' Each seat is counted separately; if `x` has a `polling_place_id` column
 #' (as from [sc_booth_votes()]), each polling place is.
 #'
+#' Ties for last place follow section 274(9) of the Commonwealth Electoral
+#' Act 1918: out goes the candidate who was behind at the last count at which
+#' one of the tied candidates was behind the others. Where they have been
+#' level throughout, the Act draws lots; `sc_count()` takes the one listed
+#' first in `x`, so that the same data always give the same answer.
+#'
 #' @param x A data frame with one row per candidate per seat and columns
 #'   `division`, `candidate` and `votes`, plus `party` or `group`, and
 #'   optionally `year` and `state`. If `x` holds several counts per seat (for
@@ -21,15 +27,16 @@
 #' @param to Number of candidates left when the count stops. The default, 2,
 #'   gives the two-candidate-preferred count.
 #' @param exhaust Share of each bundle that exhausts instead of transferring,
-#'   for optional preferential voting (as in New South Wales). A single
-#'   number, or a vector named by group. Federal elections use full
-#'   preferential voting, so the default is 0.
+#'   for optional preferential voting (as at New South Wales elections). A
+#'   single number, or a vector named by group. The default, `NULL`, takes the
+#'   shares seen in the counts `flows` was fitted on, which are 0 for federal
+#'   elections because they use full preferential voting.
 #' @param groups Party groups used when `x` has a `party` column but no
 #'   `group` column. See [sc_party_groups()].
 #'
 #' @return A data frame of count stages in the format of [sc_stages()].
 #'   Votes are fractional because transfers follow estimated proportions.
-#'   `elected` marks the leader at the final count when `to` is 2.
+#'   `elected` marks the leader at the final count when `to` is 2 or 1.
 #' @export
 #' @examples
 #' fl <- sc_flows(sc_stages(aec_dop[aec_dop$year == 2025, ]))
@@ -41,7 +48,7 @@
 #' )
 #' res <- sc_count(seat, fl)
 #' res[res$count == max(res$count), c("candidate", "share", "elected")]
-sc_count <- function(x, flows, to = 2, exhaust = 0,
+sc_count <- function(x, flows, to = 2, exhaust = NULL,
                      groups = sc_party_groups()) {
   check_flows(flows)
   if (!is.data.frame(x)) stop("`x` must be a data frame.", call. = FALSE)
@@ -57,14 +64,7 @@ sc_count <- function(x, flows, to = 2, exhaust = 0,
     }
     x$group <- sc_group(x$party, groups)
   }
-  to <- as.integer(to)
-  if (length(to) != 1 || is.na(to) || to < 1) {
-    stop("`to` must be a single positive whole number.", call. = FALSE)
-  }
-  if (!is.numeric(exhaust) || !length(exhaust) || anyNA(exhaust) ||
-      any(exhaust < 0 | exhaust > 1)) {
-    stop("`exhaust` must be shares between 0 and 1.", call. = FALSE)
-  }
+  to <- check_whole(to, "to", 1)
   check_rows(x)
   if (!"year" %in% names(x)) x$year <- rep(NA_integer_, nrow(x))
   if (!"state" %in% names(x)) x$state <- rep(NA_character_, nrow(x))
@@ -82,7 +82,12 @@ sc_count <- function(x, flows, to = 2, exhaust = 0,
          call. = FALSE)
   }
 
+  x$group <- as.character(x$group)
+  x$candidate <- as.character(x$candidate)
   key <- contest_key(x)
+  check_candidates(x, key)
+  check_known(flows, x$group)
+  exhaust <- exhaust_rates(exhaust, flows)
   pieces <- lapply(split(seq_len(nrow(x)), factor(key, unique(key))),
                    function(i) {
     s <- x[i, , drop = FALSE]
@@ -98,9 +103,12 @@ sc_count <- function(x, flows, to = 2, exhaust = 0,
 
 # Internal -------------------------------------------------------------------
 
-run_count <- function(votes, groups, flows, to, exhaust = 0) {
+# `exhaust` is a vector of rates named by group, from exhaust_rates().
+run_count <- function(votes, groups, flows, to, exhaust) {
   n <- length(votes)
   votes <- as.numeric(votes)
+  w <- seat_weights(flows, groups)
+  ex <- unname(exhaust[groups])
   alive <- rep(TRUE, n)
   vhist <- list(votes)
   thist <- list(rep(0, n))
@@ -109,15 +117,14 @@ run_count <- function(votes, groups, flows, to, exhaust = 0) {
   while (sum(alive) > to) {
     k <- k + 1L
     cand <- which(alive)
-    i <- cand[which.min(votes[cand])]
+    i <- pick_lowest(vhist, cand)
     rec <- setdiff(cand, i)
-    p <- flow_weights(flows, groups[i], groups[rec])
-    p <- p / sum(p)
-    ex <- exhaust_rate(exhaust, groups[i])
+    p <- w[i, rec] / sum(w[i, rec])
     tr <- rep(0, n)
-    tr[rec] <- votes[i] * (1 - ex) * p
+    tr[rec] <- votes[i] * (1 - ex[i]) * p
     tr[i] <- -votes[i]
     votes <- votes + tr
+    votes[i] <- 0
     alive[i] <- FALSE
     out_at[i] <- k
     vhist[[k + 1L]] <- votes
@@ -127,10 +134,68 @@ run_count <- function(votes, groups, flows, to, exhaust = 0) {
        out_at = out_at)
 }
 
-exhaust_rate <- function(exhaust, group) {
-  if (is.null(names(exhaust))) return(exhaust[1])
-  e <- exhaust[group]
-  if (is.na(e)) 0 else unname(e)
+# The candidate to exclude. Ties go to whoever was behind at the last count
+# at which one of them was behind the rest, then to the first listed.
+pick_lowest <- function(vhist, cand) {
+  lowest <- function(v) {
+    low <- min(v[cand])
+    cand[v[cand] <= low + 1e-9 * max(1, abs(low))]
+  }
+  tied <- lowest(vhist[[length(vhist)]])
+  if (length(tied) == 1) return(tied)
+  for (v in rev(vhist)) {
+    low <- min(v[tied])
+    behind <- tied[v[tied] <= low + 1e-9 * max(1, abs(low))]
+    if (length(behind) == 1) return(behind)
+  }
+  tied[1]
+}
+
+# Exhaustion rates for every group the flows know, named by group.
+exhaust_rates <- function(exhaust, flows) {
+  groups <- rownames(flows$weights)
+  rate <- function(x) stats::setNames(rep(x, length(groups)), groups)
+  if (is.null(exhaust)) {
+    return(if (is.null(flows$exhaust)) rate(0) else flows$exhaust[groups])
+  }
+  if (!is.numeric(exhaust) || !length(exhaust) || anyNA(exhaust) ||
+      any(exhaust < 0 | exhaust > 1)) {
+    stop("`exhaust` must be shares between 0 and 1.", call. = FALSE)
+  }
+  if (is.null(names(exhaust))) {
+    if (length(exhaust) > 1) {
+      stop("`exhaust` must be a single share or a vector named by group.",
+           call. = FALSE)
+    }
+    return(rate(exhaust))
+  }
+  extra <- setdiff(names(exhaust), groups)
+  if (length(extra)) {
+    stop("`exhaust` names groups that `flows` does not have: ",
+         paste(extra, collapse = ", "), ".", call. = FALSE)
+  }
+  out <- rate(0)
+  out[names(exhaust)] <- exhaust
+  out
+}
+
+check_whole <- function(x, name, least) {
+  if (!is.numeric(x) || length(x) != 1 || is.na(x) || x < least ||
+      x != floor(x)) {
+    stop("`", name, "` must be a single whole number, ", least, " or more.",
+         call. = FALSE)
+  }
+  as.integer(x)
+}
+
+check_candidates <- function(x, key) {
+  dup <- duplicated(paste(key, x$candidate, sep = "\r"))
+  if (any(dup)) {
+    stop("A candidate appears more than once in the same count: ",
+         x$candidate[dup][1], " (", x$division[dup][1], "). Use distinct names.",
+         call. = FALSE)
+  }
+  invisible(x)
 }
 
 # The stages of one replayed count, as a list of columns.
@@ -168,8 +233,7 @@ stages_frame <- function(s, res, to) {
   ))
   if (to <= 2) {
     last <- out$count == max(out$count) & !out$excluded
-    win <- which(last)[which.max(out$votes[last])]
-    out$elected <- out$candidate == out$candidate[win]
+    out$elected <- i == i[last][which.max(out$votes[last])]
   }
   out
 }

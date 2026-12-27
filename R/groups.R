@@ -4,7 +4,9 @@
 #' party code, because most minor parties stand too few candidates for their
 #' own flows to be estimated. The major parties, the Greens, One Nation and
 #' independents each form their own group. Minor parties are pooled into
-#' `RIGHT`, `PROG` (progressive) or `OTH`. Candidates the AEC lists as not
+#' `RIGHT`, `PROG` (progressive) or `OTH`. That sorting is the package author's
+#' judgement of where each party's voters and preferences tend to sit, not a
+#' classification published by anyone. Candidates the AEC lists as not
 #' affiliated (`NAFD`, or no code) count as independents.
 #'
 #' The table covers every party code that stood for the House of
@@ -90,7 +92,7 @@ check_groups <- function(groups) {
 #' flows separately.
 #'
 #' The bundled [community_independents] lists the independents Climate 200
-#' funded at the 2022 and 2025 elections, in the group `TEAL`. Any table in
+#' supported at the 2022 and 2025 elections, in the group `TEAL`. Any table in
 #' the same shape works, for example to separate a party's breakaway
 #' candidates.
 #'

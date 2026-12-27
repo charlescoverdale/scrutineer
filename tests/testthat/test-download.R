@@ -31,3 +31,25 @@ test_that("a cached web page is downloaded again and a cached CSV is kept", {
   expect_silent(cache_download(file_url(src), "x.csv"))
   expect_equal(readLines(path), c("meta", "a", "kept"))
 })
+
+test_that("a compressed web page is recognised", {
+  gz <- tempfile()
+  con <- gzfile(gz, "wb")
+  writeLines("<!DOCTYPE html><html></html>", con)
+  close(con)
+  expect_true(is_web_page(gz))
+  con <- gzfile(gz, "wb")
+  writeLines("year,votes", con)
+  close(con)
+  expect_false(is_web_page(gz))
+})
+
+test_that("the AEC address can be changed and is checked", {
+  op <- options(scrutineer.aec_url = NULL)
+  on.exit(options(op))
+  expect_equal(aec_url(), "https://results.aec.gov.au")
+  options(scrutineer.aec_url = "https://example.org/copy/")
+  expect_equal(aec_url(), "https://example.org/copy")
+  options(scrutineer.aec_url = "results")
+  expect_error(aec_url(), "https://")
+})

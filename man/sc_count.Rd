@@ -4,7 +4,7 @@
 \alias{sc_count}
 \title{Replay a preferential count}
 \usage{
-sc_count(x, flows, to = 2, exhaust = 0, groups = sc_party_groups())
+sc_count(x, flows, to = 2, exhaust = NULL, groups = sc_party_groups())
 }
 \arguments{
 \item{x}{A data frame with one row per candidate per seat and columns
@@ -19,9 +19,10 @@ first count, using the candidates still in at that count.}
 gives the two-candidate-preferred count.}
 
 \item{exhaust}{Share of each bundle that exhausts instead of transferring,
-for optional preferential voting (as in New South Wales). A single
-number, or a vector named by group. Federal elections use full
-preferential voting, so the default is 0.}
+for optional preferential voting (as at New South Wales elections). A
+single number, or a vector named by group. The default, \code{NULL}, takes the
+shares seen in the counts \code{flows} was fitted on, which are 0 for federal
+elections because they use full preferential voting.}
 
 \item{groups}{Party groups used when \code{x} has a \code{party} column but no
 \code{group} column. See \code{\link[=sc_party_groups]{sc_party_groups()}}.}
@@ -29,7 +30,7 @@ preferential voting, so the default is 0.}
 \value{
 A data frame of count stages in the format of \code{\link[=sc_stages]{sc_stages()}}.
 Votes are fractional because transfers follow estimated proportions.
-\code{elected} marks the leader at the final count when \code{to} is 2.
+\code{elected} marks the leader at the final count when \code{to} is 2 or 1.
 }
 \description{
 Runs a full preferential count from first preference votes, or from any
@@ -44,6 +45,12 @@ swing in first preferences.
 
 Each seat is counted separately; if \code{x} has a \code{polling_place_id} column
 (as from \code{\link[=sc_booth_votes]{sc_booth_votes()}}), each polling place is.
+
+Ties for last place follow section 274(9) of the Commonwealth Electoral
+Act 1918: out goes the candidate who was behind at the last count at which
+one of the tied candidates was behind the others. Where they have been
+level throughout, the Act draws lots; \code{sc_count()} takes the one listed
+first in \code{x}, so that the same data always give the same answer.
 }
 \examples{
 fl <- sc_flows(sc_stages(aec_dop[aec_dop$year == 2025, ]))

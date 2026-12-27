@@ -8,8 +8,10 @@ sc_stages(x, groups = sc_party_groups())
 }
 \arguments{
 \item{x}{A data frame. Either the output of \code{readaec::get_dop()}, or a
-data frame with columns \code{division}, \code{count}, \code{candidate} and \code{votes}, and
-optionally \code{year}, \code{state}, \code{party}, \code{group}, \code{transfer} and \code{elected}.}
+data frame with columns \code{division}, \code{count} (0 for first preferences),
+\code{candidate} and \code{votes}, and optionally \code{year}, \code{state}, \code{party},
+\code{group}, \code{transfer} and \code{elected}. Candidates in the same seat need
+distinct names.}
 
 \item{groups}{Party groups used to fill the \code{group} column when \code{x} has
 none. See \code{\link[=sc_party_groups]{sc_party_groups()}}.}
@@ -23,15 +25,20 @@ stage), \code{remaining} (candidates still in after the count), \code{excluded}
 }
 \description{
 Converts a distribution of preferences into one row per candidate per
-count. Accepts the output of \code{readaec::get_dop()} as it comes, the bundled
-\link{aec_dop} data, or any data frame with the columns listed below, such as a
-state electoral commission's results.
+count. Accepts the output of \code{readaec::get_dop()} as it comes, the
+Australian Electoral Commission's own distribution of preferences file, the
+bundled \link{aec_dop} data, or any data frame with the columns listed below,
+such as a state electoral commission's results.
 }
 \details{
 Count 0 holds first preferences. At each later count one candidate is
 excluded and their ballots are passed on. Rows for candidates excluded at
 an earlier count are dropped, so each count holds the candidates still in
 plus the one excluded at that count.
+
+If \code{x} has no \code{transfer} column, transfers are worked out from the change in
+each candidate's votes from one count to the next, and a candidate who
+drops out of \code{x} at a count is taken to be excluded at it.
 }
 \examples{
 st <- sc_stages(aec_dop[aec_dop$year == 2025 & aec_dop$division == "Richmond", ])
