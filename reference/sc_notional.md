@@ -43,7 +43,8 @@ sc_notional(
 
   `"group"` (the default) to count by party group, or `"party"` to count
   by party code. Two candidates of the same group or party in a division
-  are added together.
+  are added together, and so are independents from different divisions
+  that fall in the same region.
 
 - groups:
 
@@ -56,7 +57,7 @@ A data frame with one row per region per group (or party) and columns
 `year`, `division` (the region), `candidate` and `group` (or `party`),
 `votes` (estimated votes, fractional) and `share` (percent of the
 region's votes). The AEC's votes by SA1 count every ballot, formal or
-not, so `votes` runs about 5 per cent above the formal vote; the shares
+not, so `votes` runs 5 to 6 per cent above the formal vote; the shares
 are shares of formal votes.
 
 ## Details
@@ -69,9 +70,8 @@ Declaration votes (postal, absent, provisional and declaration
 pre-poll), and votes at polling places with no results, are split in the
 proportions of that SA1's other votes, or of its division's polling
 places when it has none. The SA1 estimates are then added up over
-`regions`. This is the method behind most published notional results; it
-assumes that an SA1's voters vote like the rest of the polling place
-they used.
+`regions`. The method assumes that an SA1's voters vote like the rest of
+the polling place they used.
 
 The result is a first preference count, one row per region per group (or
 party), ready for

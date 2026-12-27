@@ -8,14 +8,9 @@ every seat again.
 
 Six seats change hands. Labor falls from 93 seats to 89, still a
 majority, and the Coalition rises from 43 to 47. The Greens pick up
-Melbourne and Wills from Labor, and, less surely, the Liberals take two
-teal seats. Nobody changed their vote; only the order of their
-preferences changed.
-
-That is the point of the exercise. With first preferences now spread
-across four or five serious parties, who wins a seat depends more and
-more on where those votes go next. Change the preferences and you change
-the parliament.
+Melbourne and Wills from Labor, and the Liberals take two teal seats.
+That Labor loses seats is close to certain; exactly which ones is not.
+No first preference changed; only where the ballots went next.
 
 ![Dot chart of seats won by Labor, the Coalition, the Greens and
 independents when the 2025 federal first preferences are counted with
@@ -26,33 +21,32 @@ and 43, and 47 with Victoria's.](figures/victoria-hero-1.png)
 
 The four federal rows are the control. Counted with the preferences of
 each federal election since 2016, the 2025 votes give Labor between 92
-and 95 seats and the Coalition between 36 and 43: the flows have drifted
-towards the Coalition, election by election. Victoria’s carry the drift
-further. Any change of flows moves some close seats, and older federal
-flows move between 4 and 9, mostly away from the Coalition. Victoria’s
-move six, all away from Labor and the teals. Counting the 2025 votes
-with 2025’s own flows reproduces 148 of the 150 real winners, so the gap
-between the last two rows is the preferences, not the method.
+and 95 seats and the Coalition between 36 and 43: the Coalition does
+best with the most recent flows, and better still with Victoria’s. Any
+change of flows moves some close seats: older federal flows move between
+4 and 9. Victoria’s move six, all away from Labor and the teals.
+Counting the 2025 votes with 2025’s own flows reproduces 148 of the 150
+real winners, so the gap between the last two rows is the preferences,
+not the method.
 
 ## Which seats
 
 ![Chart of the 6 seats that change hands when the 2025 federal first
 preferences are counted with Victorian preference flows, showing the
 party that wins with 2025 flows and the party that wins with Victoria's,
-and how often the seat changed hands when the Victorian districts were
-resampled. Forde: Labor to Coalition, 94% of resamples. Kooyong:
-Independents to Coalition, 90% of resamples. Melbourne: Labor to Greens,
-100% of resamples. Monash: Independents to Coalition, 100% of resamples.
-Petrie: Labor to Coalition, 100% of resamples. Wills: Labor to Greens,
-100% of resamples.](figures/victoria-seats-1.png)
+and how often the seat changed hands across 200 trials that vary its
+preferences. Wills: Labor to Greens, 81% of trials. Melbourne: Labor to
+Greens, 55% of trials. Petrie: Labor to Coalition, 52% of trials.
+Monash: Independents to Coalition, 49% of trials. Kooyong: Independents
+to Coalition, 44% of trials. Forde: Labor to Coalition, 32% of
+trials.](figures/victoria-seats-1.png)
 
-Forde and Petrie, in Queensland, are Labor seats won from behind on
-preferences, where One Nation and minor right-wing votes topped up the
-Coalition at the end. Victorian One Nation voters were more disciplined
-about it, and that is enough. In Melbourne and Wills the Greens overtake
-Labor because Victorian Liberal voters were less willing to put Labor
-ahead of the Greens than federal ones. Those four are the solid part of
-the result.
+Forde and Petrie are Queensland seats Labor won narrowly over the LNP,
+with One Nation preferences pulling the other way. Victorian One Nation
+preferences favoured the Coalition more heavily, and that is enough. In
+Melbourne and Wills the Greens overtake Labor. Liberal preferences there
+decide between the two, and in Victoria they reached Labor ahead of the
+Greens 57% of the time, against 72% federally.
 
 Kooyong and Monash are teal seats, where the independent needs Labor
 preferences to overtake the Liberal. In this count Labor preferences
@@ -79,36 +73,35 @@ cent.](figures/victoria-flows-1.png)
 Three shifts do most of the work. One Nation voters put the Liberals
 ahead of Labor 88% of the time in Victoria, against 75% federally.
 Independents’ preferences, which leaned to Labor federally (teals
-aside), leaned to the Liberals in Victoria. And the minor left,
-dominated in Victoria by the Victorian Socialists, sent its preferences
-to the Greens far more than to Labor.
+aside), leaned to the Liberals in Victoria. And the minor left, where
+the Victorian Socialists won 76% of the votes, sent its preferences to
+the Greens far more than to Labor.
 
 Victoria also shows something the federal counts barely could: how Labor
 voters rank the Liberals against One Nation. Federally, Labor is almost
 never knocked out while both are still in; it happened in 2 seats in
 2025. In Victoria it happened in 22 districts, and Labor’s preferences
 went to the Liberal ahead of One Nation 81% of the time (and to the
-National ahead of One Nation 87% of the time). As One Nation becomes a
-contender, that number decides seats.
+National ahead of One Nation 87% of the time).
 
 ## The teals
 
 Independents are the hardest part. The teal independents Climate 200
-funded draw and pass on preferences quite unlike other independents. In
-2025 their voters put Labor ahead of the Liberals 65% of the time,
+supported draw and pass on preferences quite unlike other independents.
+In 2025 their voters put Labor ahead of the Liberals 65% of the time,
 against 54% for other independents’ voters, and Greens voters put a teal
 ahead of a Liberal 86% of the time, against 73% for another independent.
-Victoria had no teal wave to measure: a Victorian independent is as
-likely to be a rural conservative as a climate-focused professional.
+The Victorian counts put all independents together, so they say nothing
+about teals.
 
 So the count above keeps the teals’ federal behaviour and gives everyone
 else Victoria’s. Two parts of that are assumptions, and both matter.
 
 The first is where a teal’s own preferences go. Treat the teals as
 Victorian independents instead and ten seats change hands, adding
-Calare, Dickson, Moore and Solomon, where a teal candidate was knocked
-out and their preferences, counted the Victorian way, helped the
-Coalition home.
+Calare, Dickson, Moore and Solomon, where an independent was the last to
+be knocked out and their preferences, counted the Victorian way, helped
+the Coalition home.
 
 The second is how Victorians would rank a teal against everyone else,
 which Victoria cannot show. The count above assumes a teal is to a
@@ -123,22 +116,27 @@ federal flows too and the same six seats change as in the main count.
 
 ## How sure is this?
 
-The Victorian flows come from 88 districts, so they carry sampling
-noise. Resampling the districts 200 times and recounting the 2025 votes
-each time, between 6 and 15 seats change hands in 90% of the resamples
-(median 9), and Labor ends with between 82 and 91 seats. The resamples
-run above six because noise in the flows tips close seats one way or the
-other, and against a fixed starting point every tip counts as a change.
-Melbourne, Monash, Petrie and Wills change hands in practically every
-resample, and Forde and Kooyong in at least nine in ten. These resamples
-measure the noise in Victoria’s flows, not the assumptions about teals
-above.
+Two things blur the answer. The flows are estimates, from 88 Victorian
+districts and 150 federal seats. And no seat follows the average: local
+candidates and how-to-vote cards pull its preferences one way or the
+other. So the count was run 200 more times. Each trial refits both sets
+of flows on resampled seats and districts, and moves every seat’s
+preferences away from the average by as much as real federal seats
+differ. A seat’s quirks are the same under federal and Victorian flows,
+so the difference between the two is still Victoria’s preferences and
+nothing else.
 
-![Histogram of the number of 2025 federal seats that change hands across
-200 resamples of Victoria's districts, with the teal independents on
-federal flows. The count with all districts is 6; the resamples' median
-is 9 and 90% of them fall between 6 and
-15.](figures/victoria-boot-1.png)
+![Histogram of the number of seats Labor loses across 200 trials when
+the 2025 federal first preferences are counted with Victorian rather
+than federal preference flows. The median is 7 and 90% of trials fall
+between 2 and 13.](figures/victoria-boot-1.png)
+
+Labor loses seats in 199 of the 200 trials, and between 2 and 13 in nine
+out of ten. The Coalition gains between 2 and 11. The direction is
+solid. The list of seats is not. Wills changes hands in 81% of trials;
+the other five on the list do so in 32% to 55%. Seats that are not on it
+change as often as some that are: Forrest (43%), Goldstein (43%) and
+Richmond (40%).
 
 ## What this is and is not
 
@@ -146,12 +144,13 @@ This is not a forecast. Victorians voted in a state election with state
 candidates and state how-to-vote cards, in a campaign that had its own
 issues. Federal voters will not copy them. What the exercise shows is
 how much rides on the order of preferences once first preferences are
-spread thin, and that preference behaviour can shift a lot, quickly.
+spread thin, and how far preferences can differ between two elections 19
+months apart.
 
-Two technical notes. The Victorian counts were provisional when this was
-written. And like any model fitted to published counts, scrutineer sees
-how a whole bundle of ballots split at each exclusion, not individual
-ballot papers, so it follows bundles, not voters.
+Two technical notes. All 88 Victorian districts had been declared when
+the counts were taken. And like any model fitted to published counts,
+scrutineer sees how a whole bundle of ballots split at each exclusion,
+not individual ballot papers, so it follows bundles, not voters.
 
 ## Do it yourself
 
@@ -161,16 +160,29 @@ The Victorian file is in the package source at
 
 ``` r
 
-library(scrutineer)   # the development version: sc_regroup() is new
-fed <- sc_stages(sc_regroup(aec_dop, community_independents))
-vic <- sc_stages(read.csv("vec_2026_dop.csv"))
+library(scrutineer)
+fed <- sc_stages(aec_dop[aec_dop$year == 2025, ])
+vic <- sc_stages(read.csv("data/vec_2026_dop.csv"))
 
-vic_flows <- sc_flows(vic)
-recount <- sc_count(fed[fed$year == 2025, ], vic_flows)
-sc_backtest(fed[fed$year == 2025, ], vic_flows)   # which winners change
+with_fed <- sc_backtest(fed, sc_flows(fed))
+with_vic <- sc_backtest(fed, sc_flows(vic))
+changed <- with_fed$predicted_winner != with_vic$predicted_winner
+data.frame(division = with_fed$division, with_fed = with_fed$predicted_winner,
+           with_vic = with_vic$predicted_winner)[changed, ]
+#>      division          with_fed        with_vic
+#> 24     Calare        Andrew GEE    Sam FARRAWAY
+#> 43    Dickson        Ali FRANCE    Peter DUTTON
+#> 55      Forde  Rowan HOLZBERGER  Bert Van MANEN
+#> 87    Kooyong      Monique RYAN    Amelia HAMER
+#> 109 Melbourne       Sarah WITTY      Adam BANDT
+#> 112    Monash       Deb LEONARD     Mary ALDRED
+#> 114     Moore        Tom FRENCH  Vince CONNELLY
+#> 127    Petrie        Emma COMER    Luke HOWARTH
+#> 136   Solomon Luke John GOSLING    Lisa BAYLISS
+#> 149     Wills      Peter KHALIL Samantha RATNAM
 ```
 
-As written, the teals take Victoria’s pooled flows, because Victoria has
-no teal group. The article’s own source,
-`vignettes/articles/victoria.Rmd.orig`, shows how it gives them their
-federal flows instead (`add_teal()`).
+Here the teals count as ordinary independents, the first of the two
+variants above, which is why more seats change. The article’s own
+source, `vignettes/articles/victoria.Rmd.orig`, shows how the main count
+gives them their federal flows instead (`add_teal()`).

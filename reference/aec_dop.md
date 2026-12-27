@@ -39,7 +39,8 @@ A data frame with 21,575 rows and 11 columns:
 
 - candidate:
 
-  Given name and surname, as the AEC prints them.
+  Given name and surname, as the AEC prints them. Two candidates have a
+  single name.
 
 - party:
 
@@ -66,4 +67,4 @@ A data frame with 21,575 rows and 11 columns:
 
 Australian Electoral Commission, House of Representatives distribution
 of preferences downloads, <https://results.aec.gov.au>, licensed under
-CC BY 4.0. Retrieved with the readaec package; see `data-raw/aec_dop.R`.
+CC BY 4.0. See `data-raw/aec_dop.R` in the source repository.

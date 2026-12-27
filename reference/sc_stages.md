@@ -3,7 +3,8 @@
 Converts a distribution of preferences into one row per candidate per
 count. Accepts the output of
 [`readaec::get_dop()`](https://charlescoverdale.github.io/readaec/reference/get_dop.html)
-as it comes, the bundled
+as it comes, the Australian Electoral Commission's own distribution of
+preferences file, the bundled
 [aec_dop](https://charlescoverdale.github.io/scrutineer/reference/aec_dop.md)
 data, or any data frame with the columns listed below, such as a state
 electoral commission's results.
@@ -20,9 +21,10 @@ sc_stages(x, groups = sc_party_groups())
 
   A data frame. Either the output of
   [`readaec::get_dop()`](https://charlescoverdale.github.io/readaec/reference/get_dop.html),
-  or a data frame with columns `division`, `count`, `candidate` and
-  `votes`, and optionally `year`, `state`, `party`, `group`, `transfer`
-  and `elected`.
+  or a data frame with columns `division`, `count` (0 for first
+  preferences), `candidate` and `votes`, and optionally `year`, `state`,
+  `party`, `group`, `transfer` and `elected`. Candidates in the same
+  seat need distinct names.
 
 - groups:
 
@@ -43,6 +45,10 @@ Count 0 holds first preferences. At each later count one candidate is
 excluded and their ballots are passed on. Rows for candidates excluded
 at an earlier count are dropped, so each count holds the candidates
 still in plus the one excluded at that count.
+
+If `x` has no `transfer` column, transfers are worked out from the
+change in each candidate's votes from one count to the next, and a
+candidate who drops out of `x` at a count is taken to be excluded at it.
 
 ## Examples
 

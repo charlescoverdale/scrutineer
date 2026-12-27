@@ -4,10 +4,11 @@ Joins where voters live
 ([`sc_sa1_votes()`](https://charlescoverdale.github.io/scrutineer/reference/sc_sa1_votes.md))
 to who lives there
 ([`sc_census()`](https://charlescoverdale.github.io/scrutineer/reference/sc_census.md))
-and returns the Census profile of the people who voted at each polling
-place, or in each division. Each SA1 counts in proportion to the votes
-it cast there, so a pre-poll centre that drew voters from across a city
-gets the profile of those voters, not of its street.
+and returns, for each polling place or division, the Census profile of
+the neighbourhoods its voters came from. Each SA1 counts in proportion
+to the votes it cast there, so a pre-poll centre that drew voters from
+across a city gets the profile of where they live, not of its own
+street.
 
 ## Usage
 

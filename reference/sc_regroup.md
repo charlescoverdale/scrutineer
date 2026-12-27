@@ -47,7 +47,7 @@ given in `candidates`.
 
 The bundled
 [community_independents](https://charlescoverdale.github.io/scrutineer/reference/community_independents.md)
-lists the independents Climate 200 funded at the 2022 and 2025
+lists the independents Climate 200 supported at the 2022 and 2025
 elections, in the group `TEAL`. Any table in the same shape works, for
 example to separate a party's breakaway candidates.
 

@@ -17,7 +17,8 @@ sc_split(flows, from, to)
 
 - from:
 
-  Group of the excluded candidate.
+  Group of the excluded candidate. It must be one the flows know, as
+  must every group in `to`.
 
 - to:
 

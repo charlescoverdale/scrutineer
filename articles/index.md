@@ -5,15 +5,15 @@
 - [The margin that
   matters](https://charlescoverdale.github.io/scrutineer/articles/margins.md):
 
-  Nine 2025 seats were closer than their published margin, and flows
-  from past elections replay the next one with the right winner in 145
-  of 150 seats.
+  Ten seats that did not look marginal at the 2025 election were, once
+  every count is searched for the smallest change that elects someone
+  else.
 
 - [The Census behind every
   booth](https://charlescoverdale.github.io/scrutineer/articles/census.md):
 
-  The education divide in the 2025 vote, and why three-way contests sit
-  at both ends of it.
+  The education divide in the 2025 vote, and the two kinds of three-way
+  contest.
 
 - [The 2025 federal election, counted with Victoria's
   preferences](https://charlescoverdale.github.io/scrutineer/articles/victoria.md):

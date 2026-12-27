@@ -10,7 +10,7 @@ remain.
 ## Usage
 
 ``` r
-sc_count(x, flows, to = 2, exhaust = 0, groups = sc_party_groups())
+sc_count(x, flows, to = 2, exhaust = NULL, groups = sc_party_groups())
 ```
 
 ## Arguments
@@ -38,9 +38,10 @@ sc_count(x, flows, to = 2, exhaust = 0, groups = sc_party_groups())
 - exhaust:
 
   Share of each bundle that exhausts instead of transferring, for
-  optional preferential voting (as in New South Wales). A single number,
-  or a vector named by group. Federal elections use full preferential
-  voting, so the default is 0.
+  optional preferential voting (as at New South Wales elections). A
+  single number, or a vector named by group. The default, `NULL`, takes
+  the shares seen in the counts `flows` was fitted on, which are 0 for
+  federal elections because they use full preferential voting.
 
 - groups:
 
@@ -53,7 +54,7 @@ sc_count(x, flows, to = 2, exhaust = 0, groups = sc_party_groups())
 A data frame of count stages in the format of
 [`sc_stages()`](https://charlescoverdale.github.io/scrutineer/reference/sc_stages.md).
 Votes are fractional because transfers follow estimated proportions.
-`elected` marks the leader at the final count when `to` is 2.
+`elected` marks the leader at the final count when `to` is 2 or 1.
 
 ## Details
 
@@ -65,6 +66,12 @@ Each seat is counted separately; if `x` has a `polling_place_id` column
 (as from
 [`sc_booth_votes()`](https://charlescoverdale.github.io/scrutineer/reference/sc_booth_votes.md)),
 each polling place is.
+
+Ties for last place follow section 274(9) of the Commonwealth Electoral
+Act 1918: out goes the candidate who was behind at the last count at
+which one of the tied candidates was behind the others. Where they have
+been level throughout, the Act draws lots; `sc_count()` takes the one
+listed first in `x`, so that the same data always give the same answer.
 
 ## Examples
 

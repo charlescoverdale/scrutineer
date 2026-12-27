@@ -119,8 +119,8 @@ weekly household income, AUD, in that Census's dollars).</p>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Use the Census that matches the AEC's geography: the 2025 votes-by-SA1
 file uses 2021 SA1s, and the 2019 and 2022 files use 2016 SA1s.</p>
-<p>The national file is about 380 MB for 2021 and 310 MB for 2016; a single
-state is 10 MB to 100 MB. The zip is kept in the cache folder,
+<p>The national file for 2021 is about 380 MB; a single state is much smaller.
+The zip is kept in the cache folder,
 <code>tools::R_user_dir("scrutineer", "cache")</code>, so it is downloaded once. Only
 five tables are read from it. In 2021 they are G01 (selected person
 characteristics), G02 (medians), G14 (religion), G37 (tenure) and G43
@@ -140,7 +140,7 @@ one at a time.</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="co"># \donttest{</span></span>
-<span><span class="co"># The ACT file is about 12 MB; "AUS" is about 380 MB.</span></span>
+<span><span class="co"># The ACT file is one of the smallest; "AUS" is about 380 MB.</span></span>
 <span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>scrutineer.cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"scrutineer"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="op">{</span></span>
 <span>  <span class="va">act</span> <span class="op">&lt;-</span> <span class="fu">sc_census</span><span class="op">(</span><span class="st">"ACT"</span><span class="op">)</span></span>

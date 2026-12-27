@@ -62,8 +62,8 @@ over), `unemployment` (of the labour force), `renting` and `mortgage`
 Use the Census that matches the AEC's geography: the 2025 votes-by-SA1
 file uses 2021 SA1s, and the 2019 and 2022 files use 2016 SA1s.
 
-The national file is about 380 MB for 2021 and 310 MB for 2016; a single
-state is 10 MB to 100 MB. The zip is kept in the cache folder,
+The national file for 2021 is about 380 MB; a single state is much
+smaller. The zip is kept in the cache folder,
 `tools::R_user_dir("scrutineer", "cache")`, so it is downloaded once.
 Only five tables are read from it. In 2021 they are G01 (selected person
 characteristics), G02 (medians), G14 (religion), G37 (tenure) and G43
@@ -86,7 +86,7 @@ does, not read one at a time.
 
 ``` r
 # \donttest{
-# The ACT file is about 12 MB; "AUS" is about 380 MB.
+# The ACT file is one of the smallest; "AUS" is about 380 MB.
 op <- options(scrutineer.cache_dir = file.path(tempdir(), "scrutineer"))
 try({
   act <- sc_census("ACT")

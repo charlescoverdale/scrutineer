@@ -92,7 +92,8 @@ If <code>NULL</code>, each SA1 is its own region.</p></dd>
 <dt id="arg-by">by<a class="anchor" aria-label="anchor" href="#arg-by"></a></dt>
 <dd><p><code>"group"</code> (the default) to count by party group, or <code>"party"</code>
 to count by party code. Two candidates of the same group or party in a
-division are added together.</p></dd>
+division are added together, and so are independents from different
+divisions that fall in the same region.</p></dd>
 
 
 <dt id="arg-groups">groups<a class="anchor" aria-label="anchor" href="#arg-groups"></a></dt>
@@ -106,7 +107,7 @@ division are added together.</p></dd>
 columns <code>year</code>, <code>division</code> (the region), <code>candidate</code> and <code>group</code> (or
 <code>party</code>), <code>votes</code> (estimated votes, fractional) and <code>share</code> (percent of
 the region's votes). The AEC's votes by SA1 count every ballot, formal
-or not, so <code>votes</code> runs about 5 per cent above the formal vote; the
+or not, so <code>votes</code> runs 5 to 6 per cent above the formal vote; the
 shares are shares of formal votes.</p>
     </div>
     <div class="section level2">
@@ -117,9 +118,8 @@ Declaration votes (postal, absent, provisional and declaration pre-poll),
 and votes at polling places with no results, are split in the
 proportions of that SA1's other votes, or of its division's polling
 places when it has none. The SA1 estimates are then added up over
-<code>regions</code>. This is the method behind most published notional results;
-it assumes that an SA1's voters vote like the rest of the polling place
-they used.</p>
+<code>regions</code>. The method assumes that an SA1's voters vote like the rest of
+the polling place they used.</p>
 <p>The result is a first preference count, one row per region per group (or
 party), ready for <code><a href="sc_count.html">sc_count()</a></code>: <code>sc_count(sc_notional(...), flows)</code> gives
 a notional two-candidate-preferred count on the new boundaries. Pass the

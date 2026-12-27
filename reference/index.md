@@ -66,7 +66,7 @@ Join election results to the 2016 or 2021 Census through votes by SA1.
 - [`aec_dop`](https://charlescoverdale.github.io/scrutineer/reference/aec_dop.md)
   : Distributions of preferences, federal elections 2016 to 2025
 - [`community_independents`](https://charlescoverdale.github.io/scrutineer/reference/community_independents.md)
-  : Community independents funded by Climate 200, 2022 and 2025
+  : Community independents supported by Climate 200, 2022 and 2025
 - [`booth_census`](https://charlescoverdale.github.io/scrutineer/reference/booth_census.md)
   : Census profile and first preferences of every polling place, 2025
 - [`division_census`](https://charlescoverdale.github.io/scrutineer/reference/division_census.md)

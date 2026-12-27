@@ -15,8 +15,8 @@ sc_booth_votes(year = 2025, type = c("first", "tcp"), refresh = FALSE)
 
 ## Source
 
-Australian Electoral Commission, <https://results.aec.gov.au>, CC BY
-4.0.
+Australian Electoral Commission, <https://results.aec.gov.au>, licensed
+under CC BY 4.0.
 
 ## Arguments
 
@@ -27,8 +27,8 @@ Australian Electoral Commission, <https://results.aec.gov.au>, CC BY
 - type:
 
   `"first"` for first preferences (eight files, one per state and
-  territory, about 15 MB in all) or `"tcp"` for the
-  two-candidate-preferred count (one file, about 1.5 MB).
+  territory, about 7 MB in all) or `"tcp"` for the
+  two-candidate-preferred count (one file, about 2 MB).
 
 - refresh:
 
@@ -55,6 +55,14 @@ polling places, such as the last three:
 `sc_ncp(sc_count(sc_booth_votes(), flows, to = 3), 3)`. The AEC's own
 two-candidate-preferred count by polling place (`type = "tcp"`) is the
 check on such estimates.
+
+The AEC sometimes takes its results site offline and sends every visitor
+to its home page, as it did in late December 2026. Files already in the
+cache still work. For the rest, the Internet Archive holds copies as
+they stood on the day they were saved. To read from there, set this and
+then set it back to `NULL` when done:
+
+    options(scrutineer.aec_url = "https://web.archive.org/web/2026id_/https://results.aec.gov.au")
 
 ## See also
 

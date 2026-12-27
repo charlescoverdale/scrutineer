@@ -11,8 +11,8 @@
 <link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Preference Counts and Multi-Cornered Contests in Australian Elections">
-<meta name="description" content="Tools for the full preferential count used in Australian lower house elections. Estimates party-to-party preference flows from published distributions of preferences with a Luce choice model, fitted by the minorisation-maximisation algorithm of Hunter (2004) &lt;doi:10.1214/aos/1079120141&gt;, replays a count from any set of first preference votes, and measures how close each seat came to a different winner at every exclusion, not only at the final two-candidate count. Links each polling place to the Census through the Australian Electoral Commissions count of votes by Statistical Area 1, giving a profile of the voters at every booth and in every division. Bundles the Australian Electoral Commissions distributions of preferences for the 2016, 2019, 2022 and 2025 federal elections &lt;https://results.aec.gov.au&gt;, and the 2021 Census profile of every 2025 polling place and division from Australian Bureau of Statistics DataPacks &lt;https://www.abs.gov.au/census/find-census-data/datapacks&gt;.">
-<meta property="og:description" content="Tools for the full preferential count used in Australian lower house elections. Estimates party-to-party preference flows from published distributions of preferences with a Luce choice model, fitted by the minorisation-maximisation algorithm of Hunter (2004) &lt;doi:10.1214/aos/1079120141&gt;, replays a count from any set of first preference votes, and measures how close each seat came to a different winner at every exclusion, not only at the final two-candidate count. Links each polling place to the Census through the Australian Electoral Commissions count of votes by Statistical Area 1, giving a profile of the voters at every booth and in every division. Bundles the Australian Electoral Commissions distributions of preferences for the 2016, 2019, 2022 and 2025 federal elections &lt;https://results.aec.gov.au&gt;, and the 2021 Census profile of every 2025 polling place and division from Australian Bureau of Statistics DataPacks &lt;https://www.abs.gov.au/census/find-census-data/datapacks&gt;.">
+<meta name="description" content="Tools for the full preferential count used in Australian lower house elections. Estimates party-to-party preference flows from published distributions of preferences with a Luce choice model, fitted by the minorisation-maximisation algorithm of Hunter (2004) &lt;doi:10.1214/aos/1079120141&gt;, replays a count from any set of first preference votes, and finds the smallest shift in votes, at any of the last few counts, that would have elected someone else, with the search of Blom and others (2016) &lt;doi:10.3233/978-1-61499-672-9-480&gt;. Links each polling place to the Census through the Australian Electoral Commissions count of votes by Statistical Area 1, giving a profile of the neighbourhoods voters came from at every booth and in every division. Bundles the Australian Electoral Commissions distributions of preferences for the 2016, 2019, 2022 and 2025 federal elections &lt;https://results.aec.gov.au&gt;, and the 2021 Census profile of every 2025 polling place and division from Australian Bureau of Statistics DataPacks &lt;https://www.abs.gov.au/census/find-census-data/datapacks&gt;.">
+<meta property="og:description" content="Tools for the full preferential count used in Australian lower house elections. Estimates party-to-party preference flows from published distributions of preferences with a Luce choice model, fitted by the minorisation-maximisation algorithm of Hunter (2004) &lt;doi:10.1214/aos/1079120141&gt;, replays a count from any set of first preference votes, and finds the smallest shift in votes, at any of the last few counts, that would have elected someone else, with the search of Blom and others (2016) &lt;doi:10.3233/978-1-61499-672-9-480&gt;. Links each polling place to the Census through the Australian Electoral Commissions count of votes by Statistical Area 1, giving a profile of the neighbourhoods voters came from at every booth and in every division. Bundles the Australian Electoral Commissions distributions of preferences for the 2016, 2019, 2022 and 2025 federal elections &lt;https://results.aec.gov.au&gt;, and the 2021 Census profile of every 2025 polling place and division from Australian Bureau of Statistics DataPacks &lt;https://www.abs.gov.au/census/find-census-data/datapacks&gt;.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -68,10 +68,10 @@
 <!-- badges: start -->
 
 <p>Preference counts and multi-cornered contests in Australian elections.</p>
-<p>The two-candidate-preferred margin assumes a seat was a contest between the last two candidates. In a three- or four-way race the result is often decided earlier, when the candidate who finishes third is excluded. scrutineer learns where each party’s preferences go from published distributions of preferences, replays counts that never happened, and measures how close each seat came to a different winner at every count.</p>
-<p>At the 2025 federal election Labor held Richmond by a published 10.0 points. A shift of 1.6 points from Labor to the Greens at the last three would, on 2025 flows, have elected the Greens.</p>
+<p>The published margin of a seat is about its last two candidates. In a three- or four-way race the result can turn earlier, on who comes third. scrutineer learns where each party’s preferences go from published distributions of preferences, replays counts that never happened, and finds the smallest shift in votes, at any of the last few counts, that would have elected someone else.</p>
+<p>At the 2025 federal election Labor held Richmond by a published 10.0 points. With three candidates left, a shift of 1.6 points from Labor to the Greens would have put Labor out. The Australian Electoral Commission (AEC) calls a seat marginal when the margin is under 6 points. Ten seats were marginal in that sense without their published margin showing it.</p>
 <div class="float">
-<img src="reference/figures/README-margins.png" alt="Nine 2025 seats were closer than their published margin: Richmond’s published margin was 10.0 points, but a shift of 1.6 points at the last three would have changed the winner."><div class="figcaption">Nine 2025 seats were closer than their published margin: Richmond’s published margin was 10.0 points, but a shift of 1.6 points at the last three would have changed the winner.</div>
+<img src="reference/figures/README-margins.png" alt="Ten 2025 seats had a published margin of 6 points or more but could have changed hands on a smaller shift at an earlier count: Richmond’s published margin was 10.0 points and its effective margin 1.6."><div class="figcaption">Ten 2025 seats had a published margin of 6 points or more but could have changed hands on a smaller shift at an earlier count: Richmond’s published margin was 10.0 points and its effective margin 1.6.</div>
 </div>
 <div class="section level2">
 <h2 id="articles">Articles<a class="anchor" aria-label="anchor" href="#articles"></a>
@@ -89,15 +89,15 @@
 <tbody>
 <tr>
 <td align="left"><a href="https://charlescoverdale.github.io/scrutineer/articles/margins.html">The margin that matters</a></td>
-<td align="left">Nine 2025 seats were closer than their published margin, and how well flows from past elections replay the next one</td>
+<td align="left">Ten 2025 seats that did not look marginal but were, how the search works and how it did where the true answer is known</td>
 </tr>
 <tr>
 <td align="left"><a href="https://charlescoverdale.github.io/scrutineer/articles/census.html">The Census behind every booth</a></td>
-<td align="left">The education divide in the 2025 vote, and why three-way contests sit at both ends of it</td>
+<td align="left">The education divide in the 2025 vote, and the two kinds of three-way contest</td>
 </tr>
 <tr>
 <td align="left"><a href="https://charlescoverdale.github.io/scrutineer/articles/victoria.html">The 2025 federal election, counted with Victoria’s preferences</a></td>
-<td align="left">Same first preferences, Victoria’s 2026 preference flows: Labor loses four seats, the Coalition gains</td>
+<td align="left">Same first preferences, Victoria’s 2026 preference flows: Labor loses four seats, and how sure that is</td>
 </tr>
 </tbody>
 </table>
@@ -106,8 +106,8 @@
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># install.packages("remotes")</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"charlescoverdale/scrutineer"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
+<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"charlescoverdale/scrutineer"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="example">Example<a class="anchor" aria-label="anchor" href="#example"></a>
@@ -116,15 +116,27 @@
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/scrutineer/">scrutineer</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">st</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/sc_stages.html">sc_stages</a></span><span class="op">(</span><span class="va">aec_dop</span><span class="op">)</span>                 <span class="co"># 2016 to 2025 distributions of preferences</span></span>
-<span><span class="va">fl</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/sc_flows.html">sc_flows</a></span><span class="op">(</span><span class="va">st</span><span class="op">[</span><span class="va">st</span><span class="op">$</span><span class="va">year</span> <span class="op">==</span> <span class="fl">2025</span>, <span class="op">]</span><span class="op">)</span>    <span class="co"># learn preference flows</span></span>
+<span><span class="va">s25</span> <span class="op">&lt;-</span> <span class="va">st</span><span class="op">[</span><span class="va">st</span><span class="op">$</span><span class="va">year</span> <span class="op">==</span> <span class="fl">2025</span>, <span class="op">]</span></span>
+<span><span class="va">fl</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/sc_flows.html">sc_flows</a></span><span class="op">(</span><span class="va">s25</span><span class="op">)</span>                      <span class="co"># learn preference flows</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/sc_split.html">sc_split</a></span><span class="op">(</span><span class="va">fl</span>, from <span class="op">=</span> <span class="st">"GRN"</span>, to <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ALP"</span>, <span class="st">"LIB"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   ALP   LIB</span></span>
-<span><span class="co">#&gt; 0.828 0.172</span></span>
+<span><span class="co">#&gt;       ALP       LIB </span></span>
+<span><span class="co">#&gt; 0.8280234 0.1719766</span></span>
 <span></span>
-<span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/sc_margins.html">sc_margins</a></span><span class="op">(</span><span class="va">st</span><span class="op">[</span><span class="va">st</span><span class="op">$</span><span class="va">year</span> <span class="op">==</span> <span class="fl">2025</span>, <span class="op">]</span>, <span class="va">fl</span><span class="op">)</span></span>
-<span><span class="va">m</span><span class="op">[</span><span class="va">m</span><span class="op">$</span><span class="va">effective_margin</span> <span class="op">&lt;</span> <span class="va">m</span><span class="op">$</span><span class="va">tcp_margin</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"division"</span>, <span class="st">"tcp_margin"</span>, <span class="st">"effective_margin"</span>, <span class="st">"alt_winner_party"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
+<span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/sc_margins.html">sc_margins</a></span><span class="op">(</span><span class="va">s25</span>, <span class="va">fl</span><span class="op">)</span></span>
+<span><span class="va">m</span><span class="op">[</span><span class="va">m</span><span class="op">$</span><span class="va">tcp_margin</span> <span class="op">&gt;=</span> <span class="fl">6</span> <span class="op">&amp;</span> <span class="va">m</span><span class="op">$</span><span class="va">effective_margin</span> <span class="op">&lt;</span> <span class="fl">6</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"division"</span>, <span class="st">"tcp_margin"</span>, <span class="st">"effective_margin"</span>, <span class="st">"winner_party"</span>, <span class="st">"pivot_remaining"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;      division tcp_margin effective_margin winner_party pivot_remaining</span></span>
+<span><span class="co">#&gt; 20   Brisbane   8.959772        3.1053321          ALP               3</span></span>
+<span><span class="co">#&gt; 24     Calare   6.779621        4.0553511          IND               3</span></span>
+<span><span class="co">#&gt; 46     Durack  10.153248        5.6628913           LP               3</span></span>
+<span><span class="co">#&gt; 52     Fisher   6.034337        0.9630176          LNP               3</span></span>
+<span><span class="co">#&gt; 69   Griffith  10.573930        2.4173168          ALP               3</span></span>
+<span><span class="co">#&gt; 95       Lyne   9.779607        5.7047650           NP               3</span></span>
+<span><span class="co">#&gt; 99  Macnamara  11.795132        5.3195200          ALP               3</span></span>
+<span><span class="co">#&gt; 119  O'Connor  13.283224        5.1600856           LP               3</span></span>
+<span><span class="co">#&gt; 130  Richmond  10.003621        1.6240758          ALP               3</span></span>
+<span><span class="co">#&gt; 150    Wright   7.977413        5.1681211          LNP               3</span></span></code></pre></div>
 <table class="table">
 <colgroup>
 <col width="50%">
@@ -137,7 +149,7 @@
 <tbody>
 <tr>
 <td><code><a href="reference/sc_stages.html">sc_stages()</a></code></td>
-<td>Tidies a distribution of preferences (from <code><a href="https://charlescoverdale.github.io/readaec/reference/get_dop.html" class="external-link">readaec::get_dop()</a></code> or any source)</td>
+<td>Tidies a distribution of preferences, from an AEC file or any table of counts</td>
 </tr>
 <tr>
 <td><code><a href="reference/sc_ncp.html">sc_ncp()</a></code></td>
@@ -154,6 +166,12 @@
 <td>Learns preference flows from exclusions (with resampled refits if asked), or takes your own</td>
 </tr>
 <tr>
+<td>
+<code><a href="reference/sc_party_groups.html">sc_party_groups()</a></code>, <code><a href="reference/sc_group.html">sc_group()</a></code>
+</td>
+<td>The party groups that flows are estimated for</td>
+</tr>
+<tr>
 <td><code><a href="reference/sc_regroup.html">sc_regroup()</a></code></td>
 <td>Gives named candidates a group of their own, such as teal independents</td>
 </tr>
@@ -167,7 +185,7 @@
 </tr>
 <tr>
 <td><code><a href="reference/sc_margins.html">sc_margins()</a></code></td>
-<td>Published margin against the smallest shift that changes the winner, with how sure it is</td>
+<td>Published margin against the smallest shift that changes the winner, with a range</td>
 </tr>
 <tr>
 <td><code><a href="reference/sc_backtest.html">sc_backtest()</a></code></td>
@@ -191,7 +209,7 @@
 </tr>
 <tr>
 <td><code><a href="reference/sc_catchments.html">sc_catchments()</a></code></td>
-<td>Census profile of the voters at each polling place or division</td>
+<td>Census profile of the voters’ neighbourhoods for each polling place or division</td>
 </tr>
 <tr>
 <td><code><a href="reference/sc_clear_cache.html">sc_clear_cache()</a></code></td>
@@ -204,11 +222,14 @@
 <div class="section level2">
 <h2 id="census-behind-every-booth">Census behind every booth<a class="anchor" aria-label="anchor" href="#census-behind-every-booth"></a>
 </h2>
-<p>The AEC publishes, for every Statistical Area 1, how many of its voters voted at each polling place. scrutineer joins that to the 2021 Census, so every booth and every seat gets a profile of the people who actually voted there.</p>
+<p>The AEC publishes, for every Statistical Area 1 (SA1), how many of its voters voted at each polling place. scrutineer joins that to the 2021 Census, so every booth and every seat gets a profile of the neighbourhoods its voters came from.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Bundled: every 2025 polling place, its first preferences and its Census profile</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">fp_on</span> <span class="op">~</span> <span class="va">degree</span> <span class="op">+</span> <span class="va">trade</span> <span class="op">+</span> <span class="va">age_65_plus</span> <span class="op">+</span> <span class="va">other_language</span>,</span>
-<span>   data <span class="op">=</span> <span class="va">booth_census</span>, weights <span class="op">=</span> <span class="va">formal</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">fp_on</span> <span class="op">~</span> <span class="va">degree</span> <span class="op">+</span> <span class="va">trade</span> <span class="op">+</span> <span class="va">age_65_plus</span> <span class="op">+</span> <span class="va">other_language</span>,</span>
+<span>          data <span class="op">=</span> <span class="va">booth_census</span>, weights <span class="op">=</span> <span class="va">formal</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    (Intercept)         degree          trade    age_65_plus other_language </span></span>
+<span><span class="co">#&gt;          10.96          -0.16           0.11          -0.09          -0.04</span></span></code></pre></div>
 <div class="float">
 <img src="reference/figures/README-census.png" alt="One Nation’s first-preference vote falls from 12% in the tenth of 2025 booths with the fewest graduates to 2% in the tenth with the most, while the Greens rise from 7% to 19%."><div class="figcaption">One Nation’s first-preference vote falls from 12% in the tenth of 2025 booths with the fewest graduates to 2% in the tenth with the most, while the Greens rise from 7% to 19%.</div>
 </div>
@@ -220,30 +241,32 @@
 <li>
 <code>aec_dop</code>: the AEC’s House of Representatives distributions of preferences for 2016, 2019, 2022 and 2025.</li>
 <li>
-<code>booth_census</code>: first preferences and the 2021 Census profile of the voters at each of 8,912 polling places and pre-poll centres in 2025.</li>
+<code>booth_census</code>: first preferences and the 2021 Census profile for every 2025 polling place.</li>
 <li>
-<code>division_census</code>: the Census profile of each 2025 division, on the 2025 boundaries.</li>
+<code>division_census</code>: the same profile for the 150 divisions.</li>
 <li>
-<code>community_independents</code>: the independents Climate 200 funded in 2022 and 2025, for <code><a href="reference/sc_regroup.html">sc_regroup()</a></code>.</li>
+<code>community_independents</code>: the independents Climate 200 supported at the 2022 and 2025 elections.</li>
 </ul>
-<p>All CC BY 4.0 (AEC, ABS), so everything runs offline.</p>
+<p>Results are © Commonwealth of Australia (Australian Electoral Commission) and Census data are from the Australian Bureau of Statistics, both published under the Creative Commons Attribution 4.0 International Licence. This package is not connected with either or endorsed by them.</p>
+<p>The AEC sometimes takes its results site offline. The bundled data still work, and <code><a href="reference/sc_booth_votes.html">?sc_booth_votes</a></code> says how to read the Internet Archive’s copies instead.</p>
 </div>
 <div class="section level2">
 <h2 id="related-packages">Related packages<a class="anchor" aria-label="anchor" href="#related-packages"></a>
 </h2>
 <ul>
 <li>
-<a href="https://github.com/charlescoverdale/readaec" class="external-link">readaec</a> downloads AEC results for every federal election since 2007, including the booth-level results and distributions of preferences scrutineer reads.</li>
+<a href="https://github.com/charlescoverdale/readaec" class="external-link">readaec</a> downloads AEC results for every federal election since 2004. <code><a href="reference/sc_stages.html">sc_stages()</a></code> reads the table its <code>get_dop()</code> returns.</li>
 </ul>
 </div>
 <div class="section level2">
 <h2 id="limitations">Limitations<a class="anchor" aria-label="anchor" href="#limitations"></a>
 </h2>
 <ul>
-<li>Flows are averages for each party group. The model assumes the split between two candidates does not depend on who else is still in the count, so it misses local candidates and how-to-vote cards. Independents are one group unless split with <code><a href="reference/sc_regroup.html">sc_regroup()</a></code>.</li>
-<li>Counts at polling places and notional results apply seat-wide flows to each place, and notional results assume an SA1’s voters vote like the rest of the polling place they used.</li>
-<li>Booth profiles describe who voted at a booth, not how any one person voted. Census figures are from 2021, joined to 2025 votes. The ABS perturbs small counts, so SA1 shares with fewer than 20 people behind them are left blank.</li>
-<li>Bundled data and downloaders cover federal elections. State counts in the same shape still run through <code><a href="reference/sc_stages.html">sc_stages()</a></code> and the rest.</li>
+<li>Flows are averages for each party group, and the groups are the author’s judgement: see <code><a href="reference/sc_party_groups.html">?sc_party_groups</a></code>. The model assumes the split between two candidates does not depend on who else is still in the count. Independents are one group unless split with <code><a href="reference/sc_regroup.html">sc_regroup()</a></code>.</li>
+<li>A seat whose preferences run far from the average can be closer than <code><a href="reference/sc_margins.html">sc_margins()</a></code> says. <code>sc_flows(x, boot = 200)</code> gives each margin a range that allows for this; <code><a href="reference/sc_margins.html">?sc_margins</a></code> says how well those ranges held up where the true answer is known.</li>
+<li>Counts at polling places apply the same flows to each place, and notional results assume an SA1’s voters vote like the rest of the polling place they used.</li>
+<li>Booth profiles describe the neighbourhoods voters came from, not the voters, and Census figures are from 2021.</li>
+<li>Bundled data and downloads cover federal elections. State counts in the same shape still run through <code><a href="reference/sc_stages.html">sc_stages()</a></code> and the rest.</li>
 </ul>
 </div>
 </div>
@@ -282,7 +305,8 @@
 <div class="dev-status">
 <h2 data-toc-skip>Dev status</h2>
 <ul class="list-unstyled">
-<li><a href="https://lifecycle.r-lib.org/articles/stages.html#stable" class="external-link"><img src="https://img.shields.io/badge/lifecycle-stable-brightgreen.svg" alt="Lifecycle: stable"></a></li>
+<li><a href="https://github.com/charlescoverdale/scrutineer/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/charlescoverdale/scrutineer/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a></li>
+<li><a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="https://img.shields.io/badge/lifecycle-experimental-orange.svg" alt="Lifecycle: experimental"></a></li>
 <li><a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a></li>
 <li><a href="https://creativecommons.org/licenses/by/4.0/" class="external-link"><img src="https://img.shields.io/badge/data-CC%20BY%204.0-blue.svg" alt="Data: CC BY 4.0"></a></li>
 </ul>
