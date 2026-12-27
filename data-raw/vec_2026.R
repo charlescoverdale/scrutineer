@@ -5,8 +5,9 @@
 #
 # The package itself stays federal: this file is not bundled data, it feeds
 # one article. Source: Victorian Electoral Commission, CC BY 4.0,
-# "(c) Victorian Electoral Commission". Results were provisional when
-# scraped (2026-12-20); re-run to refresh.
+# "(c) Victorian Electoral Commission" (https://www.vec.vic.gov.au/legal).
+# Read on 2026-12-20 and again on 2026-12-27, with the same result. By then the
+# VEC listed all 88 districts as declared.
 
 library(xml2)
 
@@ -19,7 +20,7 @@ get <- function(url, file) {
   path <- file.path(cache, file)
   if (!file.exists(path)) {
     utils::download.file(url, path, quiet = TRUE,
-                         headers = c(`User-Agent` = "Mozilla/5.0"))
+                         headers = c(`User-Agent` = "scrutineer (R package)"))
     Sys.sleep(0.5)
   }
   read_html(path)

@@ -13,7 +13,8 @@
 #'   \item{division}{Electoral division (seat).}
 #'   \item{count}{Count number, 0 for first preferences.}
 #'   \item{ballot_position}{Position on the ballot paper.}
-#'   \item{candidate}{Given name and surname, as the AEC prints them.}
+#'   \item{candidate}{Given name and surname, as the AEC prints them. Two
+#'     candidates have a single name.}
 #'   \item{party}{AEC party code, `NA` for candidates with no party.}
 #'   \item{party_name}{Party name.}
 #'   \item{votes}{Ballots held after the count.}
@@ -23,29 +24,31 @@
 #' }
 #' @source Australian Electoral Commission, House of Representatives
 #'   distribution of preferences downloads,
-#'   <https://results.aec.gov.au>, licensed under CC BY 4.0. Retrieved with
-#'   the readaec package; see `data-raw/aec_dop.R`.
+#'   <https://results.aec.gov.au>, licensed under CC BY 4.0. See
+#'   `data-raw/aec_dop.R` in the source repository.
 "aec_dop"
 
 #' Census profile and first preferences of every polling place, 2025
 #'
 #' One row per polling place and pre-poll voting centre at the 2025 federal
 #' election: its first preference votes by party group, and the 2021 Census
-#' profile of the people who voted there. The profile weights each SA1 by the
+#' profile of the neighbourhoods its voters came from. The profile weights each SA1 by the
 #' votes it cast at that polling place, using the AEC's count of votes by
-#' SA1, so a pre-poll centre gets the profile of the voters it drew from
+#' SA1, so a pre-poll centre gets the profile of the places its voters came from
 #' across its region. Built with [sc_sa1_votes()], [sc_census()] and
 #' [sc_catchments()]; see `data-raw/booth_census.R`.
 #'
-#' Relationships in this table are between places, not people.
+#' Relationships in this table are between places, not people, and a
+#' neighbourhood's profile includes residents who did not vote.
 #'
 #' @format A data frame with 8,912 rows and 31 columns:
 #' \describe{
 #'   \item{year}{Election year (2025).}
 #'   \item{state}{State or territory abbreviation.}
 #'   \item{division}{Electoral division.}
-#'   \item{polling_place_id}{AEC polling place identifier, stable across
-#'     elections.}
+#'   \item{polling_place_id}{AEC polling place identifier. Most numbers carry
+#'     over from one election to the next, but the place behind one can be
+#'     renamed or moved.}
 #'   \item{polling_place}{Polling place name.}
 #'   \item{vote_type}{`"ordinary"` (election-day polling place) or
 #'     `"pre-poll"` (pre-poll voting centre).}
@@ -80,7 +83,7 @@
 #'   Statistics, both CC BY 4.0. See `data-raw/booth_census.R`.
 "division_census"
 
-#' Community independents funded by Climate 200, 2022 and 2025
+#' Community independents supported by Climate 200, 2022 and 2025
 #'
 #' The independent candidates for the House of Representatives that Climate
 #' 200 listed as candidates it supported at the 2022 and 2025 federal
@@ -88,7 +91,7 @@
 #' `TEAL`. Pass it to [sc_regroup()] to estimate their preference flows
 #' apart from other independents.
 #'
-#' Funding by Climate 200 is used as an observable marker of a
+#' Support from Climate 200 is used as an observable marker of a
 #' "community" or "teal" independent; it is not a claim about any
 #' candidate's views. Rebekha Sharkie (Mayo), also supported, is left out
 #' because she stood for Centre Alliance. No list for 2019 could be
@@ -97,8 +100,11 @@
 #' @format A data frame with 53 rows (19 for 2022, 34 for 2025) and 5
 #'   columns: `year`, `state`, `division`, `candidate` and `group`
 #'   (`"TEAL"`).
-#' @source Climate 200's published list of supported candidates, as archived
-#'   on 3 May 2022 and 30 April 2025, via the tables on the Wikipedia page
-#'   "Climate 200"; matched to AEC candidate names. See
-#'   `data-raw/community_independents.R`.
+#' @source Climate 200's published list of the candidates it supported, as the
+#'   Internet Archive saved it on
+#'   [21 May 2022](https://web.archive.org/web/20220521025054/https://www.climate200.com.au/candidates)
+#'   and
+#'   [30 April 2025](https://web.archive.org/web/20250430130553/https://www.climate200.com.au/candidates),
+#'   matched to AEC candidate names. See `data-raw/community_independents.R` in
+#'   the source repository.
 "community_independents"

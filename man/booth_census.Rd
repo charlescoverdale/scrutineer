@@ -10,8 +10,9 @@ A data frame with 8,912 rows and 31 columns:
 \item{year}{Election year (2025).}
 \item{state}{State or territory abbreviation.}
 \item{division}{Electoral division.}
-\item{polling_place_id}{AEC polling place identifier, stable across
-elections.}
+\item{polling_place_id}{AEC polling place identifier. Most numbers carry
+over from one election to the next, but the place behind one can be
+renamed or moved.}
 \item{polling_place}{Polling place name.}
 \item{vote_type}{\code{"ordinary"} (election-day polling place) or
 \code{"pre-poll"} (pre-poll voting centre).}
@@ -38,13 +39,14 @@ booth_census
 \description{
 One row per polling place and pre-poll voting centre at the 2025 federal
 election: its first preference votes by party group, and the 2021 Census
-profile of the people who voted there. The profile weights each SA1 by the
+profile of the neighbourhoods its voters came from. The profile weights each SA1 by the
 votes it cast at that polling place, using the AEC's count of votes by
-SA1, so a pre-poll centre gets the profile of the voters it drew from
+SA1, so a pre-poll centre gets the profile of the places its voters came from
 across its region. Built with \code{\link[=sc_sa1_votes]{sc_sa1_votes()}}, \code{\link[=sc_census]{sc_census()}} and
 \code{\link[=sc_catchments]{sc_catchments()}}; see \code{data-raw/booth_census.R}.
 }
 \details{
-Relationships in this table are between places, not people.
+Relationships in this table are between places, not people, and a
+neighbourhood's profile includes residents who did not vote.
 }
 \keyword{datasets}

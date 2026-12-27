@@ -12,7 +12,8 @@ A data frame with 21,575 rows and 11 columns:
 \item{division}{Electoral division (seat).}
 \item{count}{Count number, 0 for first preferences.}
 \item{ballot_position}{Position on the ballot paper.}
-\item{candidate}{Given name and surname, as the AEC prints them.}
+\item{candidate}{Given name and surname, as the AEC prints them. Two
+candidates have a single name.}
 \item{party}{AEC party code, \code{NA} for candidates with no party.}
 \item{party_name}{Party name.}
 \item{votes}{Ballots held after the count.}
@@ -24,8 +25,8 @@ candidate excluded at that count.}
 \source{
 Australian Electoral Commission, House of Representatives
 distribution of preferences downloads,
-\url{https://results.aec.gov.au}, licensed under CC BY 4.0. Retrieved with
-the readaec package; see \code{data-raw/aec_dop.R}.
+\url{https://results.aec.gov.au}, licensed under CC BY 4.0. See
+\code{data-raw/aec_dop.R} in the source repository.
 }
 \usage{
 aec_dop

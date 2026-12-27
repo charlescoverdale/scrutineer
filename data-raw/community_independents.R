@@ -1,13 +1,11 @@
-# Independents funded by Climate 200 at the 2022 and 2025 federal elections,
+# Independents supported by Climate 200 at the 2022 and 2025 federal elections,
 # matched to their names and seats in aec_dop.
 #
-# Source: Climate 200's list of the candidates it supported, as archived on
-# 2022-05-03 and 2025-04-30
-# (web.archive.org/web/20220503080938/https://www.climate200.com.au/candidates,
-#  web.archive.org/web/20250430130553/https://www.climate200.com.au/candidates),
-# via the tables on the Wikipedia page "Climate 200" (read 2026-12-20).
-# House candidates only. Rebekha Sharkie (Mayo) is left out because she ran
-# for Centre Alliance, not as an independent. No 2019 list could be verified.
+# Source: Climate 200's own list of the candidates it supported, as archived on
+# election day 2022 (21 May 2022) and three days before the 2025 election
+# (30 April 2025). The script reads both pages and stops if the table below does
+# not match them. House candidates only. Rebekha Sharkie (Mayo), on both lists,
+# is left out because she stood for Centre Alliance, not as an independent.
 # Run from the package root: Rscript data-raw/community_independents.R
 
 load("data/aec_dop.rda")
@@ -69,6 +67,36 @@ year,division,surname
 2025,Fairfax,Wiig
 ", strip.white = TRUE, stringsAsFactors = FALSE)
 
+archived <- function(stamp) {
+  url <- sprintf("https://web.archive.org/web/%sid_/%s", stamp,
+                 "https://www.climate200.com.au/candidates")
+  file <- tempfile()
+  utils::download.file(url, file, mode = "wb", quiet = TRUE)
+  Sys.sleep(10)
+  # The archive sends the page as it was served, compressed; gzfile() copes.
+  con <- gzfile(file, encoding = "UTF-8")
+  on.exit(close(con))
+  x <- enc2utf8(paste(readLines(con, warn = FALSE), collapse = "\n"))
+  x <- gsub("(?s)<(script|style).*?</\\1>", " ", x, perl = TRUE)
+  x <- trimws(strsplit(gsub("<[^>]+>", "\n", x), "\n")[[1]])
+  x <- gsub("\u2019|&#x27;|&#39;", "'", x[nzchar(x)])
+  x
+}
+page22 <- archived("20220521025054")
+i <- which(page22 == "Independent")
+i <- i[page22[i + 2] == "for"]
+page25 <- archived("20250430130553")
+j <- which(page25 == "Visit website")
+on_page <- rbind(
+  data.frame(year = 2022, seat = page22[i + 3], name = page22[i - 1]),
+  data.frame(year = 2025, seat = page25[j - 1], name = page25[j - 2])
+)
+on_page <- unique(on_page[!grepl("Senate", on_page$seat) & on_page$seat != "Mayo", ])
+listed <- paste(on_page$year, on_page$seat)
+stopifnot(setequal(listed, paste(c200$year, c200$division)), !anyDuplicated(listed),
+          all(mapply(endsWith, on_page$name[match(paste(c200$year, c200$division), listed)],
+                     c200$surname)))
+
 first <- aec_dop[aec_dop$count == 0, ]
 ind <- is.na(first$party) | first$party %in% c("IND", "NAFD")
 found <- lapply(seq_len(nrow(c200)), function(i) {
@@ -86,4 +114,5 @@ community_independents <- community_independents[order(community_independents$ye
 rownames(community_independents) <- NULL
 stopifnot(!anyDuplicated(community_independents[c("year", "division")]))
 print(table(community_independents$year))
-save(community_independents, file = "data/community_independents.rda", compress = "xz")
+save(community_independents, file = "data/community_independents.rda", compress = "xz",
+     version = 2)

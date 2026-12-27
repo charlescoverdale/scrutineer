@@ -3,17 +3,20 @@
 \docType{data}
 \name{community_independents}
 \alias{community_independents}
-\title{Community independents funded by Climate 200, 2022 and 2025}
+\title{Community independents supported by Climate 200, 2022 and 2025}
 \format{
 A data frame with 53 rows (19 for 2022, 34 for 2025) and 5
 columns: \code{year}, \code{state}, \code{division}, \code{candidate} and \code{group}
 (\code{"TEAL"}).
 }
 \source{
-Climate 200's published list of supported candidates, as archived
-on 3 May 2022 and 30 April 2025, via the tables on the Wikipedia page
-"Climate 200"; matched to AEC candidate names. See
-\code{data-raw/community_independents.R}.
+Climate 200's published list of the candidates it supported, as the
+Internet Archive saved it on
+\href{https://web.archive.org/web/20220521025054/https://www.climate200.com.au/candidates}{21 May 2022}
+and
+\href{https://web.archive.org/web/20250430130553/https://www.climate200.com.au/candidates}{30 April 2025},
+matched to AEC candidate names. See \code{data-raw/community_independents.R} in
+the source repository.
 }
 \usage{
 community_independents
@@ -26,7 +29,7 @@ elections, with their names and seats as in \link{aec_dop}, in the group
 apart from other independents.
 }
 \details{
-Funding by Climate 200 is used as an observable marker of a
+Support from Climate 200 is used as an observable marker of a
 "community" or "teal" independent; it is not a claim about any
 candidate's views. Rebekha Sharkie (Mayo), also supported, is left out
 because she stood for Centre Alliance. No list for 2019 could be

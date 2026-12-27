@@ -1,11 +1,11 @@
 # Census profile of every polling place and division at the 2025 federal
-# election, joined to first preferences at each polling place. 2025 only for
-# now: the AEC's 2019 and 2022 SA1 files use 2016 SA1 codes, which need the
-# 2016 Census.
+# election, joined to first preferences at each polling place.
+# Run from the package root: Rscript data-raw/booth_census.R
 #
 # Sources: AEC votes by SA1 and first preferences by polling place (CC BY 4.0);
 # ABS 2021 Census General Community Profile DataPack, SA1 (CC BY 4.0).
-# Needs readaec and about 390 MB of downloads, cached after the first run.
+# About 390 MB of downloads, cached after the first run. Rebuild it whenever
+# sc_party_groups() changes: the fp_ columns are shares by party group.
 
 devtools::load_all()
 
@@ -22,13 +22,13 @@ for (yr in 2025) {
   bc <- sc_catchments(votes, cen)
   dc <- sc_catchments(votes, cen, by = "division")
 
-  fp <- as.data.frame(readaec::get_fp_by_booth(yr))
-  fp <- fp[fp$surname != "Informal", ]
-  fp$group <- sc_group(fp$partyab)
-  key <- paste(fp$divisionnm, fp$pollingplaceid, sep = "\r")
-  formal <- tapply(fp$ordinaryvotes, key, sum)
+  fp <- sc_booth_votes(yr)
+  fp$group <- sc_group(fp$party)
+  stopifnot(all(fp$group %in% groups), all(fp$party[fp$group == "OTH"] %in% sc_party_groups()$party))
+  key <- paste(fp$division, fp$polling_place_id, sep = "\r")
+  formal <- tapply(fp$votes, key, sum)
   share <- vapply(groups, function(g) {
-    as.numeric(tapply(ifelse(fp$group == g, fp$ordinaryvotes, 0), key, sum))
+    as.numeric(tapply(ifelse(fp$group == g, fp$votes, 0), key, sum))
   }, numeric(length(formal)))
   share <- round(100 * share / as.numeric(formal), 2)
   colnames(share) <- paste0("fp_", tolower(groups))
@@ -36,6 +36,11 @@ for (yr in 2025) {
 
   bc$key <- paste(bc$division, bc$polling_place_id, sep = "\r")
   b <- merge(bc, res, by = "key")
+  # Polling places in the results but not among the votes by SA1.
+  lost <- res[!res$key %in% bc$key, ]
+  message(nrow(lost), " polling place(s) with ", sum(lost$formal),
+          " formal vote(s) are not in the votes by SA1")
+  stopifnot(sum(lost$formal) < 100)
   b$key <- NULL
   booths[[as.character(yr)]] <- b
   divisions[[as.character(yr)]] <- dc
@@ -63,4 +68,5 @@ stopifnot(
   all(abs(rowSums(booth_census[grep("^fp_", names(booth_census))]) - 100) < 0.1),
   nrow(division_census) == 150
 )
-usethis::use_data(booth_census, division_census, overwrite = TRUE, compress = "xz")
+save(booth_census, file = "data/booth_census.rda", compress = "xz", version = 2)
+save(division_census, file = "data/division_census.rda", compress = "xz", version = 2)
