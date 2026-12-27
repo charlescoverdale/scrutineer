@@ -51,7 +51,7 @@ knitr::knit_hooks$set(plot = function(x, options) {
           htmltools::htmlEscape(options$fig.alt %||% "", attribute = TRUE))
 })
 library(ggplot2)
-src <- "Source: AEC and VEC distributions of preferences (VEC counts as at 20 December 2026); scrutineer." 
+src <- "Source: AEC and VEC distributions of preferences (VEC counts as at 27 December 2026,\n© Victorian Electoral Commission, CC BY 4.0); scrutineer."
 ```
 
 ```{r compute, include = FALSE}
@@ -64,7 +64,7 @@ and_list <- function(x) {
 words <- c("one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
            "ten", "eleven", "twelve")
 
-# Teal independents (Climate 200-funded, 2022 and 2025) get their own group.
+# Teal independents (supported by Climate 200 in 2022 or 2025) get their own group.
 fed <- sc_stages(sc_regroup(aec_dop, community_independents))
 x25 <- fed[fed$year == 2025, ]
 vic <- sc_stages(read.csv("data/vec_2026_dop.csv"))
@@ -87,7 +87,7 @@ ind_teal <- function(fl) {
   m["TEAL", "TEAL"] <- m["IND", "IND"]
   sc_as_flows(m)
 }
-# Victoria had no teal wave to measure: teal independents pass on their
+# The Victorian counts have no teal group: teal independents pass on their
 # preferences as they did federally in 2025, and every party ranks a teal
 # against `anchor` (other independents, by default) as it did federally in
 # 2025.
@@ -120,6 +120,7 @@ fed_ind <- function(fl, ref) {
 as_ind <- function(st) { st$group[st$group == "TEAL"] <- "IND"; st }
 
 vic_raw <- sc_flows(vic)
+vs <- vic[vic$count == 0 & vic$group == "PROG", ]
 flows <- lapply(flows, ind_teal)
 flows[["Vic 2026"]] <- add_teal(vic_raw, ref)
 
@@ -164,6 +165,11 @@ up_flip <- up$division[up$candidate != own_ind$candidate]
 lo <- winners(sc_count(x25, fed_ind(vic_raw, ref)))
 lo_flip <- lo$division[lo$candidate != own$candidate]
 gone <- setdiff(up_flip, flips$division)
+up_count <- sc_count(x25_ind, vic_raw)
+stopifnot(all(vapply(gone, function(d) {
+  z <- up_count[up_count$division == d & up_count$excluded, ]
+  z$group[which.max(z$count)] == "IND"
+}, TRUE)))
 # Teals ranked against Liberals, not other independents, as federally.
 lib <- winners(sc_count(x25, add_teal(vic_raw, ref, anchor = "LIB")))
 lib_flip <- lib$division[lib$candidate != own$candidate]
@@ -184,25 +190,48 @@ support <- function(st, from, to, over) {
   sum(fr == from & both)
 }
 
-# Bootstrap: resample Victorian districts, refit, recount 2025.
+stopifnot(setequal(lo_flip, flips$division))
+
+# How sure: 200 trials. Each one takes flows refitted on resampled seats and
+# districts, then moves every seat's flows away from the average by as much as
+# real federal seats differ (`spread` in sc_flows()). The same move is made to
+# the federal and the Victorian flows, so a seat keeps its own habits and only
+# the averages change. The seat is counted with both.
 set.seed(20261220)
 B <- 200
-districts <- unique(vic$division)
-boot <- lapply(seq_len(B), function(b) {
-  pick <- sample(districts, replace = TRUE)
-  bs <- do.call(rbind, lapply(seq_along(pick), function(i) {
-    y <- vic[vic$division == pick[i], ]
-    y$division <- paste0(pick[i], "#", i)
-    y
-  }))
-  fl <- sc_flows(bs)
-  a <- winners(sc_count(x25, add_teal(fl, ref)))
-  list(full = a$division[a$candidate != own$candidate],
-       alp = sum(a$bloc == "ALP"))
+ref_b <- sc_flows(x25, boot = B)
+vic_b <- sc_flows(vic, boot = B)
+g <- rownames(ref$weights)
+fp25 <- split(x25[x25$count == 0, ], x25$division[x25$count == 0])
+trials <- lapply(seq_len(B), function(i) {
+  fed_i <- ref_b$draws[[i]]
+  vic_i <- add_teal(vic_b$draws[[i]], fed_i)
+  t(vapply(fp25, function(z) {
+    e <- exp(matrix(rnorm(length(g)^2), length(g)) * ref$spread[g])
+    move <- function(fl) { fl$weights[g, g] <- fl$weights[g, g] * e; fl }
+    f <- sc_count(z, move(fed_i))
+    v <- sc_count(z, move(vic_i))
+    top <- function(r) {
+      r <- r[r$count == max(r$count) & !r$excluded, ]
+      k <- which.max(r$votes)
+      c(r$candidate[k], r$group[k])
+    }
+    c(top(f), top(v))
+  }, character(4)))
 })
-n_full <- vapply(boot, function(b) length(b$full), 1)
-alp_boot <- vapply(boot, `[[`, 1, "alp")
-freq <- table(factor(unlist(lapply(boot, `[[`, "full")), levels = own$division)) / B
+changed <- vapply(trials, function(m) m[, 1] != m[, 3], logical(length(fp25)))
+freq <- rowMeans(changed)
+n_changed <- colSums(changed)
+alp_loss <- vapply(trials, function(m) sum(m[, 2] == "ALP") - sum(m[, 4] == "ALP"), 1)
+coal_gain <- vapply(trials, function(m) {
+  sum(m[, 4] %in% c("LIB", "NAT")) - sum(m[, 2] %in% c("LIB", "NAT"))
+}, 1)
+q <- function(x, p) as.numeric(quantile(x, p, type = 1))
+flips$freq <- freq[flips$division]
+flips <- flips[order(-flips$freq), ]
+others <- sort(freq[!names(freq) %in% flips$division & freq >= 0.4], decreasing = TRUE)
+loses <- sum(alp_loss > 0)
+stopifnot(loses >= 190, loses < B, flips$division[1] == "Wills")
 ```
 
 Hold every vote from the 2025 federal election where it was. Same
@@ -214,13 +243,9 @@ seat again.
 `r tools::toTitleCase(words[nrow(flips)])` seats change hands. Labor falls
 from `r s_own[["ALP"]]` seats to `r s_vic[["ALP"]]`, still a majority, and the
 Coalition rises from `r s_own[["COAL"]]` to `r s_vic[["COAL"]]`. The Greens
-pick up Melbourne and Wills from Labor, and, less surely, the Liberals take
-two teal seats.
-Nobody changed their vote; only the order of their preferences changed.
-
-That is the point of the exercise. With first preferences now spread across
-four or five serious parties, who wins a seat depends more and more on where
-those votes go next. Change the preferences and you change the parliament.
+pick up Melbourne and Wills from Labor, and the Liberals take two teal seats.
+That Labor loses seats is close to certain; exactly which ones is not.
+No first preference changed; only where the ballots went next.
 
 ```{r hero, echo = FALSE, fig.height = 4.6, fig.alt = sprintf("Dot chart of seats won by Labor, the Coalition, the Greens and independents when the 2025 federal first preferences are counted with preference flows from the 2016, 2019, 2022 and 2025 federal elections and from the 2026 Victorian election. Labor wins between %d and %d seats with any federal flows and %d with Victoria's; the Coalition between %d and %d, and %d with Victoria's.", min(tally$seats[tally$bloc == 'ALP' & tally$flows != 'Vic 2026']), max(tally$seats[tally$bloc == 'ALP' & tally$flows != 'Vic 2026']), s_vic[['ALP']], min(tally$seats[tally$bloc == 'COAL' & tally$flows != 'Vic 2026']), max(tally$seats[tally$bloc == 'COAL' & tally$flows != 'Vic 2026']), s_vic[['COAL']])}
 h <- tally[tally$bloc %in% c("ALP", "COAL", "GRN", "IND"), ]
@@ -255,19 +280,17 @@ federal election since 2016, the 2025 votes give Labor between
 the Coalition between
 `r min(tally$seats[tally$bloc == "COAL" & tally$flows != "Vic 2026"])` and
 `r max(tally$seats[tally$bloc == "COAL" & tally$flows != "Vic 2026"])`: the
-flows have drifted towards the Coalition, election by election. Victoria's
-carry the drift further. Any change of flows moves some close seats, and
-older federal flows move between `r min(fed_moves)` and `r max(fed_moves)`,
-mostly away from the Coalition. Victoria's move
+Coalition does best with the most recent flows, and better still with
+Victoria's. Any change of flows moves some close seats: older federal flows
+move between `r min(fed_moves)` and `r max(fed_moves)`. Victoria's move
 `r words[nrow(flips)]`, all away from Labor and the teals. Counting the 2025
 votes with 2025's own flows reproduces `r own_right` of the 150 real winners,
 so the gap between the last two rows is the preferences, not the method.
 
 ## Which seats
 
-```{r seats, echo = FALSE, fig.height = 4.4, fig.alt = sprintf("Chart of the %d seats that change hands when the 2025 federal first preferences are counted with Victorian preference flows, showing the party that wins with 2025 flows and the party that wins with Victoria's, and how often the seat changed hands when the Victorian districts were resampled. %s", nrow(flips), paste(sprintf("%s: %s to %s, %d%% of resamples.", flips$division, party_name[flips$from], party_name[flips$to], round(100 * as.numeric(freq[flips$division]))), collapse = " "))}
+```{r seats, echo = FALSE, fig.height = 4.4, fig.alt = sprintf("Chart of the %d seats that change hands when the 2025 federal first preferences are counted with Victorian preference flows, showing the party that wins with 2025 flows and the party that wins with Victoria's, and how often the seat changed hands across 200 trials that vary its preferences. %s", nrow(flips), paste(sprintf("%s: %s to %s, %d%% of trials.", flips$division, party_name[flips$from], party_name[flips$to], round(100 * flips$freq)), collapse = " "))}
 s <- flips
-s$freq <- as.numeric(freq[s$division])
 s <- s[order(s$freq, s$division), ]
 s$division <- factor(s$division, levels = s$division)
 ggplot(s, aes(y = division)) +
@@ -282,7 +305,7 @@ ggplot(s, aes(y = division)) +
   scale_x_continuous(breaks = c(0, 1), labels = c("Won with\nfederal 2025 flows", "Won with\nVictoria's flows"),
                      limits = c(-0.15, 1.55), position = "top") +
   labs(title = sprintf("%s Labor seats and %s %s seats change hands", tools::toTitleCase(words[sum(flips$from == "ALP")]), words[sum(flips$from == "IND")], if (all(flips$from_group[flips$from == "IND"] == "TEAL")) "teal" else "independent"),
-       subtitle = "Winner of each seat that changes hands, and the share of 200 resamples of Victoria's districts in which it does",
+       subtitle = "Winner of each seat that changes hands on average flows, and the share of 200 trials in which it does\nonce each seat's preferences are allowed to differ from the average",
        x = NULL, y = NULL, caption = src) +
   theme_showcase() +
   theme(panel.grid.major = element_blank(), axis.text.y = element_text(colour = ink),
@@ -291,12 +314,13 @@ ggplot(s, aes(y = division)) +
         legend.text = element_text(colour = ink))
 ```
 
-Forde and Petrie, in Queensland, are Labor seats won from behind on
-preferences, where One Nation and minor right-wing votes topped up the
-Coalition at the end. Victorian One Nation voters were more disciplined about
-it, and that is enough. In Melbourne and Wills the Greens overtake Labor
-because Victorian Liberal voters were less willing to put Labor ahead of the
-Greens than federal ones. Those four are the solid part of the result.
+Forde and Petrie are Queensland seats Labor won narrowly over the LNP, with One
+Nation preferences pulling the other way. Victorian One Nation preferences
+favoured the Coalition more heavily, and that is enough. In Melbourne and Wills
+the Greens overtake Labor. Liberal preferences there decide between the two, and
+in Victoria they reached Labor ahead of the Greens
+`r fmt(pair(vic_raw, "LIB", "ALP", "GRN"), 0)`% of the time, against
+`r fmt(pair(ref, "LIB", "ALP", "GRN"), 0)`% federally.
 
 Kooyong and Monash are teal seats, where the independent needs Labor
 preferences to overtake the Liberal. In this count Labor preferences reach
@@ -353,9 +377,10 @@ Three shifts do most of the work. One Nation voters put the Liberals ahead of
 Labor `r fmt(pairs$vic[pairs$from == "ON" & pairs$over == "ALP"], 0)`% of the
 time in Victoria, against `r fmt(pairs$fed[pairs$from == "ON" & pairs$over == "ALP"], 0)`%
 federally. Independents' preferences, which leaned to Labor federally (teals
-aside), leaned to the Liberals in Victoria. And the minor left, dominated in Victoria by the
-Victorian Socialists, sent its preferences to the Greens far more than to
-Labor.
+aside), leaned to the Liberals in Victoria. And the minor left, where the
+Victorian Socialists won
+`r fmt(100 * sum(vs$votes[vs$party == "Victorian Socialists"]) / sum(vs$votes), 0)`%
+of the votes, sent its preferences to the Greens far more than to Labor.
 
 Victoria also shows something the federal counts barely could: how Labor
 voters rank the Liberals against One Nation. Federally, Labor is almost never
@@ -365,30 +390,28 @@ knocked out while both are still in; it happened in
 to the Liberal ahead of One Nation
 `r fmt(pair(vic_raw, "ALP", "LIB", "ON"), 0)`% of the time (and to
 the National ahead of One Nation
-`r fmt(pair(vic_raw, "ALP", "NAT", "ON"), 0)`% of the time). As One
-Nation becomes a contender, that number decides seats.
+`r fmt(pair(vic_raw, "ALP", "NAT", "ON"), 0)`% of the time).
 
 ## The teals
 
-Independents are the hardest part. The teal independents Climate 200 funded
+Independents are the hardest part. The teal independents Climate 200 supported
 draw and pass on preferences quite unlike other independents. In 2025 their
 voters put Labor ahead of the Liberals
 `r fmt(pair(ref, "TEAL", "ALP", "LIB"), 0)`% of the time, against
 `r fmt(pair(ref, "IND", "ALP", "LIB"), 0)`% for other independents' voters, and
 Greens voters put a teal ahead of a Liberal
 `r fmt(pair(ref, "GRN", "TEAL", "LIB"), 0)`% of the time, against
-`r fmt(pair(ref, "GRN", "IND", "LIB"), 0)`% for another independent. Victoria
-had no teal wave to measure: a Victorian independent is as likely to be a
-rural conservative as a climate-focused professional.
+`r fmt(pair(ref, "GRN", "IND", "LIB"), 0)`% for another independent. The
+Victorian counts put all independents together, so they say nothing about teals.
 
 So the count above keeps the teals' federal behaviour and gives everyone
 else Victoria's. Two parts of that are assumptions, and both matter.
 
 The first is where a teal's own preferences go. Treat the teals as
 Victorian independents instead and `r words[length(up_flip)]` seats change
-hands, adding `r and_list(gone)`, where a teal candidate was
-knocked out and their preferences, counted the Victorian way, helped the
-Coalition home.
+hands, adding `r and_list(gone)`, where an independent was the
+last to be knocked out and their preferences, counted the Victorian way, helped
+the Coalition home.
 
 The second is how Victorians would rank a teal against everyone else, which
 Victoria cannot show. The count above assumes a teal is to a Victorian
@@ -404,34 +427,40 @@ same `r words[length(lo_flip)]` seats change as in the main count.
 
 ## How sure is this?
 
-The Victorian flows come from 88 districts, so they carry sampling noise.
-Resampling the districts 200 times and recounting the 2025 votes each time,
-between `r quantile(n_full, 0.05)` and `r quantile(n_full, 0.95)` seats change
-hands in 90% of the resamples (median `r median(n_full)`), and Labor ends with
-between `r quantile(alp_boot, 0.05)` and `r quantile(alp_boot, 0.95)` seats.
-The resamples run above `r words[nrow(flips)]` because noise in the flows tips
-close seats one way or the other, and against a fixed starting point every
-tip counts as a change. `r and_list(names(freq)[freq >= 0.99])`
-change hands in practically every resample, and
-`r paste(setdiff(names(freq)[freq >= 0.85], names(freq)[freq >= 0.99]), collapse = " and ")`
-in at least nine in ten. These resamples measure the noise in Victoria's
-flows, not the assumptions about teals above.
+Two things blur the answer. The flows are estimates, from 88 Victorian districts
+and 150 federal seats. And no seat follows the average: local candidates and
+how-to-vote cards pull its preferences one way or the other. So the count was
+run 200 more times. Each trial refits both sets of flows on resampled seats and
+districts, and moves every seat's preferences away from the average by as much
+as real federal seats differ. A seat's quirks are the same under federal and
+Victorian flows, so the difference between the two is still Victoria's
+preferences and nothing else.
 
-```{r boot, echo = FALSE, fig.height = 3.8, fig.alt = sprintf("Histogram of the number of 2025 federal seats that change hands across 200 resamples of Victoria's districts, with the teal independents on federal flows. The count with all districts is %d; the resamples' median is %d and 90%% of them fall between %d and %d.", nrow(flips), median(n_full), quantile(n_full, 0.05), quantile(n_full, 0.95))}
-bd <- data.frame(n = n_full, point = n_full == nrow(flips))
+```{r boot, echo = FALSE, fig.height = 3.8, fig.alt = sprintf("Histogram of the number of seats Labor loses across 200 trials when the 2025 federal first preferences are counted with Victorian rather than federal preference flows. The median is %d and 90%% of trials fall between %d and %d.", q(alp_loss, 0.5), q(alp_loss, 0.05), q(alp_loss, 0.95))}
+bd <- data.frame(n = alp_loss, point = alp_loss == s_own[["ALP"]] - s_vic[["ALP"]])
 ggplot(bd, aes(n, fill = point)) +
   geom_bar(width = 0.8) +
   scale_fill_manual(values = c(`TRUE` = accent, `FALSE` = light), guide = "none") +
-  annotate("text", x = nrow(flips), y = sum(n_full == nrow(flips)) + 2.5,
-           label = "All 88 districts", colour = accent, size = 3.1, family = "Lato",
+  annotate("text", x = s_own[["ALP"]] - s_vic[["ALP"]], y = sum(bd$point) + 2.5,
+           label = "Average flows", colour = accent, size = 3.1, family = "Lato",
            vjust = 0) +
-  scale_x_continuous(breaks = seq(0, 30, 2)) +
-  labs(title = sprintf("Between %d and %d seats in nine resamples out of ten", quantile(n_full, 0.05), quantile(n_full, 0.95)),
-       subtitle = "Seats that change hands across 200 resamples of Victoria's 88 districts",
-       x = "Seats changing hands", y = "Resamples", caption = src) +
+  scale_x_continuous(breaks = seq(0, 30, 1)) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.12))) +
+  labs(title = sprintf("Labor loses %d to %d seats in nine trials out of ten", q(alp_loss, 0.05), q(alp_loss, 0.95)),
+       subtitle = "Seats Labor loses to Victoria's preferences, across 200 trials that vary the flows and each seat's own preferences",
+       x = "Seats Labor loses", y = "Trials", caption = src) +
   theme_showcase() +
   theme(panel.grid.major.x = element_blank())
 ```
+
+Labor loses seats in `r loses` of the 200 trials, and between
+`r q(alp_loss, 0.05)` and `r q(alp_loss, 0.95)` in nine out of ten. The Coalition gains between
+`r q(coal_gain, 0.05)` and `r q(coal_gain, 0.95)`. The direction is solid. The list
+of seats is not. `r flips$division[1]` changes hands in
+`r fmt(100 * flips$freq[1], 0)`% of trials; the other five on the list do so in
+`r fmt(100 * min(flips$freq), 0)`% to `r fmt(100 * max(flips$freq[-1]), 0)`%. Seats
+that are not on it change as often as some that are:
+`r and_list(sprintf("%s (%s%%)", names(others), fmt(100 * others, 0)))`.
 
 ## What this is and is not
 
@@ -439,10 +468,10 @@ This is not a forecast. Victorians voted in a state election with state
 candidates and state how-to-vote cards, in a campaign that had its own
 issues. Federal voters will not copy them. What the exercise shows is how
 much rides on the order of preferences once first preferences are spread
-thin, and that preference behaviour can shift a lot, quickly.
+thin, and how far preferences can differ between two elections 19 months apart.
 
-Two technical notes. The Victorian counts were provisional when this was
-written. And like any model fitted to published counts, scrutineer sees how
+Two technical notes. All 88 Victorian districts had been declared when the counts
+were taken. And like any model fitted to published counts, scrutineer sees how
 a whole bundle of ballots split at each exclusion, not individual ballot
 papers, so it follows bundles, not voters.
 
@@ -452,17 +481,19 @@ The Victorian file is in the package source at
 `vignettes/articles/data/vec_2026_dop.csv`, built by `data-raw/vec_2026.R`.
 Any count in that shape works.
 
-```r
-library(scrutineer)   # the development version: sc_regroup() is new
-fed <- sc_stages(sc_regroup(aec_dop, community_independents))
-vic <- sc_stages(read.csv("vec_2026_dop.csv"))
+```{r diy}
+library(scrutineer)
+fed <- sc_stages(aec_dop[aec_dop$year == 2025, ])
+vic <- sc_stages(read.csv("data/vec_2026_dop.csv"))
 
-vic_flows <- sc_flows(vic)
-recount <- sc_count(fed[fed$year == 2025, ], vic_flows)
-sc_backtest(fed[fed$year == 2025, ], vic_flows)   # which winners change
+with_fed <- sc_backtest(fed, sc_flows(fed))
+with_vic <- sc_backtest(fed, sc_flows(vic))
+changed <- with_fed$predicted_winner != with_vic$predicted_winner
+data.frame(division = with_fed$division, with_fed = with_fed$predicted_winner,
+           with_vic = with_vic$predicted_winner)[changed, ]
 ```
 
-As written, the teals take Victoria's pooled flows, because Victoria has no
-teal group. The article's own source,
-`vignettes/articles/victoria.Rmd.orig`, shows how it gives them their federal
-flows instead (`add_teal()`).
+Here the teals count as ordinary independents, the first of the two variants
+above, which is why more seats change. The article's own source,
+`vignettes/articles/victoria.Rmd.orig`, shows how the main count gives them
+their federal flows instead (`add_teal()`).

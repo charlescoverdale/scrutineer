@@ -1,5 +1,45 @@
 # scrutineer (development version)
 
+## Results that change
+
+* `sc_margins()` finds the smallest shift. The first version only tried swapping
+  the two lowest candidates at each count. In 2025 it reported 9 seats as closer
+  than their published margin; a full search finds 33, and 24 of them by more
+  than half a point (Griffith: 2.4 points, not 10.6; Fisher: 1.0, not 6.0). It
+  also reported shifts that lead back to the real final two and so cannot beat
+  the published margin (Bendigo, Bowman and La Trobe). The new search
+  tries every order of exclusion from the last five on, with the cheapest shift
+  for each found by a linear programme. It gives the same answer as a separate
+  solver in all 602 seats from 2016 to 2025, and on the 2015 New South Wales
+  election, whose ballots were published, it finds four of the five seats that
+  were truly closer.
+* `sc_margins()` returns different columns: `year`, `runner_up`,
+  `runner_up_party`, `tcp_votes`, `effective_votes` and `alt_runner_up` are new,
+  `routes` and `unreplayed` are gone, and `effective_margin` is the point at
+  which the result ties, not half a vote past it.
+* The intervals from `boot` are much wider. They covered the noise in the average
+  flows but not how far a seat's preferences differ from the average, so a range
+  meant to hold the truth 90 per cent of the time held it about 20 per cent of
+  the time. `sc_flows()` now measures that difference (`spread`), and
+  `?sc_margins` says how often the new ranges are right.
+* `alt_prob` is now the share of refits in which the smallest shift elects
+  `alt_winner`.
+* Groups the flows do not know are an error in `sc_split()`, `sc_count()`,
+  `sc_margins()` and `sc_backtest()`. They used to be given average preferences
+  without a word.
+* `sc_count()` takes `exhaust` from the counts the flows were fitted on, unless
+  given. That is 0 for federal elections, as before.
+* Ties for last place follow section 274(9) of the Commonwealth Electoral Act
+  1918: the candidate who was behind at the last count that separated them goes
+  out.
+* `aec_dop` had two candidates called "NA ABHIMANYU KUMAR" and "NA MERVIN JOSHUA".
+  They have a single name, and the missing one had been read as `NA`.
+* `booth_census` counted unaffiliated candidates (`NAFD`) in Newcastle, Moore,
+  Oxley and Calwell as others. They are now independents, as in
+  `sc_party_groups()`.
+
+## New
+
 * `sc_booth_votes()` downloads first preferences, or the two-candidate-preferred
   count, at every polling place for 2016, 2019, 2022 and 2025. `sc_count()`
   now counts each polling place separately when given them, so
@@ -14,16 +54,34 @@
 * `sc_census()` gains `year = 2016`, the Census whose SA1s the AEC's 2019 and
   2022 votes-by-SA1 files use.
 * `sc_regroup()` moves named candidates into a group of their own, and the new
-  `community_independents` lists the independents Climate 200 funded in 2022
+  `community_independents` lists the independents Climate 200 supported in 2022
   and 2025 (group `TEAL`), so their preference flows are estimated apart from
   other independents'.
 * `sc_flows()` gains `boot`, which keeps refits on resampled seats, and
-  `sc_margins()` uses them to add an interval for each effective margin and
-  the probability that the route to a different winner holds (`alt_prob`).
+  `sc_margins()` uses them to give each effective margin a range. It also returns
+  the share of each group's ballots that exhausted, and warns if the fit has not
+  settled.
+* `sc_stages()` reads the AEC's distribution of preferences file as downloaded,
+  and works out the transfers when a table of counts does not give them.
+* `options(scrutineer.aec_url = )` changes where AEC results are read from, so
+  that the Internet Archive's copies can be used when the AEC's site is offline.
 * Candidates the AEC lists as not affiliated (`NAFD`) now count as
   independents, and the 2016 code for The Arts Party (`TAP`) as progressive.
 * `sc_count()` builds its output much faster, which matters for thousands of
   polling places.
+* Tables that cannot be right are refused with a reason: two candidates with one
+  name in a count, negative or missing votes, a missing count, a pair given twice
+  or a missing weight in `sc_as_flows()`, regions that count a voter twice, and
+  numbers that should be whole. `sc_notional()` warns when many of its SA1s have
+  no votes, a sign of the wrong edition.
+* The README and articles are built from the package. The margins article said
+  nine seats were closer than their published margin; it now says ten seats that
+  did not look marginal were. The Census and Victoria articles had statements the
+  data do not support, and the Victoria article overstated how sure it was which
+  seats change hands.
+
+## Bug fixes
+
 * Downloads stop with a clear message when the AEC sends a web page in place of
   a results file. When its results site is offline the AEC redirects every file
   to its home page, and `sc_booth_votes()` saved that page as the CSV and kept

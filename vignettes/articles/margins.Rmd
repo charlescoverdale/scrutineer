@@ -1,9 +1,8 @@
 ---
 title: "The margin that matters"
 description: >
-  Nine 2025 seats were closer than their published margin, and flows from
-  past elections replay the next one with the right winner in 145 of 150
-  seats.
+  Ten seats that did not look marginal at the 2025 election were, once every
+  count is searched for the smallest change that elects someone else.
 ---
 
 <!-- Source file. Edit this, then run Rscript vignettes/precompute.R from the
@@ -15,30 +14,43 @@ description: >
 
 Labor held Richmond, on the far north coast of New South Wales, by
 10.0 points at the 2025 federal election. That is the
-margin the Australian Electoral Commission publishes: the winner's
-two-candidate-preferred vote minus 50. It treats the seat as a contest
-between Labor and the Nationals, the two candidates left at the final count.
+published margin: the winner's share of the two-candidate-preferred count,
+minus 50. It treats the seat as a contest between Labor and the Nationals, the
+two candidates left at the end.
 
 The real contest came one count earlier, when Labor, the Nationals and the
-Greens were all still in. A shift of 1.6 points
-from Labor to the Greens at that stage would have knocked Labor out, and on
-the preference flows seen across the 2025 election, Labor's preferences would
-then have elected the Greens.
+Greens were all still in. Labor was second of the three. Move
+1.6 points of the vote from Labor to the Greens
+there and Labor would have been out, and someone else would have won.
 
-scrutineer measures that gap for every seat. It reads the AEC's full
-distribution of preferences, learns where each party's preferences go, and
-replays the count to find the smallest shift in votes, at any count, that
-would have changed the winner. In 2025 that shift was smaller than the
-published margin in 9 seats.
+`sc_margins()` makes that search for every seat. It takes the Australian
+Electoral Commission's (AEC) full distribution of preferences, learns where
+each party's preferences go, and looks for the smallest shift in votes, at any
+of the last few counts, that would have changed the winner. That is the
+effective margin.
+
+The AEC calls a seat marginal when its winner has less than 56% of the vote, a
+margin under 6 points. On published margins 46 seats were marginal in
+2025. Ten more were marginal in effect.
 
 
-<img src="figures/margins-hero-1.png" alt="Dot plot of the 9 seats at the 2025 federal election whose effective margin was smaller than their published margin. Each seat shows the published two-candidate margin and the smallest shift in votes at any count that would have changed the winner. Richmond falls from 10.0 to 1.6 points, Ryan from 3.3 to 0.4 and Brisbane from 9.0 to 3.1." width="100%" />
+<img src="figures/margins-hero-1.png" alt="Dot plot of the 10 seats at the 2025 federal election whose published margin was 6 points or more and whose effective margin was less. Brisbane: 9.0 published, 3.1 effective. Calare: 6.8 published, 4.1 effective. Durack: 10.2 published, 5.7 effective. Fisher: 6.0 published, 1.0 effective. Griffith: 10.6 published, 2.4 effective. Lyne: 9.8 published, 5.7 effective. Macnamara: 11.8 published, 5.3 effective. O&#39;Connor: 13.3 published, 5.2 effective. Richmond: 10.0 published, 1.6 effective. Wright: 8.0 published, 5.2 effective." width="100%" />
+
+The blue lines show how much the answer depends on where preferences go. In
+Brisbane, Calare, Fisher, Griffith, Macnamara, Richmond and Wright the effective margin stays under 6 points across
+the whole range. In Durack, Lyne and O'Connor it might not.
+
+Who would have won is less certain than how close it was. In Richmond a shift of
+1.6 points removes Labor in every one of the 200
+versions of the flows tested, but the Greens then win only
+48% of them, and the Nationals the rest.
 
 ## More seats are three-way contests
 
-The two-candidate-preferred count assumes the last two candidates were
-always going to be the last two. That held when Labor and the Coalition
-shared most of the vote. It holds less each election.
+The published margin takes the last two candidates as given. That is safe when
+Labor and the Coalition are far ahead of everyone else, and they are less far
+ahead than they were: the final two were not Labor and the Coalition in
+17 seats in 2016 and 35 in 2025.
 
 `sc_ncp()` returns any stage of the count: `n = 3` is the last three, the
 count before the final one.
@@ -60,10 +72,10 @@ three_way
 <img src="figures/margins-trend-1.png" alt="Column chart of the number of seats in which the third-placed candidate at the last three held at least a quarter of the vote: 7 in 2016, 5 in 2019, 10 in 2022, 21 in 2025." width="100%" />
 
 In 7 seats in 2016, the candidate
-who finished third at the last three still held a quarter of the vote. In
-2025 there were 21. In those seats
-the order of the last three matters as much as the final count, and the AEC
-publishes no margin for it.
+who came third still held a quarter of the vote with three left. In
+2025 there were 21. In seats like
+those the order of the last three can matter as much as the final count, and
+the published margin says nothing about it.
 
 ## A seat decided at the second-last count
 
@@ -87,10 +99,11 @@ sc_ncp(ryan_st, 3)[, c("candidate", "party", "share")]
 The Greens won the final count against the Liberal National Party with
 53.3%, a published margin of
 3.3 points. But at the last three they were
-0.78 points ahead of Labor. Had Labor finished third-last instead,
-Labor would have faced the LNP with the Greens' preferences. Moving
-0.39 points of the vote from the Greens to
-Labor at that count would have done it.
+0.78 points ahead of Labor, 812
+votes. Had the two changed places, Labor would have faced the LNP with the
+Greens' preferences. Moving 0.39 points of the vote,
+406 votes, from the Greens to Labor at
+that count would have made them level.
 
 ## Where preferences go
 
@@ -135,9 +148,12 @@ flow_trend <- do.call(rbind, lapply(years, function(y) {
 
 <img src="figures/margins-flow-trend-1.png" alt="Line chart of four preference flows at the 2016, 2019, 2022 and 2025 federal elections. One Nation preferences to the Coalition over Labor rise from 50% to 75%. Liberal preferences to Labor over the Greens rise from 64% to 72%. Greens preferences to Labor over the Liberals stay near 80%. Labor preferences to the Greens over the Liberals fall from 81% to 74%." width="100%" />
 
-One Nation's preferences went to the Coalition over Labor at close to even
-odds in 2016 and three to one in 2025. The other big move runs the other
-way: Labor's preferences to the Greens over the Liberals fell from
+One Nation's preferences went to the Coalition over Labor at even odds in 2016
+and three to one in 2025. Liberal preferences moved towards Labor over the
+Greens, from
+64%
+to 72%,
+and Labor's to the Greens over the Liberals slipped from
 81%
 to 74%.
 
@@ -162,52 +178,62 @@ c(winners_right = sum(bt$winner_correct),
 <img src="figures/margins-backtest-chart-1.png" alt="Scatter plot of each 2025 seat&#39;s real two-candidate vote for the winner against the vote replayed from first preferences with flows learned from 2016 to 2022. Points sit close to the diagonal; 5 seats where the replay picked the wrong winner are highlighted." width="100%" />
 
 The replay picks the right winner in 145 seats and
-the right final two in 146. The misses are close
-seats involving independents or the Greens, where a single national flow
-for all independents is weakest.
+the right final two in 146. All
+five misses, Calwell, Cowper, Goldstein, Melbourne and Monash,
+had an independent or a Green in the real or the replayed final two.
 
-## Every seat's real margin
+## How the search works
 
-`sc_margins()` puts it together. At every count with three or more
-candidates left, it moves just enough votes between the two lowest for them
-to swap places, replays the rest of the count with the flows, and records
-the shift if the winner changes. The counts before the tested stage are the
-real ones, so the model only fills in counts that never happened.
+At each count with five, four or three candidates left, `sc_margins()` lets
+votes move from any candidate to any other, tries every order in which the
+rest could go out, and finds the fewest votes that would end with a different
+winner. The votes at the count where the shift is made are the real ones; the
+flows are used only from there on.
 
 
 ``` r
 m <- sc_margins(st[st$year == 2025, ], fl)
-closer <- m[m$effective_margin < m$tcp_margin, ]
-closer[order(closer$effective_margin),
-       c("division", "winner_party", "tcp_margin", "effective_margin",
-         "pivot_remaining", "alt_winner_party", "alt_share")]
-#>     division winner_party tcp_margin effective_margin pivot_remaining
-#> 56   Forrest           LP   2.235640        0.3815719               3
-#> 133     Ryan          GRN   3.267866        0.3928979               3
-#> 68      Grey           LP   4.642079        1.0623965               3
-#> 9    Bendigo          ALP   1.398933        1.2563662               4
-#> 130 Richmond          ALP  10.003621        1.6245522               3
-#> 88  La Trobe           LP   2.060453        1.7183308               5
-#> 16    Bowman          LNP   2.427607        2.1947086               5
-#> 20  Brisbane          ALP   8.959772        3.1057836               3
-#> 24    Calare          IND   6.779621        4.0558217               3
-#>     alt_winner_party alt_share
-#> 56               IND  50.91365
-#> 133              ALP  55.30088
-#> 68               IND  50.66237
-#> 9                 NP  51.09845
-#> 130              GRN  52.84750
-#> 88               ALP  50.23700
-#> 16               ALP  50.04632
-#> 20               GRN  53.48109
-#> 24               IND  52.57233
+m <- m[m$tcp_margin >= 6 & m$effective_margin < 6, ]
+m[order(m$effective_margin),
+  c("division", "winner_party", "tcp_margin", "effective_margin",
+    "pivot_remaining", "pivot_out", "alt_winner_party")]
+#>      division winner_party tcp_margin effective_margin pivot_remaining
+#> 52     Fisher          LNP   6.034337        0.9630176               3
+#> 130  Richmond          ALP  10.003621        1.6240758               3
+#> 69   Griffith          ALP  10.573930        2.4173168               3
+#> 20   Brisbane          ALP   8.959772        3.1053321               3
+#> 24     Calare          IND   6.779621        4.0553511               3
+#> 119  O'Connor           LP  13.283224        5.1600856               3
+#> 150    Wright          LNP   7.977413        5.1681211               3
+#> 99  Macnamara          ALP  11.795132        5.3195200               3
+#> 46     Durack           LP  10.153248        5.6628913               3
+#> 95       Lyne           NP   9.779607        5.7047650               3
+#>           pivot_out alt_winner_party
+#> 52   Morrison LAKEY              IND
+#> 130  Justine ELLIOT              GRN
+#> 69     Renee COFFEY              GRN
+#> 20  Madonna JARRETT              GRN
+#> 24       Andrew GEE              IND
+#> 119     Darren MOIR               NP
+#> 150  Scott BUCHHOLZ               ON
+#> 99       Josh BURNS             GVIC
+#> 46  Karen WHEATLAND               NP
+#> 95     Digby WILSON              IND
 ```
 
-`pivot_remaining` is the number of candidates in the count when the
-decisive swap happens; `alt_share` is the replayed final vote of the
-candidate who would have won instead. Where it sits near 50, as in Bowman
-and La Trobe, the alternative is itself a coin toss and the seat was less
-exposed than the effective margin suggests.
+`pivot_remaining` is the number of candidates left when the votes move, and
+`pivot_out` the one who goes out there instead of the candidate who really did.
+Fit the flows with `boot`, as in `sc_flows(x, boot = 200)`, to get the ranges in
+the first chart.
+
+There is one place to check the method against the truth. The ballots of the
+2015 New South Wales election were published, and Blom, Stuckey and Teague
+[worked out from them](https://doi.org/10.1007/978-3-030-00419-4_1) the smallest
+number that would have changed each of the 93 results. In five seats it was
+smaller than the published margin. `sc_margins()`, which sees only the totals at
+each count, finds four of the five, adds one that was not (by 25 votes), and
+misses Lismore, where preferences ran far from the state's average. Its 90%
+range held the true margin in 92 of the 93.
 
 ## Ask your own question
 
@@ -238,9 +264,11 @@ example a how-to-vote card that sends Labor preferences elsewhere.
   not each ballot's full order of preferences. The model follows bundles, so
   a Greens bundle late in the count is treated as Greens ballots even if
   some arrived from earlier exclusions.
-* All independents share one flow. Community independents and conservative
-  independents attract and send preferences differently, which is where the
-  backtest misses cluster.
-* The effective margin is one route to a different result, the smallest
-  found by swapping adjacent candidates. Larger, coordinated shifts are not
-  searched.
+* All independents share one flow here. `sc_regroup()` can give some of them
+  their own, as the
+  [Victoria article](victoria.html) does for candidates Climate 200 supported.
+* The effective margin is found from average flows. A seat where preferences
+  run far from the average, as in Lismore in 2015, can be closer than it says.
+* Ranges are about right when the shift comes with two or three candidates left
+  and too narrow with four or five: see `?sc_margins`.
+* Only the last five candidates are searched unless `max_remaining` is raised.

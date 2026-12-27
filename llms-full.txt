@@ -1,0 +1,624 @@
+# scrutineer: full API reference
+
+> Tools for the full preferential count used in Australian lower house elections.
+
+- Version: 0.1.0.9000
+- Install: `remotes::install_github("charlescoverdale/scrutineer")`
+- GitHub: https://github.com/charlescoverdale/scrutineer
+- Reference site: https://charlescoverdale.github.io/scrutineer/
+
+This file is a self-contained reference for LLM agents: every exported
+function with its signature, arguments, return value, and example.
+
+---
+
+## `sc_as_flows()`
+
+**Build a flow model from your own assumptions**
+
+Turns a matrix of weights into an `sc_flows` object, so a count can be replayed under assumed preference flows instead of estimated ones, for example "Greens preferences split 80:20 to Labor".
+
+**Usage**
+
+```r
+sc_as_flows(weights)
+```
+
+**Arguments**
+
+- `weights`: Either a data frame with columns `from`, `to` and `weight`, or a numeric matrix with row and column names (rows are the group of the excluded candidate, columns the receiving group). Weights are relative: each `from` group's weights are rescaled to sum to one. A pair not given gets a weight of zero; a group given no weights at all splits in proportion to the column totals. Zero means the group gets nothing while anyone else is left to take the ballots.
+
+**Returns**
+
+An object of class `sc_flows`.
+
+**Example**
+
+```r
+fl <- sc_as_flows(data.frame(
+  from   = c("GRN", "GRN", "ALP", "ALP", "LIB", "LIB"),
+  to     = c("ALP", "LIB", "GRN", "LIB", "ALP", "GRN"),
+  weight = c(80,    20,    85,    15,    70,    30)
+))
+sc_split(fl, "GRN", c("ALP", "LIB"))
+```
+
+---
+
+## `sc_backtest()`
+
+**Test a flow model against real counts**
+
+Replays each seat's count from first preferences with `flows` and compares the replay with the real distribution of preferences: did it pick the right final two, the right winner, and how far was its two-candidate-preferred vote from the real one?
+
+**Usage**
+
+```r
+sc_backtest(x, flows)
+```
+
+**Arguments**
+
+- `x`: Count stages from `sc_stages()` for the elections to test.
+- `flows`: An `sc_flows` object from `sc_flows()`.
+
+**Returns**
+
+A data frame with one row per seat and columns `year`, `division`, `winner`, `predicted_winner`, `winner_correct`, `final_two`, `predicted_final_two`, `final_two_correct`, `tcp` (the real winner's final share) and `predicted_tcp` (that candidate's share in the replay, `NA` when the replay ends with a different pair).
+
+**Example**
+
+```r
+st <- sc_stages(aec_dop)
+fl <- sc_flows(st[st$year < 2025, ])
+bt <- sc_backtest(st[st$year == 2025, ], fl)
+mean(bt$winner_correct)
+mean(bt$final_two_correct)
+mean(abs(bt$tcp - bt$predicted_tcp), na.rm = TRUE)
+```
+
+---
+
+## `sc_booth_votes()`
+
+**Votes at every polling place**
+
+Downloads the AEC's House of Representatives results by polling place for a federal election: first preferences for every candidate, or the two-candidate-preferred count, at every polling place and pre-poll voting centre. Declaration votes (postal, absent, provisional and declaration pre-poll) are not counted by polling place and are not included.
+
+**Usage**
+
+```r
+sc_booth_votes(year = 2025, type = c("first", "tcp"), refresh = FALSE)
+```
+
+**Arguments**
+
+- `year`: Election year: 2016, 2019, 2022 or 2025.
+- `type`: `"first"` for first preferences (eight files, one per state and territory, about 7 MB in all) or `"tcp"` for the two-candidate-preferred count (one file, about 2 MB).
+- `refresh`: Download again even if the files are in the cache.
+
+**Returns**
+
+A data frame with one row per candidate per polling place and columns `year`, `state`, `division`, `polling_place_id`, `polling_place`, `vote_type` (`"ordinary"` or `"pre-poll"` for pre-poll voting centres), `candidate` (given name and surname, as in aec_dop), `party` (AEC party code, `"IND"` for independents), `ballot_position` and `votes` (formal ordinary votes). Informal votes and polling places with no formal votes are dropped.
+
+**Example**
+
+```r
+op <- options(scrutineer.cache_dir = file.path(tempdir(), "scrutineer"))
+try({
+  tcp <- sc_booth_votes(2025, type = "tcp")
+  head(tcp[, c("division", "polling_place", "candidate", "votes")])
+})
+options(op)
+```
+
+---
+
+## `sc_catchments()`
+
+**Census profile of each polling place or division**
+
+Joins where voters live (`sc_sa1_votes()`) to who lives there (`sc_census()`) and returns, for each polling place or division, the Census profile of the neighbourhoods its voters came from. Each SA1 counts in proportion to the votes it cast there, so a pre-poll centre that drew voters from across a city gets the profile of where they live, not of its own street.
+
+**Usage**
+
+```r
+sc_catchments(votes, census, by = c("polling_place", "division"))
+```
+
+**Arguments**
+
+- `votes`: Votes by SA1 from `sc_sa1_votes()`.
+- `census`: SA1 profiles from `sc_census()`.
+- `by`: `"polling_place"` (ordinary polling places and pre-poll centres) or `"division"` (all votes, including postal and other declaration votes).
+
+**Returns**
+
+A data frame with one row per polling place (with `year`, `state`, `division`, `polling_place_id`, `polling_place` and `vote_type`) or per division (`year`, `state`, `division`), then `voters` (votes from SA1s with a Census profile), `matched` (those votes as a percentage of all votes) and the Census measures of `sc_census()`, each a voter-weighted average. `matched` falls where voters live in SA1s that were empty or nearly so at the Census, such as new suburbs. Medians (`median_age`, `household_income`) are averaged across SA1s, so they approximate rather than equal the median of all voters.
+
+**Example**
+
+```r
+votes <- data.frame(
+  year = 2025, state = "VIC", division = "Wills", sa1_7 = c("2100101", "2100102"),
+  polling_place_id = 1L, polling_place = "Brunswick", vote_type = "ordinary",
+  votes = c(300, 100)
+)
+census <- data.frame(sa1_7 = c("2100101", "2100102"), degree = c(50, 10))
+sc_catchments(votes, census)
+```
+
+---
+
+## `sc_census()`
+
+**Census profile of every SA1**
+
+Downloads the Australian Bureau of Statistics Census General Community Profile DataPack for Statistical Area Level 1 (SA1), from the 2021 or the 2016 Census, and returns a profile of each SA1: who lives there, what they studied, what language they speak at home, what they earn and whether they rent. SA1s are the small areas (about 400 people) that the AEC uses to say where each polling place's voters live, so these profiles join straight onto `sc_sa1_votes()`.
+
+**Usage**
+
+```r
+sc_census(state = "AUS", year = 2021, path = NULL, refresh = FALSE)
+```
+
+**Arguments**
+
+- `state`: `"AUS"` for the whole country (the default), or a state or territory abbreviation such as `"VIC"` for a smaller download.
+- `year`: Census year: 2021 (the default) or 2016. The 2026 Census will be added once the ABS publishes its DataPacks.
+- `path`: Optional path to a DataPack zip already downloaded from https://www.abs.gov.au/census/find-census-data/datapacks (General Community Profile, SA1, short headers, for `year`). Skips the download.
+- `refresh`: Download again even if the zip is in the cache.
+
+**Returns**
+
+A data frame with one row per SA1 and columns `sa1` (the 11-digit ASGS code; `NA` for 2016, whose DataPacks carry only the 7-digit code), `sa1_7` (the 7-digit code the AEC uses), `state`, `persons` and these percentages: `age_65_plus`, `born_overseas`, `other_language` (a language other than English used at home), `indigenous`, `year_12` (of those who stated their schooling), `degree` (bachelor degree or higher, of people 15 and over), `trade` (certificate III or IV, of people 15 and over), `unemployment` (of the labour force), `renting` and `mortgage` (of occupied private dwellings with a stated tenure) and `no_religion` (of those who answered); plus `median_age` and `household_income` (median weekly household income, AUD, in that Census's dollars).
+
+**Example**
+
+```r
+# The ACT file is one of the smallest; "AUS" is about 380 MB.
+op <- options(scrutineer.cache_dir = file.path(tempdir(), "scrutineer"))
+try({
+  act <- sc_census("ACT")
+  summary(act$degree)
+})
+options(op)
+```
+
+---
+
+## `sc_clear_cache()`
+
+**Clear the download cache**
+
+`sc_census()`, `sc_sa1_votes()` and `sc_booth_votes()` keep the files they download, so later calls read them from disk. The Census DataPack for all of Australia is about 380 MB. `sc_clear_cache()` deletes the files scrutineer downloaded and nothing else.
+
+**Usage**
+
+```r
+sc_clear_cache()
+```
+
+**Returns**
+
+The paths of the deleted files, invisibly.
+
+**Example**
+
+```r
+op <- options(scrutineer.cache_dir = file.path(tempdir(), "scrutineer"))
+sc_clear_cache()
+options(op)
+```
+
+---
+
+## `sc_count()`
+
+**Replay a preferential count**
+
+Runs a full preferential count from first preference votes, or from any later stage of a count, passing each excluded candidate's ballots on with a flow model from `sc_flows()`. The lowest candidate is excluded at each count until `to` candidates remain.
+
+**Usage**
+
+```r
+sc_count(x, flows, to = 2, exhaust = NULL, groups = sc_party_groups())
+```
+
+**Arguments**
+
+- `x`: A data frame with one row per candidate per seat and columns `division`, `candidate` and `votes`, plus `party` or `group`, and optionally `year` and `state`. If `x` holds several counts per seat (for example the output of `sc_stages()`), the replay starts from each seat's first count, using the candidates still in at that count.
+- `flows`: An `sc_flows` object from `sc_flows()`.
+- `to`: Number of candidates left when the count stops. The default, 2, gives the two-candidate-preferred count.
+- `exhaust`: Share of each bundle that exhausts instead of transferring, for optional preferential voting (as at New South Wales elections). A single number, or a vector named by group. The default, `NULL`, takes the shares seen in the counts `flows` was fitted on, which are 0 for federal elections because they use full preferential voting.
+- `groups`: Party groups used when `x` has a `party` column but no `group` column. See `sc_party_groups()`.
+
+**Returns**
+
+A data frame of count stages in the format of `sc_stages()`. Votes are fractional because transfers follow estimated proportions. `elected` marks the leader at the final count when `to` is 2 or 1.
+
+**Example**
+
+```r
+fl <- sc_flows(sc_stages(aec_dop[aec_dop$year == 2025, ]))
+seat <- data.frame(
+  division = "Example",
+  candidate = c("Labor", "Liberal", "Greens", "One Nation", "Independent"),
+  group = c("ALP", "LIB", "GRN", "ON", "IND"),
+  votes = c(30, 32, 18, 12, 8)
+)
+res <- sc_count(seat, fl)
+res[res$count == max(res$count), c("candidate", "share", "elected")]
+```
+
+---
+
+## `sc_flows()`
+
+**Estimate preference flows from distributions of preferences**
+
+Fits a model of where an excluded candidate's ballots go, using every exclusion in one or more distributions of preferences.
+
+**Usage**
+
+```r
+sc_flows(x, prior = 5000, boot = 0, tol = 1e-10, max_iter = 10000)
+```
+
+**Arguments**
+
+- `x`: A data frame of transfers from `sc_transfers()`, or count stages from `sc_stages()`.
+- `prior`: Number of pseudo-ballots that shrink each group's weights towards the pooled fit. Larger values mean more shrinkage.
+- `boot`: Number of resampled refits to keep, 0 (the default) for none.
+- `tol, max_iter`: Convergence tolerance and iteration limit. A fit that reaches the limit gives a warning.
+
+**Returns**
+
+An object of class `sc_flows`: a list with `weights` (a matrix, rows are the excluded group and columns the receiving group, rows sum to one), `pooled` (the pooled weights), `exclusions` and `ballots` (the number of exclusions and ballots behind each row), `exhaust` (the share of each group's bundles that went to nobody, 0 under full preferential voting), `spread` (see Details), `prior` and, when `boot` is above 0, `draws` (a list of `sc_flows` refits).
+
+**Example**
+
+```r
+fl <- sc_flows(sc_stages(aec_dop[aec_dop$year == 2025, ]))
+fl
+# A Labor bundle with Greens and Liberal candidates still in the count
+sc_split(fl, "ALP", c("GRN", "LIB"))
+```
+
+---
+
+## `sc_group()`
+
+**Map party codes to flow groups**
+
+Map party codes to flow groups
+
+**Usage**
+
+```r
+sc_group(party, groups = sc_party_groups())
+```
+
+**Arguments**
+
+- `party`: Character vector of AEC party codes, such as `"ALP"` or `"GVIC"`. Missing codes (candidates with no party) map to `IND`.
+- `groups`: A data frame with columns `party` and `group`, such as the output of `sc_party_groups()`.
+
+**Returns**
+
+A character vector of groups, the same length as `party`. Codes not found in `groups` map to `OTH`.
+
+**Example**
+
+```r
+sc_group(c("ALP", "LNP", "GVIC", "AJP", "XYZ", NA))
+```
+
+---
+
+## `sc_margins()`
+
+**How close each seat came to a different winner**
+
+The published margin is the winner's two-candidate-preferred vote minus 50: the share of the vote that would have to move from the winner to the runner-up at the final count to change the result. In a three- or four-way contest a smaller shift can be enough at an earlier count, by changing who is excluded and so who makes the final two. `sc_margins()` looks for the smallest one.
+
+**Usage**
+
+```r
+sc_margins(x, flows, max_remaining = 5, exhaust = NULL, level = 0.9)
+```
+
+**Arguments**
+
+- `x`: Count stages from `sc_stages()`, or anything it accepts. Each seat must run to a final two.
+- `flows`: An `sc_flows` object from `sc_flows()`.
+- `max_remaining`: The most candidates left at a count for a shift to be looked for there, 3 or more. The default, 5, covers the last three, the last four and the last five.
+- `exhaust`: Share of each excluded candidate's ballots that exhaust. See `sc_count()`.
+- `level`: Coverage of the interval for the effective margin, used when `flows` carries resampled refits.
+
+**Returns**
+
+A data frame with one row per seat and columns:
+
+- `year`, `state`, `division`, `winner`, `winner_party`, `runner_up`, `runner_up_party`.
+- `tcp_margin`, the published margin, and `effective_margin`, the smallest shift found, in percentage points of the votes in the count at the time. They are equal when no earlier count offers a smaller shift.
+- `tcp_votes` and `effective_votes`, the same in votes. Each is the point at which the result ties.
+- `pivot_count` and `pivot_remaining`, the count at which the votes move and the number of candidates left at it, and `pivot_out`, the candidate who would go out there instead of the one who did (`NA` when the published margin is the smallest shift).
+- `alt_winner`, `alt_winner_party`, `alt_runner_up` and `alt_share`: who would win, who they would beat, and the winner's final share, all after the shift. `alt_share` is 50 when the last hurdle is the final count.
+
+When `flows` carries resampled refits, also `effective_low` and `effective_high` (the interval for the effective margin), `early_prob` (the share of refits in which an earlier count offers a smaller shift than the published margin) and `alt_prob` (the share of refits in which the smallest shift elects `alt_winner`).
+
+**Example**
+
+```r
+st <- sc_stages(aec_dop[aec_dop$year == 2025, ])
+fl <- sc_flows(st)
+m <- sc_margins(st[st$division %in% c("Richmond", "Griffith", "Sydney"), ], fl)
+m[, c("division", "winner_party", "tcp_margin", "effective_margin",
+      "pivot_out", "alt_winner_party")]
+```
+
+---
+
+## `sc_ncp()`
+
+**The n-candidate-preferred count**
+
+Returns each seat's vote at the stage of the count when exactly `n` candidates remain. `n = 2` is the two-candidate-preferred count the AEC publishes. `n = 3` is the last three, the stage at which a three-way contest is decided.
+
+**Usage**
+
+```r
+sc_ncp(x, n = 3)
+```
+
+**Arguments**
+
+- `x`: A data frame of count stages, from `sc_stages()` or `sc_count()`.
+- `n`: Number of remaining candidates. Seats that never had exactly `n` candidates in the count are dropped.
+
+**Returns**
+
+The rows of `x` for the candidates still in at that stage, with a `rank` column (1 is the leader).
+
+**Example**
+
+```r
+st <- sc_stages(aec_dop[aec_dop$year == 2025, ])
+last3 <- sc_ncp(st, 3)
+head(last3[, c("division", "candidate", "party", "share", "rank")])
+```
+
+---
+
+## `sc_notional()`
+
+**Votes on other boundaries**
+
+Estimates how an election's votes fall on boundaries it was not counted on: new divisions after a redistribution, state electorates, local government areas or any other set of areas built from SA1s.
+
+**Usage**
+
+```r
+sc_notional(
+  booths,
+  votes,
+  regions = NULL,
+  by = c("group", "party"),
+  groups = sc_party_groups()
+)
+```
+
+**Arguments**
+
+- `booths`: Votes by polling place, from `sc_booth_votes()`, with columns `division`, `polling_place_id`, `votes` and `party` or `group`.
+- `votes`: Votes by SA1 and polling place for the same election, from `sc_sa1_votes()`.
+- `regions`: Optional data frame mapping SA1s to regions, with columns `sa1_7` (in the SA1 edition of `votes`: 2021 SA1s for 2025, 2016 SA1s for 2019 and 2022) and `region`, and optionally `weight`, the share of the SA1's voters in that region (1 if not given; an SA1 split between regions has one row per region). SA1s not in `regions` are left out. If `NULL`, each SA1 is its own region.
+- `by`: `"group"` (the default) to count by party group, or `"party"` to count by party code. Two candidates of the same group or party in a division are added together, and so are independents from different divisions that fall in the same region.
+- `groups`: Party groups used when `booths` has no `group` column. See `sc_party_groups()`.
+
+**Returns**
+
+A data frame with one row per region per group (or party) and columns `year`, `division` (the region), `candidate` and `group` (or `party`), `votes` (estimated votes, fractional) and `share` (percent of the region's votes). The AEC's votes by SA1 count every ballot, formal or not, so `votes` runs 5 to 6 per cent above the formal vote; the shares are shares of formal votes.
+
+**Example**
+
+```r
+booths <- data.frame(
+  year = 2025, division = "Wills", polling_place_id = c(1L, 1L, 2L, 2L),
+  party = c("ALP", "GRN", "ALP", "GRN"), votes = c(60, 40, 30, 70)
+)
+votes <- data.frame(
+  year = 2025, division = "Wills", sa1_7 = c("2100101", "2100101", "2100102"),
+  polling_place_id = c(1L, 0L, 2L), votes = c(100, 20, 50)
+)
+regions <- data.frame(sa1_7 = c("2100101", "2100102"), region = c("North", "South"))
+sc_notional(booths, votes, regions)
+```
+
+---
+
+## `sc_party_groups()`
+
+**Party groups used to pool preference flows**
+
+Preference flows are estimated for groups of parties rather than for every party code, because most minor parties stand too few candidates for their own flows to be estimated. The major parties, the Greens, One Nation and independents each form their own group. Minor parties are pooled into `RIGHT`, `PROG` (progressive) or `OTH`. That sorting is the package author's judgement of where each party's voters and preferences tend to sit, not a classification published by anyone. Candidates the AEC lists as not affiliated (`NAFD`, or no code) count as independents.
+
+**Usage**
+
+```r
+sc_party_groups()
+```
+
+**Returns**
+
+A data frame with columns `party` (the AEC party code) and `group`.
+
+**Example**
+
+```r
+head(sc_party_groups())
+table(sc_party_groups()$group)
+```
+
+---
+
+## `sc_regroup()`
+
+**Put chosen candidates in a group of their own**
+
+Party groups pool every independent into one group, `IND`, but independents are not alike: a well-funded community independent in a wealthy city seat draws preferences, and passes them on, quite unlike a local independent in a regional seat. `sc_regroup()` moves named candidates into a group of their own, so `sc_flows()` estimates their flows separately.
+
+**Usage**
+
+```r
+sc_regroup(x, candidates, groups = sc_party_groups())
+```
+
+**Arguments**
+
+- `x`: A data frame with one row per candidate (per count or per polling place), with columns `division`, `candidate` and `party` or `group`, and optionally `year`: the bundled aec_dop, the output of `sc_stages()` or of `sc_booth_votes()`.
+- `candidates`: A data frame with columns `division`, `candidate` and `group`, and optionally `year`, naming the candidates to move. Candidate names must match `x` exactly.
+- `groups`: Party groups used to fill the `group` column when `x` has none. See `sc_party_groups()`.
+
+**Returns**
+
+`x`, with a `group` column in which the named candidates have the group given in `candidates`.
+
+**Example**
+
+```r
+dop <- sc_regroup(aec_dop[aec_dop$year == 2025, ], community_independents)
+table(dop$group[dop$count == 0])
+fl <- sc_flows(sc_stages(dop))
+sc_split(fl, "TEAL", c("ALP", "LIB"))
+sc_split(fl, "IND", c("ALP", "LIB"))
+```
+
+---
+
+## `sc_sa1_votes()`
+
+**Where each polling place's voters live**
+
+Downloads the AEC's count of votes by SA1 and polling place for a federal election: for every SA1, how many of its voters voted at each polling place, each pre-poll centre, and by post, absent, provisional or declaration pre-poll vote. It is the bridge between election results, which are counted by polling place, and the Census, which is counted by area.
+
+**Usage**
+
+```r
+sc_sa1_votes(year = 2025, refresh = FALSE)
+```
+
+**Arguments**
+
+- `year`: Election year: 2019, 2022 or 2025.
+- `refresh`: Download again even if the file is in the cache.
+
+**Returns**
+
+A data frame with columns `year`, `state`, `division`, `sa1_7` (the 7-digit SA1 code), `polling_place_id` (0 for declaration votes), `polling_place`, `vote_type` (`"ordinary"`, `"pre-poll"` for pre-poll voting centres, `"postal"`, `"absent"`, `"provisional"` or `"declaration pre-poll"`) and `votes`. SA1 codes follow the AEC's geography at the time: the 2025 file uses 2021 SA1s, which match `sc_census()`; the 2019 and 2022 files use 2016 SA1s, and 15 per cent of those codes, with nearly a fifth of the votes, no longer exist in 2021. Use `sc_census(year = 2016)` with them.
+
+**Example**
+
+```r
+op <- options(scrutineer.cache_dir = file.path(tempdir(), "scrutineer"))
+try({
+  v <- sc_sa1_votes(2025)
+  tapply(v$votes, v$vote_type, sum)
+})
+options(op)
+```
+
+---
+
+## `sc_split()`
+
+**How an excluded candidate's ballots split**
+
+How an excluded candidate's ballots split
+
+**Usage**
+
+```r
+sc_split(flows, from, to)
+```
+
+**Arguments**
+
+- `flows`: An `sc_flows` object from `sc_flows()`.
+- `from`: Group of the excluded candidate. It must be one the flows know, as must every group in `to`.
+- `to`: Groups of the candidates still in the count, one entry per candidate (repeat a group if two of its candidates remain).
+
+**Returns**
+
+A numeric vector of shares summing to one, named by `to`.
+
+**Example**
+
+```r
+fl <- sc_flows(sc_stages(aec_dop[aec_dop$year == 2025, ]))
+sc_split(fl, "GRN", c("ALP", "LIB"))
+sc_split(fl, "ON", c("ALP", "LIB", "IND"))
+```
+
+---
+
+## `sc_stages()`
+
+**Tidy a distribution of preferences**
+
+Converts a distribution of preferences into one row per candidate per count. Accepts the output of `readaec::get_dop()` as it comes, the Australian Electoral Commission's own distribution of preferences file, the bundled aec_dop data, or any data frame with the columns listed below, such as a state electoral commission's results.
+
+**Usage**
+
+```r
+sc_stages(x, groups = sc_party_groups())
+```
+
+**Arguments**
+
+- `x`: A data frame. Either the output of `readaec::get_dop()`, or a data frame with columns `division`, `count` (0 for first preferences), `candidate` and `votes`, and optionally `year`, `state`, `party`, `group`, `transfer` and `elected`. Candidates in the same seat need distinct names.
+- `groups`: Party groups used to fill the `group` column when `x` has none. See `sc_party_groups()`.
+
+**Returns**
+
+A data frame with one row per candidate per count and columns `year`, `state`, `division`, `count`, `candidate`, `party`, `group`, `votes`, `transfer`, `share` (percent of the votes in the count at that stage), `remaining` (candidates still in after the count), `excluded` (`TRUE` for the candidate excluded at that count) and `elected`.
+
+**Example**
+
+```r
+st <- sc_stages(aec_dop[aec_dop$year == 2025 & aec_dop$division == "Richmond", ])
+st[st$count == max(st$count) - 1, c("candidate", "party", "share")]
+```
+
+---
+
+## `sc_transfers()`
+
+**Preference transfers at each exclusion**
+
+Turns count stages into one row per exclusion per recipient: the ballots of the excluded candidate (the bundle) and how many went to each candidate still in the count. These are the observations `sc_flows()` learns from.
+
+**Usage**
+
+```r
+sc_transfers(x)
+```
+
+**Arguments**
+
+- `x`: A data frame of count stages, from `sc_stages()`.
+
+**Returns**
+
+A data frame with columns `year`, `division`, `count`, `from`, `from_party`, `from_group`, `to`, `to_party`, `to_group`, `votes` (ballots transferred), `bundle` (all ballots of the excluded candidate) and `share` (percent of the bundle). Ballots that exhausted under optional preferential voting are the gap between `bundle` and the sum of `votes`.
+
+**Example**
+
+```r
+tr <- sc_transfers(sc_stages(aec_dop[aec_dop$year == 2025, ]))
+head(tr[tr$from_group == "GRN", c("division", "to", "to_group", "share")])
+```
+
+---
+

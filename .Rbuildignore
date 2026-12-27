@@ -12,3 +12,6 @@
 ^docs$
 ^pkgdown$
 ^CRAN-SUBMISSION$
+^README\.Rmd$
+^llms.*\.txt$
+^\.gitattributes$

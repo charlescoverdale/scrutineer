@@ -1,8 +1,8 @@
 ---
 title: "The Census behind every booth"
 description: >
-  The education divide in the 2025 vote, and why three-way contests sit at
-  both ends of it.
+  The education divide in the 2025 vote, and the two kinds of three-way
+  contest.
 ---
 
 <!-- Source file. Edit this, then run Rscript vignettes/precompute.R from the
@@ -78,6 +78,12 @@ by_tenth <- function(measure, parties = c("ALP", "COAL", "GRN", "ON", "IND")) {
 edu <- by_tenth("degree")
 lang <- by_tenth("other_language")
 at <- function(d, p, t) d$share[d$party == p & d$tenth == t]
+top <- b[order(b$degree), ]
+top <- top[cumsum(top$formal) / sum(top$formal) > 0.9, ]
+c200 <- community_independents$division[community_independents$year == 2025]
+c200_share <- sum((top$IND * top$formal)[top$division %in% c200]) / sum(top$IND * top$formal)
+stopifnot(c200_share > 0.70, c200_share < 0.80,
+          which.max(edu$share[edu$party == "ALP"]) == 8)
 
 # The last three in every seat, against the seat's Census profile.
 st <- sc_stages(aec_dop[aec_dop$year == 2025, ])
@@ -93,23 +99,33 @@ win <- ifelse(fin$group %in% c("LIB", "NAT"), "COAL",
 seats$winner <- win[match(seats$division, fin$division)]
 seats$three_way <- seats$third_share >= 25
 tw <- seats[seats$three_way, ]
-low <- tw[tw$degree < 20, ]
-high <- tw[tw$degree >= 30, ]
-mid_n <- sum(seats$degree >= 20 & seats$degree < 30)
-mid_tw <- sum(seats$three_way & seats$degree >= 20 & seats$degree < 30)
+low <- tw[tw$degree < 30, ]
+high <- tw[tw$degree >= 39, ]
+mid_n <- sum(seats$degree >= 23 & seats$degree < 39)
+mid_tw <- seats$division[seats$three_way & seats$degree >= 23 & seats$degree < 39]
+rural_third <- sum(low$third_group %in% c("IND", "NAT", "ON"))
+stopifnot(nrow(low) + nrow(high) == nrow(tw), length(mid_tw) == 1,
+          all(vapply(setdiff(high$division, "Bradfield"), function(d) {
+            setequal(n3$group[n3$division == d], c("ALP", "LIB", "GRN"))
+          }, TRUE)))
+top15 <- seats[order(-seats$degree), ][1:15, ]
+multi <- seats[seats$other_language > 30, ]
+coal <- seats[seats$winner == "COAL", ]
 ```
 
-Every polling place in Australia now comes with a Census profile. The AEC
-publishes, for each of the country's 60,000 Statistical Area 1 neighbourhoods,
-how many of its voters voted at each polling place. Join that to the 2021
-Census and every booth gets a description of the people who actually voted
-there: how many hold a degree, how many speak a language other than English
-at home, how old they are, whether they rent.
+The Australian Electoral Commission (AEC) publishes, for each of the country's
+60,000 Statistical Area 1 (SA1) neighbourhoods, how many of its voters voted at
+each polling place. Join that to the 2021 Census and every booth gets a profile
+of the neighbourhoods its voters came from: how many residents hold a degree,
+how many use a language other than English at home, how old they are, whether
+they rent.
 
 scrutineer builds that join and bundles it for the 2025 federal election as
 `booth_census`: `r format(nrow(b), big.mark = ",")` polling places and pre-poll
 centres, each with its first-preference result and thirteen Census measures.
-The first thing it shows is how sharply the vote now splits on education.
+Below, "voters with a degree" is shorthand for the degree share of the
+neighbourhoods voters came from. The first thing it shows is how sharply the
+vote splits on education.
 
 ```{r hero, echo = FALSE, fig.alt = sprintf("Line chart of 2025 first-preference vote by tenth of booths ranked by the share of voters with a university degree. One Nation falls from %s per cent in the least degree-educated tenth to %s per cent in the most; the Greens rise from %s to %s per cent; independents jump to %s per cent in the top tenth.", fmt(at(edu, 'ON', 1)), fmt(at(edu, 'ON', 10)), fmt(at(edu, 'GRN', 1)), fmt(at(edu, 'GRN', 10)), fmt(at(edu, 'IND', 10)))}
 lab <- edu[edu$tenth == 10, ]
@@ -138,10 +154,12 @@ In the tenth of booths whose voters are least likely to hold a degree, One
 Nation won `r fmt(at(edu, "ON", 1))`% of first preferences and the Greens
 `r fmt(at(edu, "GRN", 1))`%. In the most educated tenth, the Greens won
 `r fmt(at(edu, "GRN", 10))`% and One Nation `r fmt(at(edu, "ON", 10))`%.
-Independents, almost all of them teals at that end, took
-`r fmt(at(edu, "IND", 10))`%. Labor's vote rises with education until the
-very top, where it falls back as the teals take over. The Coalition's falls
-gently across the whole range.
+Independents took `r fmt(at(edu, "IND", 10))`% there, three quarters of it in
+seats with a candidate backed by Climate 200. Labor's vote rises with education
+from `r fmt(at(edu, "ALP", 1))`% to `r fmt(at(edu, "ALP", 8))`% in the eighth
+tenth, then falls back to `r fmt(at(edu, "ALP", 10))`% in the last. The
+Coalition's falls gently, from `r fmt(at(edu, "COAL", 1))`% to
+`r fmt(at(edu, "COAL", 10))`%.
 
 ## Language at home
 
@@ -161,7 +179,8 @@ ggplot(lg, aes(tenth, share, colour = party)) +
                                                     sprintf("Least English-only\n(%s%%)", fmt(attr(lang, "mid")[10]))),
                      limits = c(1, 12.2), expand = expansion(add = c(0.3, 0))) +
   scale_y_continuous(labels = function(x) paste0(x, "%"), limits = c(0, NA)) +
-  labs(title = sprintf("Labor's vote doubles where English is not the language at home"),
+  labs(title = sprintf("Labor's vote runs from %s%% to %s%% as other languages become more common",
+                       fmt(at(lang, "ALP", 1)), fmt(at(lang, "ALP", 10))),
        subtitle = "First-preference vote, 2025, by tenth of booths ranked by the share of voters using another language at home",
        x = NULL, y = NULL, caption = src) +
   theme_showcase() +
@@ -176,21 +195,20 @@ common at home; the Coalition's falls from `r fmt(at(lang, "COAL", 1))`% to
 Western Sydney is multilingual and has few graduates; the inner suburbs of
 Melbourne and Brisbane have many graduates and speak mostly English.
 
-## Three-way contests sit at both ends
+## Two kinds of three-way contest
 
-The education divide explains where the three-way contests are, and why
-they come in two kinds.
-
-```{r threeway, echo = FALSE, fig.height = 4.8, fig.alt = sprintf("Scatter plot of the 150 seats at the 2025 federal election, with the share of voters holding a degree on the horizontal axis and the vote of the third-placed candidate when three were left on the vertical axis. Of the %d seats where the third candidate held 25 per cent or more, %d are seats where fewer than a fifth of voters hold a degree, such as %s, and %d where 30 per cent or more do, such as %s.", nrow(tw), nrow(low), paste(head(low$division[order(low$degree)], 3), collapse = ', '), nrow(high), paste(head(high$division[order(-high$degree)], 3), collapse = ', '))}
+```{r threeway, echo = FALSE, fig.height = 5.8, fig.alt = sprintf("Scatter plot of the 150 seats at the 2025 federal election, with the share of voters holding a degree on the horizontal axis and the vote of the third-placed candidate when three were left on the vertical axis. Of the %d seats where the third candidate held 25 per cent or more, %d are seats where fewer than 30 per cent of voters hold a degree, such as %s, and %d where 39 per cent or more do, such as %s.", nrow(tw), nrow(low), paste(head(low$division[order(low$degree)], 3), collapse = ', '), nrow(high), paste(head(high$division[order(-high$degree)], 3), collapse = ', '))}
 ggplot(seats, aes(degree, third_share)) +
   annotate("rect", xmin = -Inf, xmax = Inf, ymin = 25, ymax = Inf, fill = "#f3f5f8") +
-  annotate("text", x = 34.5, y = 33.2, label = "Three-way contests:\nthird place on 25% or more",
+  annotate("text", x = 32.5, y = 33.2, label = "Three-way contests:\nthird place on 25% or more",
            hjust = 0.5, vjust = 1, colour = muted, size = 3.1, family = "Lato", lineheight = 0.95) +
   geom_point(data = seats[!seats$three_way, ], colour = light, size = 1.9) +
   geom_point(data = tw, aes(colour = third_group), size = 2.8) +
-  ggrepel::geom_text_repel(data = tw, aes(label = division, colour = third_group),
-                           size = 3.1, family = "Lato", seed = 1, min.segment.length = 0,
-                           box.padding = 0.45, point.padding = 0.25, segment.size = 0.3, max.overlaps = Inf,
+  ggrepel::geom_text_repel(aes(label = ifelse(three_way, division, ""), colour = third_group),
+                           nudge_x = ifelse(seats$division == "Macnamara", 2.5, 0),
+                           nudge_y = ifelse(seats$division == "Macnamara", -0.9, 0),
+                           size = 3.1, family = "Lato", seed = 3, min.segment.length = 0,
+                           box.padding = 0.5, point.padding = 0.3, max.time = 5, max.iter = 1e5, segment.size = 0.3, max.overlaps = Inf,
                            show.legend = FALSE) +
   scale_colour_manual(values = c(party_col, LIB = accent, NAT = "#7d9fc4"),
                       breaks = c("ALP", "LIB", "NAT", "GRN", "IND", "ON"),
@@ -198,7 +216,7 @@ ggplot(seats, aes(degree, third_share)) +
                       name = "Third place:") +
   scale_x_continuous(labels = function(x) paste0(x, "%"), limits = c(5, 57)) +
   scale_y_continuous(labels = function(x) paste0(x, "%"), limits = c(NA, 33.5)) +
-  labs(title = "Three-way contests sit at both ends of the education divide",
+  labs(title = "Three-way contests come in two kinds",
        subtitle = "Each 2025 seat: vote of the third-placed candidate when three were left, against its voters' degree share",
        x = "Voters with a university degree", y = "Third place at the last three",
        caption = src) +
@@ -208,24 +226,27 @@ ggplot(seats, aes(degree, third_share)) +
 ```
 
 `r nrow(tw)` seats in 2025 had a third candidate still holding a quarter of
-the vote when three were left. `r nrow(low)` of them are seats where fewer
-than one voter in five holds a degree, all outside the capitals' inner
-suburbs, where the third candidate was an independent, a National or One
-Nation (`r paste(head(low$division[order(low$degree)], 4), collapse = ", ")`).
-`r nrow(high)` are seats where 30% or more do, contests between Labor, the
-Liberals and the Greens or a teal
-(`r paste(head(high$division[order(-high$degree)], 4), collapse = ", ")`). In
-the middle, where between 20% and 30% of voters hold a degree, only
-`r mid_tw` of `r mid_n` seats were three-way contests. The middle is where the
-old Labor-versus-Coalition contest survives.
+the vote when three were left. In `r nrow(low)` of them fewer than 30% of voters
+hold a degree, and in `r rural_third` of those the third candidate was an
+independent, a National or One Nation
+(`r paste(head(low$division[order(low$degree)], 4), collapse = ", ")`). In the
+other `r nrow(high)`, 39% or more do. Five are contests between Labor, the
+Coalition and the Greens
+(`r paste(sort(setdiff(high$division, "Bradfield")), collapse = ", ")`) and the
+sixth, Bradfield, had a teal instead.
+
+Of the `r mid_n` seats where between 23% and 39% of voters hold a degree, only
+`r mid_tw` was a three-way contest. With `r nrow(tw)` seats in all, that gap could
+be chance.
 
 ## Every seat on two axes
 
-```{r map, echo = FALSE, fig.height = 4.8, fig.alt = "Scatter plot of the 150 seats at the 2025 federal election by the share of voters holding a degree and the share using a language other than English at home, coloured by the winning party. Labor seats spread across the multilingual side; Coalition seats cluster where both shares are low; Greens and independent seats sit where degree shares are high."}
+```{r map, echo = FALSE, fig.height = 5.4, fig.alt = "Scatter plot of the 150 seats at the 2025 federal election by the share of voters holding a degree and the share using a language other than English at home, coloured by the winning party. Labor seats spread across the multilingual side; most Coalition seats cluster where both shares are low; the seats with the highest degree shares were won by Labor, independents and the Greens."}
 lbl <- seats[seats$division %in% c("Melbourne", "Wentworth", "Kooyong", "Ryan", "Bradfield", "Fowler", "Blaxland", "Flynn", "Werriwa", "Calwell"), ]
 ggplot(seats, aes(degree, other_language, colour = winner)) +
   geom_point(size = 2.4, alpha = 0.9) +
-  ggrepel::geom_text_repel(data = lbl, aes(label = division), size = 3.1, family = "Lato",
+  ggrepel::geom_text_repel(aes(label = ifelse(division %in% lbl$division, division, "")),
+                           size = 3.1, family = "Lato", max.overlaps = Inf,
                            seed = 2, box.padding = 0.5, point.padding = 0.3,
                            min.segment.length = 0, segment.size = 0.3, show.legend = FALSE) +
   scale_colour_manual(values = party_col, labels = party_name, name = NULL) +
@@ -239,27 +260,31 @@ ggplot(seats, aes(degree, other_language, colour = winner)) +
         legend.text = element_text(colour = ink))
 ```
 
-The Coalition's 2025 seats sit in the bottom-left corner: few graduates, few
-second languages. Labor holds almost everything up the multilingual side.
-Greens and independents hold the far right, where graduates dominate. A seat's
-place on these two axes says a lot about which three-way contest it is
-likely to have.
+Most of the Coalition's 2025 seats sit in the bottom-left corner, with few
+graduates and few second languages: in the middle one of its `r nrow(coal)`
+seats, `r fmt(median(coal$degree))`% of voters hold a degree and
+`r fmt(median(coal$other_language))`% use another language at home. Labor won
+`r sum(multi$winner == "ALP")` of the `r nrow(multi)` seats where more than 30%
+do. The `r nrow(top15)` seats with the most graduates split between Labor
+(`r sum(top15$winner == "ALP")`), independents (`r sum(top15$winner == "IND")`)
+and the Greens (`r sum(top15$winner == "GRN")`), with none for the Coalition.
 
 ## How the profiles are built
 
 Each booth's profile is a voter-weighted average of the SA1s its voters came
 from, using the AEC's count of votes by SA1. That matters most for pre-poll
-centres, which now take about two in five votes and draw from across a city:
-a pre-poll centre gets the profile of the people who voted there, not of its
-street.
+centres, which took 38.5% of all 2025 votes and serve a wider area than a
+polling place: a pre-poll centre gets the profile of the neighbourhoods its
+voters live in, not of its street.
 
 Three cautions. These are relationships between places, not people: a booth
-full of graduates voting Green does not prove that the graduates did. The
+full of graduates voting Green does not prove that the graduates did, and a
+neighbourhood's residents include people who did not or could not vote. The
 Census is from 2021, four years before the election; where voters live in
 suburbs built since, their SA1 had few residents at the Census, and the
 `matched` column records how much of a booth's vote has a usable profile.
-And the AEC's 2019 and 2022 SA1 files use 2016 boundaries, so for now the
-bundled data cover 2025 only.
+And the AEC's 2019 and 2022 SA1 files use 2016 boundaries, so the bundled data
+cover 2025 only; `sc_census(year = 2016)` reads the profiles that match them.
 
 ## Do it yourself
 

@@ -1,9 +1,8 @@
 ---
 title: "The margin that matters"
 description: >
-  Nine 2025 seats were closer than their published margin, and flows from
-  past elections replay the next one with the right winner in 145 of 150
-  seats.
+  Ten seats that did not look marginal at the 2025 election were, once every
+  count is searched for the smallest change that elects someone else.
 ---
 
 <!-- Source file. Edit this, then run Rscript vignettes/precompute.R from the
@@ -55,48 +54,77 @@ library(scrutineer)
 st <- sc_stages(aec_dop)
 years <- c(2016, 2019, 2022, 2025)
 flows_by_year <- lapply(setNames(years, years), function(y) sc_flows(st[st$year == y, ]))
-m25 <- sc_margins(st[st$year == 2025, ], flows_by_year[["2025"]])
-closer <- m25[m25$effective_margin < m25$tcp_margin - 1e-9, ]
-rich <- m25[m25$division == "Richmond", ]
-ryan <- m25[m25$division == "Ryan", ]
+set.seed(2025)
+fl25 <- sc_flows(st[st$year == 2025, ], boot = 200)
+m25 <- sc_margins(st[st$year == 2025, ], fl25)
+seat <- function(d) m25[m25$division == d, ]
+# The AEC calls a seat marginal when the winner has less than 56 per cent.
+hidden <- m25[m25$tcp_margin >= 6 & m25$effective_margin < 6, ]
+marginal <- sum(m25$tcp_margin < 6)
+closer <- m25[m25$pivot_remaining > 2, ]
+sure <- hidden[hidden$effective_high < 6, ]
+unsure <- hidden[hidden$effective_high >= 6, ]
+rich <- seat("Richmond")
+ryan <- seat("Ryan")
+last2 <- sc_ncp(st, 2)
+n_other <- tapply(last2$group, list(last2$division, last2$year), function(g) {
+  !("ALP" %in% g && any(c("LIB", "NAT") %in% g))
+})
+n_other <- colSums(n_other, na.rm = TRUE)
 fmt <- function(x, d = 1) formatC(x, format = "f", digits = d)
+words <- c("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+           "eleven", "twelve")
+and_list <- function(x) paste(paste(x[-length(x)], collapse = ", "), "and", x[length(x)])
+party <- c(ALP = "Labor", LP = "Liberal", LNP = "LNP", NP = "Nationals", GRN = "Greens",
+           GVIC = "Greens", IND = "independent", XEN = "Centre Alliance", ON = "One Nation")
+stopifnot(nrow(hidden) == 10, rich$alt_winner_party == "GRN", rich$early_prob > 0.99)
 ```
 
 Labor held Richmond, on the far north coast of New South Wales, by
 `r fmt(rich$tcp_margin)` points at the 2025 federal election. That is the
-margin the Australian Electoral Commission publishes: the winner's
-two-candidate-preferred vote minus 50. It treats the seat as a contest
-between Labor and the Nationals, the two candidates left at the final count.
+published margin: the winner's share of the two-candidate-preferred count,
+minus 50. It treats the seat as a contest between Labor and the Nationals, the
+two candidates left at the end.
 
 The real contest came one count earlier, when Labor, the Nationals and the
-Greens were all still in. A shift of `r fmt(rich$effective_margin)` points
-from Labor to the Greens at that stage would have knocked Labor out, and on
-the preference flows seen across the 2025 election, Labor's preferences would
-then have elected the Greens.
+Greens were all still in. Labor was second of the three. Move
+`r fmt(rich$effective_margin)` points of the vote from Labor to the Greens
+there and Labor would have been out, and someone else would have won.
 
-scrutineer measures that gap for every seat. It reads the AEC's full
-distribution of preferences, learns where each party's preferences go, and
-replays the count to find the smallest shift in votes, at any count, that
-would have changed the winner. In 2025 that shift was smaller than the
-published margin in `r nrow(closer)` seats.
+`sc_margins()` makes that search for every seat. It takes the Australian
+Electoral Commission's (AEC) full distribution of preferences, learns where
+each party's preferences go, and looks for the smallest shift in votes, at any
+of the last few counts, that would have changed the winner. That is the
+effective margin.
 
-```{r hero, echo = FALSE, fig.height = 4.8, fig.alt = sprintf("Dot plot of the %d seats at the 2025 federal election whose effective margin was smaller than their published margin. Each seat shows the published two-candidate margin and the smallest shift in votes at any count that would have changed the winner. Richmond falls from %s to %s points, Ryan from %s to %s and Brisbane from %s to %s.", nrow(closer), fmt(rich$tcp_margin), fmt(rich$effective_margin), fmt(ryan$tcp_margin), fmt(ryan$effective_margin), fmt(m25$tcp_margin[m25$division == 'Brisbane']), fmt(m25$effective_margin[m25$division == 'Brisbane']))}
-h <- closer[order(closer$tcp_margin), ]
-h$label <- sprintf("%s (%s)", h$division, h$winner_party)
-h$label <- factor(h$label, levels = h$label)
-h$alt <- sprintf("would go to %s", h$alt_winner_party)
+The AEC calls a seat marginal when its winner has less than 56% of the vote, a
+margin under 6 points. On published margins `r marginal` seats were marginal in
+2025. `r tools::toTitleCase(words[nrow(hidden)])` more were marginal in effect.
+
+```{r hero, echo = FALSE, fig.height = 5.2, fig.alt = sprintf("Dot plot of the %d seats at the 2025 federal election whose published margin was 6 points or more and whose effective margin was less. %s", nrow(hidden), paste(sprintf("%s: %s published, %s effective.", hidden$division, fmt(hidden$tcp_margin), fmt(hidden$effective_margin)), collapse = " "))}
+h <- hidden[order(-hidden$effective_margin), ]
+h$label <- factor(sprintf("%s (%s)", h$division, party[h$winner_party]),
+                  levels = sprintf("%s (%s)", h$division, party[h$winner_party]))
 ggplot(h, aes(y = label)) +
+  geom_vline(xintercept = 6, colour = muted, linetype = "dashed", linewidth = 0.4) +
+  annotate("text", x = 6.12, y = nrow(h) + 0.75, label = "Marginal: under 6 points",
+           hjust = 0, colour = muted, size = 3.1, family = "Lato") +
   geom_segment(aes(x = effective_margin, xend = tcp_margin, yend = label),
                colour = grid, linewidth = 2.2) +
+  geom_segment(aes(x = effective_low, xend = effective_high, yend = label),
+               colour = accent, linewidth = 0.7) +
   geom_point(aes(x = tcp_margin), colour = "#b5bcc5", size = 3) +
   geom_point(aes(x = effective_margin), colour = accent, size = 3) +
-  geom_text(aes(x = tcp_margin, label = alt), hjust = -0.15, size = 3.1,
+  geom_text(aes(x = tcp_margin, label = fmt(tcp_margin)), hjust = -0.45, size = 3.1,
             colour = muted, family = "Lato") +
-  scale_x_continuous(limits = c(0, 12.6), breaks = seq(0, 12, 2),
+  geom_text(aes(x = effective_margin, label = fmt(effective_margin)), vjust = -0.95,
+            size = 3.1, colour = accent, family = "Lato") +
+  scale_x_continuous(limits = c(0, 14.4), breaks = seq(0, 14, 2),
                      expand = expansion(mult = c(0, 0))) +
+  scale_y_discrete(expand = expansion(add = c(0.6, 1.2))) +
   labs(
-    title = "Nine seats were closer than their published margin",
-    subtitle = wrap("Published two-candidate margin (grey) and the smallest shift in votes, at any count, that would have changed the winner (blue), 2025 federal election. Winning party in brackets."),
+    title = "Ten seats were marginal without looking it",
+    subtitle = wrap("2025 federal election. Grey: published two-candidate margin. Blue: the smallest shift in votes, at any of the last few counts, that would have elected someone else, with its 90% range. Winner in brackets."),
     x = "Percentage points", y = NULL, caption = src
   ) +
   theme_showcase() +
@@ -104,11 +132,21 @@ ggplot(h, aes(y = label)) +
         axis.text.y = element_text(colour = ink))
 ```
 
+The blue lines show how much the answer depends on where preferences go. In
+`r and_list(sure$division)` the effective margin stays under 6 points across
+the whole range. In `r and_list(unsure$division)` it might not.
+
+Who would have won is less certain than how close it was. In Richmond a shift of
+`r fmt(rich$effective_margin)` points removes Labor in every one of the 200
+versions of the flows tested, but the Greens then win only
+`r fmt(100 * rich$alt_prob, 0)`% of them, and the Nationals the rest.
+
 ## More seats are three-way contests
 
-The two-candidate-preferred count assumes the last two candidates were
-always going to be the last two. That held when Labor and the Coalition
-shared most of the vote. It holds less each election.
+The published margin takes the last two candidates as given. That is safe when
+Labor and the Coalition are far ahead of everyone else, and they are less far
+ahead than they were: the final two were not Labor and the Coalition in
+`r n_other[["2016"]]` seats in 2016 and `r n_other[["2025"]]` in 2025.
 
 `sc_ncp()` returns any stage of the count: `n = 3` is the last three, the
 count before the final one.
@@ -127,7 +165,9 @@ ggplot(three_way, aes(factor(year), share)) +
             family = "Lato", fontface = "bold") +
   scale_y_continuous(expand = expansion(mult = c(0, 0.12))) +
   labs(
-    title = "Three-way contests have tripled since 2016",
+    title = sprintf("Three-way contests: %d seats in 2016, %d in 2025",
+                    three_way$share[three_way$year == 2016],
+                    three_way$share[three_way$year == 2025]),
     subtitle = wrap("Seats in which the third-placed candidate at the last three still held at least a quarter of the vote, House of Representatives, by federal election."),
     x = NULL, y = "Seats", caption = src
   ) +
@@ -136,10 +176,10 @@ ggplot(three_way, aes(factor(year), share)) +
 ```
 
 In `r three_way$share[three_way$year == 2016]` seats in 2016, the candidate
-who finished third at the last three still held a quarter of the vote. In
-2025 there were `r three_way$share[three_way$year == 2025]`. In those seats
-the order of the last three matters as much as the final count, and the AEC
-publishes no margin for it.
+who came third still held a quarter of the vote with three left. In
+2025 there were `r three_way$share[three_way$year == 2025]`. In seats like
+those the order of the last three can matter as much as the final count, and
+the published margin says nothing about it.
 
 ## A seat decided at the second-last count
 
@@ -180,10 +220,11 @@ ggplot(rp, aes(count, share, group = candidate, colour = colour)) +
 The Greens won the final count against the Liberal National Party with
 `r fmt(50 + ryan$tcp_margin)`%, a published margin of
 `r fmt(ryan$tcp_margin)` points. But at the last three they were
-`r fmt(gap, 2)` points ahead of Labor. Had Labor finished third-last instead,
-Labor would have faced the LNP with the Greens' preferences. Moving
-`r fmt(ryan$effective_margin, 2)` points of the vote from the Greens to
-Labor at that count would have done it.
+`r fmt(gap, 2)` points ahead of Labor, `r format(2 * ryan$effective_votes, big.mark = ",")`
+votes. Had the two changed places, Labor would have faced the LNP with the
+Greens' preferences. Moving `r fmt(ryan$effective_margin, 2)` points of the vote,
+`r format(ryan$effective_votes, big.mark = ",")` votes, from the Greens to Labor at
+that count would have made them level.
 
 ## Where preferences go
 
@@ -241,9 +282,12 @@ ggplot(flow_trend, aes(year, share, group = series, colour = from)) +
   theme_showcase()
 ```
 
-One Nation's preferences went to the Coalition over Labor at close to even
-odds in 2016 and three to one in 2025. The other big move runs the other
-way: Labor's preferences to the Greens over the Liberals fell from
+One Nation's preferences went to the Coalition over Labor at even odds in 2016
+and three to one in 2025. Liberal preferences moved towards Labor over the
+Greens, from
+`r fmt(flow_trend$share[flow_trend$from == "LIB" & flow_trend$year == 2016], 0)`%
+to `r fmt(flow_trend$share[flow_trend$from == "LIB" & flow_trend$year == 2025], 0)`%,
+and Labor's to the Greens over the Liberals slipped from
 `r fmt(flow_trend$share[flow_trend$from == "ALP" & flow_trend$year == 2016], 0)`%
 to `r fmt(flow_trend$share[flow_trend$from == "ALP" & flow_trend$year == 2025], 0)`%.
 
@@ -264,6 +308,9 @@ c(winners_right = sum(bt$winner_correct),
 ```{r backtest-chart, echo = FALSE, fig.alt = sprintf("Scatter plot of each 2025 seat's real two-candidate vote for the winner against the vote replayed from first preferences with flows learned from 2016 to 2022. Points sit close to the diagonal; %d seats where the replay picked the wrong winner are highlighted.", sum(!bt$winner_correct))}
 b <- bt[!is.na(bt$predicted_tcp), ]
 wrong <- bt[!bt$winner_correct & !is.na(bt$predicted_tcp), ]
+unplotted <- bt$division[!bt$winner_correct & is.na(bt$predicted_tcp)]
+other_two <- sum(is.na(bt$predicted_tcp))
+stopifnot(length(unplotted) == 1)
 ggplot(b, aes(tcp, predicted_tcp)) +
   geom_abline(slope = 1, intercept = 0, colour = muted, linetype = "dashed") +
   geom_hline(yintercept = 50, colour = grid) +
@@ -275,7 +322,7 @@ ggplot(b, aes(tcp, predicted_tcp)) +
                            segment.colour = warm, segment.size = 0.3) +
   labs(
     title = sprintf("Flows from earlier elections call %d of 150 seats", sum(bt$winner_correct)),
-    subtitle = wrap(sprintf("Each 2025 seat's real two-candidate vote for the winner against the replay from first preferences, using flows learned from 2016 to 2022 only. Red: replay picked the wrong winner (a fifth miss, Monash, ended with a different final two and is not plotted). Mean error %s points.", fmt(mean(abs(bt$tcp - bt$predicted_tcp), na.rm = TRUE)))),
+    subtitle = wrap(sprintf("Each 2025 seat's real two-candidate vote for the winner against the replay from first preferences, using flows learned from 2016 to 2022 only. Red: the replay picked the wrong winner. The %d seats where it ended with a different final two are not plotted; one of them, %s, is also a miss. Mean error %s points.", other_two, unplotted, fmt(mean(abs(bt$tcp - bt$predicted_tcp), na.rm = TRUE)))),
     x = "Real two-candidate vote for the winner (%)",
     y = "Replayed (%)", caption = src
   ) +
@@ -283,31 +330,39 @@ ggplot(b, aes(tcp, predicted_tcp)) +
 ```
 
 The replay picks the right winner in `r sum(bt$winner_correct)` seats and
-the right final two in `r sum(bt$final_two_correct)`. The misses are close
-seats involving independents or the Greens, where a single national flow
-for all independents is weakest.
+the right final two in `r sum(bt$final_two_correct)`. All
+`r words[sum(!bt$winner_correct)]` misses, `r and_list(bt$division[!bt$winner_correct])`,
+had an independent or a Green in the real or the replayed final two.
 
-## Every seat's real margin
+## How the search works
 
-`sc_margins()` puts it together. At every count with three or more
-candidates left, it moves just enough votes between the two lowest for them
-to swap places, replays the rest of the count with the flows, and records
-the shift if the winner changes. The counts before the tested stage are the
-real ones, so the model only fills in counts that never happened.
+At each count with five, four or three candidates left, `sc_margins()` lets
+votes move from any candidate to any other, tries every order in which the
+rest could go out, and finds the fewest votes that would end with a different
+winner. The votes at the count where the shift is made are the real ones; the
+flows are used only from there on.
 
 ```{r margins}
 m <- sc_margins(st[st$year == 2025, ], fl)
-closer <- m[m$effective_margin < m$tcp_margin, ]
-closer[order(closer$effective_margin),
-       c("division", "winner_party", "tcp_margin", "effective_margin",
-         "pivot_remaining", "alt_winner_party", "alt_share")]
+m <- m[m$tcp_margin >= 6 & m$effective_margin < 6, ]
+m[order(m$effective_margin),
+  c("division", "winner_party", "tcp_margin", "effective_margin",
+    "pivot_remaining", "pivot_out", "alt_winner_party")]
 ```
 
-`pivot_remaining` is the number of candidates in the count when the
-decisive swap happens; `alt_share` is the replayed final vote of the
-candidate who would have won instead. Where it sits near 50, as in Bowman
-and La Trobe, the alternative is itself a coin toss and the seat was less
-exposed than the effective margin suggests.
+`pivot_remaining` is the number of candidates left when the votes move, and
+`pivot_out` the one who goes out there instead of the candidate who really did.
+Fit the flows with `boot`, as in `sc_flows(x, boot = 200)`, to get the ranges in
+the first chart.
+
+There is one place to check the method against the truth. The ballots of the
+2015 New South Wales election were published, and Blom, Stuckey and Teague
+[worked out from them](https://doi.org/10.1007/978-3-030-00419-4_1) the smallest
+number that would have changed each of the 93 results. In five seats it was
+smaller than the published margin. `sc_margins()`, which sees only the totals at
+each count, finds four of the five, adds one that was not (by 25 votes), and
+misses Lismore, where preferences ran far from the state's average. Its 90%
+range held the true margin in 92 of the 93.
 
 ## Ask your own question
 
@@ -333,9 +388,11 @@ example a how-to-vote card that sends Labor preferences elsewhere.
   not each ballot's full order of preferences. The model follows bundles, so
   a Greens bundle late in the count is treated as Greens ballots even if
   some arrived from earlier exclusions.
-* All independents share one flow. Community independents and conservative
-  independents attract and send preferences differently, which is where the
-  backtest misses cluster.
-* The effective margin is one route to a different result, the smallest
-  found by swapping adjacent candidates. Larger, coordinated shifts are not
-  searched.
+* All independents share one flow here. `sc_regroup()` can give some of them
+  their own, as the
+  [Victoria article](victoria.html) does for candidates Climate 200 supported.
+* The effective margin is found from average flows. A seat where preferences
+  run far from the average, as in Lismore in 2015, can be closer than it says.
+* Ranges are about right when the shift comes with two or three candidates left
+  and too narrow with four or five: see `?sc_margins`.
+* Only the last five candidates are searched unless `max_remaining` is raised.
