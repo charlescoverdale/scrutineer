@@ -17,6 +17,8 @@ rich <- m[m$division == "Richmond", ]
 hidden <- m[m$tcp_margin >= 6 & m$effective_margin < 6, ]
 past <- sc_backtest(s25, sc_flows(st[st$year < 2025, ]))
 f1 <- function(x) formatC(x, format = "f", digits = 1)
+fp <- s25[s25$count == 0, ]
+led <- sum(fp$elected[ave(fp$votes, fp$division, FUN = max) == fp$votes])
 stopifnot(nrow(hidden) == 10, rich$pivot_out == "Justine ELLIOT",
           rich$alt_winner_party == "GRN")
 ```
@@ -31,11 +33,11 @@ stopifnot(nrow(hidden) == 10, rich$pivot_out == "Justine ELLIOT",
 
 ## The margin on the night is not always the margin that matters
 
-Australians number every candidate on the ballot paper for the House of Representatives. The candidate with the fewest votes is excluded, their ballots pass to the next choice on each paper, and this repeats until two candidates are left. The published margin of a seat is the gap between those two.
+Australians number every candidate on the ballot paper for the House of Representatives. The candidate with the fewest votes is excluded, their ballots pass to the next choice on each paper, and this repeats until two candidates are left. The published margin of a seat is how far the winner finished above 50 per cent of the vote between those two.
 
-In a seat with three or four strong candidates, the result can turn earlier, on who comes third. At the 2025 election Labor won Richmond by a published `r f1(rich$tcp_margin)` points. But with three candidates left, a shift of `r f1(rich$effective_margin)` points from Labor to the Greens would have put Labor out, and the Greens would have won.
+In a seat with three or four strong candidates, the result can turn earlier, on who comes third. At the 2025 election Labor won Richmond by a published `r f1(rich$tcp_margin)` points. But with three candidates left, a shift of `r f1(rich$effective_margin)` points from Labor to the Greens would have put Labor out, and the Greens or the Nationals would have won.
 
-The Australian Electoral Commission (AEC) calls a seat marginal when the margin is under 6 points. Ten seats in 2025 were that close without their published margin showing it:
+The Australian Electoral Commission (AEC) calls a seat marginal when the margin is under 6 points. On the package's estimates, ten more seats in 2025 were that close without their published margin showing it:
 
 ![Ten 2025 seats had a published margin of 6 points or more but could have changed hands on a smaller shift at an earlier count: Richmond's published margin was `r f1(rich$tcp_margin)` points and its effective margin `r f1(rich$effective_margin)`.](man/figures/README-margins.png)
 
@@ -43,7 +45,7 @@ The Australian Electoral Commission (AEC) calls a seat marginal when the margin 
 
 ## How is this different from what already exists?
 
-[readaec](https://github.com/charlescoverdale/readaec) downloads election results, and [eechidna](https://github.com/jforbes14/eechidna) bundles results and Census data for the elections from 2001 to 2019. Neither replays a count. General packages for preferential voting, such as [prefio](https://CRAN.R-project.org/package=prefio), need every ballot paper, and the AEC does not publish those for the House of Representatives.
+[readaec](https://github.com/charlescoverdale/readaec) downloads election results, and [eechidna](https://github.com/jforbes14/eechidna) bundles results and Census data for the elections from 2001 to 2022. Neither replays a count. General packages for preferential voting, such as [prefio](https://CRAN.R-project.org/package=prefio), work from the ballot papers themselves, and the AEC does not publish those for the House of Representatives.
 
 `scrutineer` works from what is published: how many votes passed from each excluded candidate to those still in. It also joins every polling place to the Census, through the AEC's count of where each neighbourhood voted.
 
@@ -95,7 +97,7 @@ table(right_winner = test$winner_correct)
 stopifnot(identical(sum(test$winner_correct), sum(past$winner_correct)))
 ```
 
-It picks the right winner in `r sum(past$winner_correct)` of `r nrow(past)` seats.
+It picks the right winner in `r sum(past$winner_correct)` of `r nrow(past)` seats. The candidate who led on first preferences won `r led`.
 
 ### 4. Who votes for whom?
 
@@ -152,7 +154,7 @@ The booths whose voters came from areas with the most graduates gave One Nation 
 ### Good to know
 
 - **Federal elections only.** The counts for 2016, 2019, 2022 and 2025 come with the package as `aec_dop`. A state count in the same shape works too.
-- **Margins are estimates.** Preferences are averages for each group of parties. A seat where they ran far from the average can be closer than `sc_margins()` says. `sc_flows(boot = 200)` adds a range.
+- **Margins are estimates.** Preferences are averages for each group of parties. A seat where they ran far from the average can be closer than `sc_margins()` says. `sc_flows(boot = 200)` adds a range: for three of the ten seats above (Durack, Lyne and O'Connor) it goes past 6 points.
 - **The party groups are the author's judgement.** All independents are one group, unless you split them with `sc_regroup()`.
 - **Census profiles describe neighbourhoods, not voters.** They say where a polling place's voters live, not who they are.
 - **The AEC's results site is sometimes offline.** The bundled data still work, and `?sc_booth_votes` explains how to use saved copies of the site.
@@ -168,7 +170,7 @@ The booths whose voters came from areas with the most graduates gave One Nation 
 | Package | What it does |
 |---|---|
 | [readaec](https://github.com/charlescoverdale/readaec) | Downloads federal election results since 2004 |
-| [eechidna](https://github.com/jforbes14/eechidna) | Election results and Census data, 2001 to 2019 (on GitHub, no longer on CRAN) |
+| [eechidna](https://github.com/jforbes14/eechidna) | Election results and Census data, 2001 to 2022 (on GitHub, no longer on CRAN) |
 | [ozmaps](https://CRAN.R-project.org/package=ozmaps) | Maps of Australia, including federal electorates |
 
 ## Licence

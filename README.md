@@ -20,18 +20,18 @@ Australian federal elections, by replaying the count of preferences.
 Australians number every candidate on the ballot paper for the House of
 Representatives. The candidate with the fewest votes is excluded, their
 ballots pass to the next choice on each paper, and this repeats until
-two candidates are left. The published margin of a seat is the gap
-between those two.
+two candidates are left. The published margin of a seat is how far the
+winner finished above 50 per cent of the vote between those two.
 
 In a seat with three or four strong candidates, the result can turn
 earlier, on who comes third. At the 2025 election Labor won Richmond by
 a published 10.0 points. But with three candidates left, a shift of 1.6
 points from Labor to the Greens would have put Labor out, and the Greens
-would have won.
+or the Nationals would have won.
 
 The Australian Electoral Commission (AEC) calls a seat marginal when the
-margin is under 6 points. Ten seats in 2025 were that close without
-their published margin showing it:
+margin is under 6 points. On the package’s estimates, ten more seats in
+2025 were that close without their published margin showing it:
 
 ![Ten 2025 seats had a published margin of 6 points or more but could
 have changed hands on a smaller shift at an earlier count: Richmond’s
@@ -46,11 +46,11 @@ smallest shift that would have elected someone else.
 
 [readaec](https://github.com/charlescoverdale/readaec) downloads
 election results, and [eechidna](https://github.com/jforbes14/eechidna)
-bundles results and Census data for the elections from 2001 to 2019.
+bundles results and Census data for the elections from 2001 to 2022.
 Neither replays a count. General packages for preferential voting, such
-as [prefio](https://CRAN.R-project.org/package=prefio), need every
-ballot paper, and the AEC does not publish those for the House of
-Representatives.
+as [prefio](https://CRAN.R-project.org/package=prefio), work from the
+ballot papers themselves, and the AEC does not publish those for the
+House of Representatives.
 
 `scrutineer` works from what is published: how many votes passed from
 each excluded candidate to those still in. It also joins every polling
@@ -120,7 +120,8 @@ table(right_winner = test$winner_correct)
 #>     5   145
 ```
 
-It picks the right winner in 145 of 150 seats.
+It picks the right winner in 145 of 150 seats. The candidate who led on
+first preferences won 135.
 
 ### 4. Who votes for whom?
 
@@ -187,7 +188,8 @@ Nation the smallest share, and the Greens the largest.
   works too.
 - **Margins are estimates.** Preferences are averages for each group of
   parties. A seat where they ran far from the average can be closer than
-  `sc_margins()` says. `sc_flows(boot = 200)` adds a range.
+  `sc_margins()` says. `sc_flows(boot = 200)` adds a range: for three of
+  the ten seats above (Durack, Lyne and O’Connor) it goes past 6 points.
 - **The party groups are the author’s judgement.** All independents are
   one group, unless you split them with `sc_regroup()`.
 - **Census profiles describe neighbourhoods, not voters.** They say
@@ -219,7 +221,7 @@ Nation the smallest share, and the Greens the largest.
 | Package | What it does |
 |----|----|
 | [readaec](https://github.com/charlescoverdale/readaec) | Downloads federal election results since 2004 |
-| [eechidna](https://github.com/jforbes14/eechidna) | Election results and Census data, 2001 to 2019 (on GitHub, no longer on CRAN) |
+| [eechidna](https://github.com/jforbes14/eechidna) | Election results and Census data, 2001 to 2022 (on GitHub, no longer on CRAN) |
 | [ozmaps](https://CRAN.R-project.org/package=ozmaps) | Maps of Australia, including federal electorates |
 
 ## Licence

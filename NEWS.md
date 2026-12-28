@@ -4,8 +4,9 @@
 
 * `sc_margins()` finds the smallest shift. The first version only tried swapping
   the two lowest candidates at each count. In 2025 it reported 9 seats as closer
-  than their published margin; a full search finds 33, and 24 of them by more
-  than half a point (Griffith: 2.4 points, not 10.6; Fisher: 1.0, not 6.0). It
+  than their published margin; a full search finds 33. In 24 seats the answer
+  is now more than half a point smaller (Griffith: 2.4 points, not 10.6;
+  Fisher: 1.0, not 6.0). It
   also reported shifts that lead back to the real final two and so cannot beat
   the published margin (Bendigo, Bowman and La Trobe). The new search
   tries every order of exclusion from the last five on, with the cheapest shift
