@@ -567,7 +567,7 @@ sc_split(fl, "ON", c("ALP", "LIB", "IND"))
 
 **Tidy a distribution of preferences**
 
-Converts a distribution of preferences into one row per candidate per count. Accepts the output of `readaec::get_dop()` as it comes, the Australian Electoral Commission's own distribution of preferences file, the bundled aec_dop data, or any data frame with the columns listed below, such as a state electoral commission's results.
+Converts a distribution of preferences into one row per candidate per count. Accepts the Australian Electoral Commission's own distribution of preferences file, the bundled aec_dop data, or any data frame with the columns listed below, such as a state electoral commission's results.
 
 **Usage**
 
@@ -577,7 +577,7 @@ sc_stages(x, groups = sc_party_groups())
 
 **Arguments**
 
-- `x`: A data frame. Either the output of `readaec::get_dop()`, or a data frame with columns `division`, `count` (0 for first preferences), `candidate` and `votes`, and optionally `year`, `state`, `party`, `group`, `transfer` and `elected`. Candidates in the same seat need distinct names.
+- `x`: A data frame. Either the AEC's own file, read with `read.csv(file, skip = 1)`, or a data frame with columns `division`, `count` (0 for first preferences), `candidate` and `votes`, and optionally `year`, `state`, `party`, `group`, `transfer` and `elected`. Candidates in the same seat need distinct names.
 - `groups`: Party groups used to fill the `group` column when `x` has none. See `sc_party_groups()`.
 
 **Returns**
