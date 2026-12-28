@@ -1,19 +1,25 @@
 # scrutineer
 
-Preference counts and multi-cornered contests in Australian elections.
+**scrutineer** finds the seats that were closer than they looked in
+Australian federal elections, by replaying the count of preferences.
 
-The published margin of a seat is about its last two candidates. In a
-three- or four-way race the result can turn earlier, on who comes third.
-scrutineer learns where each party’s preferences go from published
-distributions of preferences, replays counts that never happened, and
-finds the smallest shift in votes, at any of the last few counts, that
-would have elected someone else.
+## The margin on the night is not always the margin that matters
 
-At the 2025 federal election Labor held Richmond by a published 10.0
-points. With three candidates left, a shift of 1.6 points from Labor to
-the Greens would have put Labor out. The Australian Electoral Commission
-(AEC) calls a seat marginal when the margin is under 6 points. Ten seats
-were marginal in that sense without their published margin showing it.
+Australians number every candidate on the ballot paper for the House of
+Representatives. The candidate with the fewest votes is excluded, their
+ballots pass to the next choice on each paper, and this repeats until
+two candidates are left. The published margin of a seat is how far the
+winner finished above 50 per cent of the vote between those two.
+
+In a seat with three or four strong candidates, the result can turn
+earlier, on who comes third. At the 2025 election Labor won Richmond by
+a published 10.0 points. But with three candidates left, a shift of 1.6
+points from Labor to the Greens would have put Labor out, and the Greens
+or the Nationals would have won.
+
+The Australian Electoral Commission (AEC) calls a seat marginal when the
+margin is under 6 points. On the package’s estimates, ten more seats in
+2025 were that close without their published margin showing it:
 
 ![Ten 2025 seats had a published margin of 6 points or more but could
 have changed hands on a smaller shift at an earlier count: Richmond’s
@@ -24,42 +30,51 @@ Ten 2025 seats had a published margin of 6 points or more but could have
 changed hands on a smaller shift at an earlier count: Richmond’s
 published margin was 10.0 points and its effective margin 1.6.
 
-## Articles
+`scrutineer` learns where each party’s preferences go from the counts
+the AEC publishes, replays counts that never happened, and finds the
+smallest shift that would have elected someone else.
 
-Full documentation:
-**[charlescoverdale.github.io/scrutineer](https://charlescoverdale.github.io/scrutineer/)**
+## How is this different from what already exists?
 
-| Article | What it covers |
-|:---|:---|
-| [The margin that matters](https://charlescoverdale.github.io/scrutineer/articles/margins.html) | Ten 2025 seats that did not look marginal but were, how the search works and how it did where the true answer is known |
-| [The Census behind every booth](https://charlescoverdale.github.io/scrutineer/articles/census.html) | The education divide in the 2025 vote, and the two kinds of three-way contest |
-| [The 2025 federal election, counted with Victoria’s preferences](https://charlescoverdale.github.io/scrutineer/articles/victoria.html) | Same first preferences, Victoria’s 2026 preference flows: Labor loses four seats, and how sure that is |
+[readaec](https://github.com/charlescoverdale/readaec) downloads
+election results, and [eechidna](https://github.com/jforbes14/eechidna)
+bundles results and Census data for the elections from 2001 to 2022.
+Neither replays a count. General packages for preferential voting, such
+as [prefio](https://CRAN.R-project.org/package=prefio), work from the
+ballot papers themselves, and the AEC does not publish those for the
+House of Representatives.
+
+`scrutineer` works from what is published: how many votes passed from
+each excluded candidate to those still in. It also joins every polling
+place to the Census, through the AEC’s count of where each neighbourhood
+voted.
 
 ## Installation
 
 ``` r
 
-# install.packages("pak")
-pak::pak("charlescoverdale/scrutineer")
+# scrutineer is not on CRAN yet: install it from GitHub
+# install.packages("devtools")
+devtools::install_github("charlescoverdale/scrutineer")
 ```
 
-## Example
+## Examples
+
+### 1. Which seats were closer than they looked?
 
 ``` r
 
 library(scrutineer)
 
-st <- sc_stages(aec_dop)                 # 2016 to 2025 distributions of preferences
-s25 <- st[st$year == 2025, ]
-fl <- sc_flows(s25)                      # learn preference flows
+# The counts of every seat since 2016 come with the package
+counts <- sc_stages(aec_dop)
+c2025  <- counts[counts$year == 2025, ]
 
-sc_split(fl, from = "GRN", to = c("ALP", "LIB"))
-#>       ALP       LIB 
-#> 0.8280234 0.1719766
-
-m <- sc_margins(s25, fl)
-m[m$tcp_margin >= 6 & m$effective_margin < 6,
-  c("division", "tcp_margin", "effective_margin", "winner_party", "pivot_remaining")]
+# Learn where preferences go, then search each seat
+flows   <- sc_flows(c2025)
+margins <- sc_margins(c2025, flows)
+margins[margins$tcp_margin >= 6 & margins$effective_margin < 6,
+        c("division", "tcp_margin", "effective_margin", "winner_party", "pivot_remaining")]
 #>      division tcp_margin effective_margin winner_party pivot_remaining
 #> 20   Brisbane   8.959772        3.1053321          ALP               3
 #> 24     Calare   6.779621        4.0553511          IND               3
@@ -73,38 +88,44 @@ m[m$tcp_margin >= 6 & m$effective_margin < 6,
 #> 150    Wright   7.977413        5.1681211          LNP               3
 ```
 
-| Function | Does |
-|----|----|
-| [`sc_stages()`](https://charlescoverdale.github.io/scrutineer/reference/sc_stages.md) | Tidies a distribution of preferences, from an AEC file or any table of counts |
-| [`sc_ncp()`](https://charlescoverdale.github.io/scrutineer/reference/sc_ncp.md) | The count when *n* candidates remain: `n = 3` is the last three |
-| [`sc_transfers()`](https://charlescoverdale.github.io/scrutineer/reference/sc_transfers.md) | Where each excluded candidate’s ballots went |
-| [`sc_flows()`](https://charlescoverdale.github.io/scrutineer/reference/sc_flows.md), [`sc_as_flows()`](https://charlescoverdale.github.io/scrutineer/reference/sc_as_flows.md) | Learns preference flows from exclusions (with resampled refits if asked), or takes your own |
-| [`sc_party_groups()`](https://charlescoverdale.github.io/scrutineer/reference/sc_party_groups.md), [`sc_group()`](https://charlescoverdale.github.io/scrutineer/reference/sc_group.md) | The party groups that flows are estimated for |
-| [`sc_regroup()`](https://charlescoverdale.github.io/scrutineer/reference/sc_regroup.md) | Gives named candidates a group of their own, such as teal independents |
-| [`sc_split()`](https://charlescoverdale.github.io/scrutineer/reference/sc_split.md) | How a bundle splits among a given set of candidates |
-| [`sc_count()`](https://charlescoverdale.github.io/scrutineer/reference/sc_count.md) | Replays a count from first preferences or any later stage |
-| [`sc_margins()`](https://charlescoverdale.github.io/scrutineer/reference/sc_margins.md) | Published margin against the smallest shift that changes the winner, with a range |
-| [`sc_backtest()`](https://charlescoverdale.github.io/scrutineer/reference/sc_backtest.md) | Tests a flow model against real counts |
-| [`sc_booth_votes()`](https://charlescoverdale.github.io/scrutineer/reference/sc_booth_votes.md) | First preferences or the two-candidate-preferred count at every polling place |
-| [`sc_notional()`](https://charlescoverdale.github.io/scrutineer/reference/sc_notional.md) | Moves an election’s votes onto other boundaries, through votes by SA1 |
-| [`sc_census()`](https://charlescoverdale.github.io/scrutineer/reference/sc_census.md) | 2016 or 2021 Census profile of every SA1, from the ABS DataPacks |
-| [`sc_sa1_votes()`](https://charlescoverdale.github.io/scrutineer/reference/sc_sa1_votes.md) | The AEC’s count of votes by SA1 and polling place |
-| [`sc_catchments()`](https://charlescoverdale.github.io/scrutineer/reference/sc_catchments.md) | Census profile of the voters’ neighbourhoods for each polling place or division |
-| [`sc_clear_cache()`](https://charlescoverdale.github.io/scrutineer/reference/sc_clear_cache.md) | Deletes the files scrutineer downloaded |
+`tcp_margin` is the published margin, and `effective_margin` the
+smallest shift found at any of the last few counts. `pivot_remaining`
+says how many candidates were left at that point.
 
-Flows learned from 2016 to 2022 replay 2025 from first preferences with
-the right winner in 145 of 150 seats.
-
-## Census behind every booth
-
-The AEC publishes, for every Statistical Area 1 (SA1), how many of its
-voters voted at each polling place. scrutineer joins that to the 2021
-Census, so every booth and every seat gets a profile of the
-neighbourhoods its voters came from.
+### 2. Where do Greens preferences go?
 
 ``` r
 
-# Bundled: every 2025 polling place, its first preferences and its Census profile
+sc_split(flows, from = "GRN", to = c("ALP", "LIB"))
+#>       ALP       LIB 
+#> 0.8280234 0.1719766
+```
+
+### 3. Can the model be trusted?
+
+Learn the flows from the elections of 2016 to 2022 only, then use them
+to replay 2025 from first preferences:
+
+``` r
+
+before <- sc_flows(counts[counts$year < 2025, ])
+test   <- sc_backtest(c2025, before)
+table(right_winner = test$winner_correct)
+#> right_winner
+#> FALSE  TRUE 
+#>     5   145
+```
+
+It picks the right winner in 145 of 150 seats. The candidate who led on
+first preferences won 135.
+
+### 4. Who votes for whom?
+
+`booth_census` has the first preferences at every polling place in 2025,
+next to a Census profile of the neighbourhoods its voters came from:
+
+``` r
+
 fit <- lm(fp_on ~ degree + trade + age_65_plus + other_language,
           data = booth_census, weights = formal)
 round(coef(fit), 2)
@@ -120,55 +141,110 @@ One Nation’s first-preference vote falls from 12% in the tenth of 2025
 booths with the fewest graduates to 2% in the tenth with the most, while
 the Greens rise from 7% to 19%.
 
-## Data
+The booths whose voters came from areas with the most graduates gave One
+Nation the smallest share, and the Greens the largest.
 
-- `aec_dop`: the AEC’s House of Representatives distributions of
-  preferences for 2016, 2019, 2022 and 2025.
-- `booth_census`: first preferences and the 2021 Census profile for
-  every 2025 polling place.
-- `division_census`: the same profile for the 150 divisions.
-- `community_independents`: the independents Climate 200 supported at
-  the 2022 and 2025 elections.
+## Functions
 
-Results are © Commonwealth of Australia (Australian Electoral
-Commission) and Census data are from the Australian Bureau of
-Statistics, both published under the Creative Commons Attribution 4.0
-International Licence. This package is not connected with either or
-endorsed by them.
+### Read a count
 
-The AEC sometimes takes its results site offline. The bundled data still
-work, and
-[`?sc_booth_votes`](https://charlescoverdale.github.io/scrutineer/reference/sc_booth_votes.md)
-says how to read the Internet Archive’s copies instead.
+| Function | What it gives |
+|----|----|
+| [`sc_stages()`](https://charlescoverdale.github.io/scrutineer/reference/sc_stages.md) | A tidy table of a count, from an AEC file or any table of votes |
+| [`sc_ncp()`](https://charlescoverdale.github.io/scrutineer/reference/sc_ncp.md) | The votes when a given number of candidates remain, such as the last three |
+| [`sc_transfers()`](https://charlescoverdale.github.io/scrutineer/reference/sc_transfers.md) | Where each excluded candidate’s ballots went |
+
+### Learn where preferences go
+
+| Function | What it gives |
+|----|----|
+| [`sc_flows()`](https://charlescoverdale.github.io/scrutineer/reference/sc_flows.md) | Preference flows between parties, learned from real counts |
+| [`sc_as_flows()`](https://charlescoverdale.github.io/scrutineer/reference/sc_as_flows.md) | Flows you choose yourself |
+| [`sc_split()`](https://charlescoverdale.github.io/scrutineer/reference/sc_split.md) | How one party’s ballots divide among the candidates left |
+| [`sc_party_groups()`](https://charlescoverdale.github.io/scrutineer/reference/sc_party_groups.md), [`sc_group()`](https://charlescoverdale.github.io/scrutineer/reference/sc_group.md), [`sc_regroup()`](https://charlescoverdale.github.io/scrutineer/reference/sc_regroup.md) | The groups that parties are put in, and how to change them |
+
+### Replay counts and find margins
+
+| Function | What it gives |
+|----|----|
+| [`sc_margins()`](https://charlescoverdale.github.io/scrutineer/reference/sc_margins.md) | The published margin, and the smallest shift that changes the winner |
+| [`sc_count()`](https://charlescoverdale.github.io/scrutineer/reference/sc_count.md) | A count replayed from first preferences or any later point |
+| [`sc_backtest()`](https://charlescoverdale.github.io/scrutineer/reference/sc_backtest.md) | How often replayed counts match the real ones |
+| [`sc_notional()`](https://charlescoverdale.github.io/scrutineer/reference/sc_notional.md) | An election’s votes moved onto other boundaries |
+
+### Polling places and the Census
+
+| Function | What it gives |
+|----|----|
+| [`sc_booth_votes()`](https://charlescoverdale.github.io/scrutineer/reference/sc_booth_votes.md) | Votes at every polling place |
+| [`sc_sa1_votes()`](https://charlescoverdale.github.io/scrutineer/reference/sc_sa1_votes.md) | How many people from each small area (SA1) voted at each polling place |
+| [`sc_census()`](https://charlescoverdale.github.io/scrutineer/reference/sc_census.md) | A Census profile of every SA1, for 2016 or 2021 |
+| [`sc_catchments()`](https://charlescoverdale.github.io/scrutineer/reference/sc_catchments.md) | The same profile for the voters of a polling place or seat |
+| [`sc_clear_cache()`](https://charlescoverdale.github.io/scrutineer/reference/sc_clear_cache.md) | Deletes downloaded files, so that the next call downloads again |
+
+### Good to know
+
+- **Federal elections only.** The counts for 2016, 2019, 2022 and 2025
+  come with the package as `aec_dop`. A state count in the same shape
+  works too.
+- **Margins are estimates.** Preferences are averages for each group of
+  parties. A seat where they ran far from the average can be closer than
+  [`sc_margins()`](https://charlescoverdale.github.io/scrutineer/reference/sc_margins.md)
+  says. `sc_flows(boot = 200)` adds a range: for three of the ten seats
+  above (Durack, Lyne and O’Connor) it goes past 6 points.
+- **The party groups are the author’s judgement.** All independents are
+  one group, unless you split them with
+  [`sc_regroup()`](https://charlescoverdale.github.io/scrutineer/reference/sc_regroup.md).
+- **Census profiles describe neighbourhoods, not voters.** They say
+  where a polling place’s voters live, not who they are.
+- **The AEC’s results site is sometimes offline.** The bundled data
+  still work, and
+  [`?sc_booth_votes`](https://charlescoverdale.github.io/scrutineer/reference/sc_booth_votes.md)
+  explains how to use saved copies of the site.
+- **More reading:** [the margin that
+  matters](https://charlescoverdale.github.io/scrutineer/articles/margins.html),
+  [the Census behind every
+  booth](https://charlescoverdale.github.io/scrutineer/articles/census.html),
+  and [the 2025 election counted with Victoria’s
+  preferences](https://charlescoverdale.github.io/scrutineer/articles/victoria.html).
+
+## Academic references
+
+- Blom, M., Teague, V., Stuckey, P. J. and Tidhar, R. (2016). Efficient
+  computation of exact IRV margins. *ECAI 2016*, Frontiers in Artificial
+  Intelligence and Applications, 480-488.
+  [doi:10.3233/978-1-61499-672-9-480](https://doi.org/10.3233/978-1-61499-672-9-480).
+  The search behind
+  [`sc_margins()`](https://charlescoverdale.github.io/scrutineer/reference/sc_margins.md).
+- Hunter, D. R. (2004). MM algorithms for generalized Bradley-Terry
+  models. *Annals of Statistics*, 32(1), 384-406.
+  [doi:10.1214/aos/1079120141](https://doi.org/10.1214/aos/1079120141).
+  How
+  [`sc_flows()`](https://charlescoverdale.github.io/scrutineer/reference/sc_flows.md)
+  fits its model.
 
 ## Related packages
 
-- [readaec](https://github.com/charlescoverdale/readaec) downloads AEC
-  results for every federal election since 2004.
-  [`sc_stages()`](https://charlescoverdale.github.io/scrutineer/reference/sc_stages.md)
-  reads the table its `get_dop()` returns.
+| Package | What it does |
+|----|----|
+| [readaec](https://github.com/charlescoverdale/readaec) | Downloads federal election results since 2004 |
+| [eechidna](https://github.com/jforbes14/eechidna) | Election results and Census data, 2001 to 2022 (on GitHub, no longer on CRAN) |
+| [ozmaps](https://CRAN.R-project.org/package=ozmaps) | Maps of Australia, including federal electorates |
 
-## Limitations
+## Licence
 
-- Flows are averages for each party group, and the groups are the
-  author’s judgement: see
-  [`?sc_party_groups`](https://charlescoverdale.github.io/scrutineer/reference/sc_party_groups.md).
-  The model assumes the split between two candidates does not depend on
-  who else is still in the count. Independents are one group unless
-  split with
-  [`sc_regroup()`](https://charlescoverdale.github.io/scrutineer/reference/sc_regroup.md).
-- A seat whose preferences run far from the average can be closer than
-  [`sc_margins()`](https://charlescoverdale.github.io/scrutineer/reference/sc_margins.md)
-  says. `sc_flows(x, boot = 200)` gives each margin a range that allows
-  for this;
-  [`?sc_margins`](https://charlescoverdale.github.io/scrutineer/reference/sc_margins.md)
-  says how well those ranges held up where the true answer is known.
-- Counts at polling places apply the same flows to each place, and
-  notional results assume an SA1’s voters vote like the rest of the
-  polling place they used.
-- Booth profiles describe the neighbourhoods voters came from, not the
-  voters, and Census figures are from 2021.
-- Bundled data and downloads cover federal elections. State counts in
-  the same shape still run through
-  [`sc_stages()`](https://charlescoverdale.github.io/scrutineer/reference/sc_stages.md)
-  and the rest.
+The package is under the MIT licence. Election results are ©
+Commonwealth of Australia (Australian Electoral Commission), and Census
+data are from the Australian Bureau of Statistics, both under the
+[Creative Commons Attribution 4.0
+licence](https://creativecommons.org/licenses/by/4.0/). The package is
+not connected with either.
+
+Please report problems at [GitHub
+Issues](https://github.com/charlescoverdale/scrutineer/issues).
+
+## Keywords
+
+Australian elections, preferential voting, instant-runoff voting,
+preference flows, marginal seats, two-candidate preferred, distribution
+of preferences, Census, electorates, polling places

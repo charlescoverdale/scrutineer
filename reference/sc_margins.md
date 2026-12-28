@@ -122,9 +122,10 @@ the preferences there were far from the average. The 90 per cent
 interval held the true margin in 92 seats of 93.
 
 The second compares the modelled split of each federal bundle with the
-real one. With flows fitted on the same elections, 90 per cent ranges
-held the real split 95 per cent of the time with two candidates left and
-91 per cent with three, but 83 per cent with four and 75 per cent with
+real one, by the share that went to the candidate who received most of
+it. With flows fitted on the same elections, 90 per cent ranges held
+that share 95 per cent of the time with two candidates left and 91 per
+cent with three, but about 82 per cent with four and 75 per cent with
 five. So treat the interval as too narrow when `pivot_remaining` is 5,
 and when `flows` comes from other elections, where the same figures ran
 from 55 to 95 per cent.
