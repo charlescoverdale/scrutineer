@@ -32,7 +32,7 @@ apart from other independents.
 Support from Climate 200 is used as an observable marker of a
 "community" or "teal" independent; it is not a claim about any
 candidate's views. Rebekha Sharkie (Mayo), also supported, is left out
-because she stood for Centre Alliance. No list for 2019 could be
+as a Centre Alliance candidate. No list for 2019 could be
 verified, so 2019 independents stay in \code{IND}.
 }
 \keyword{datasets}
