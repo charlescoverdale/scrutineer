@@ -18,6 +18,10 @@ hidden <- m[m$tcp_margin >= 6 & m$effective_margin < 6, ]
 past <- sc_backtest(s25, sc_flows(st[st$year < 2025, ]))
 f1 <- function(x) formatC(x, format = "f", digits = 1)
 fp <- s25[s25$count == 0, ]
+# First-preference shares by education: booths in ten groups of equal votes
+bc <- booth_census[order(booth_census$degree), ]
+tenth <- pmin(10, ceiling(10 * cumsum(bc$formal) / sum(bc$formal)))
+edu <- function(v, k) round(weighted.mean(bc[[v]][tenth == k], bc$formal[tenth == k]))
 led <- sum(fp$elected[ave(fp$votes, fp$division, FUN = max) == fp$votes])
 stopifnot(nrow(hidden) == 10, rich$pivot_out == "Justine ELLIOT",
           rich$alt_winner_party == "GRN")
@@ -109,7 +113,7 @@ fit <- lm(fp_on ~ degree + trade + age_65_plus + other_language,
 round(coef(fit), 2)
 ```
 
-![One Nation's first-preference vote falls from 12% in the tenth of 2025 booths with the fewest graduates to 2% in the tenth with the most, while the Greens rise from 7% to 19%.](man/figures/README-census.png)
+![2025 booths ranked by their voters' share of graduates and split into ten groups with equal numbers of votes: One Nation's first-preference vote falls from `r edu("fp_on", 1)`% in the group with the fewest graduates to `r edu("fp_on", 10)`% in the group with the most, while the Greens rise from `r edu("fp_grn", 1)`% to `r edu("fp_grn", 10)`%.](man/figures/README-census.png)
 
 The booths whose voters came from areas with the most graduates gave One Nation the smallest share, and the Greens the largest.
 
@@ -154,7 +158,7 @@ The booths whose voters came from areas with the most graduates gave One Nation 
 ### Good to know
 
 - **Federal elections only.** The counts for 2016, 2019, 2022 and 2025 come with the package as `aec_dop`. A state count in the same shape works too.
-- **Margins are estimates.** Preferences are averages for each group of parties. A seat where they ran far from the average can be closer than `sc_margins()` says. `sc_flows(boot = 200)` adds a range: for three of the ten seats above (Durack, Lyne and O'Connor) it goes past 6 points.
+- **Margins are estimates.** Preferences are averages for each group of parties. A seat where they ran far from the average can be closer than `sc_margins()` says, or safer. `sc_flows(boot = 200)` adds a range: for three of the ten seats above (Durack, Lyne and O'Connor) it goes past 6 points.
 - **The party groups are the author's judgement.** All independents are one group, unless you split them with `sc_regroup()`.
 - **Census profiles describe neighbourhoods, not voters.** They say where a polling place's voters live, not who they are.
 - **The AEC's results site is sometimes offline.** The bundled data still work, and `?sc_booth_votes` explains how to use saved copies of the site.

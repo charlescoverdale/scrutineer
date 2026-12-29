@@ -85,6 +85,13 @@ test_that("margins agree with those worked out from every ballot", {
   expect_true(all(c("Ballina", "Heffron", "Maitland", "Willoughby") %in% found))
   expect_lte(length(setdiff(found, truly)), 1)
   expect_lt(mean(abs(m$effective_votes - true$true_margin)), 25)
+  # Averages can put the answer out either way: ?sc_margins gives these.
+  low <- m$effective_votes < true$true_margin - 1
+  expect_equal(m$division[low], c("Davidson", "Heffron", "Maitland", "Willoughby"))
+  at <- function(d) round(c(m$effective_votes[m$division == d],
+                            true$true_margin[true$division == d]))
+  expect_equal(at("Heffron"), c(5385, 5824))
+  expect_equal(at("Lismore"), c(1172, 209))
 })
 
 test_that("no shift can beat the published margin by coming back to it", {

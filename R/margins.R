@@ -29,7 +29,8 @@
 #'
 #' Counts before the last few rarely matter and take much longer to search:
 #' see `max_remaining`. Shifts at counts before that limit are not looked at,
-#' so the effective margin is an upper bound on the smallest shift.
+#' so for the flows given the effective margin can be too large but never too
+#' small. The flows are averages, and they can put it out either way.
 #'
 #' @section How sure is it?:
 #' The flow model gives averages, and the shift found can hinge on them. If
@@ -44,7 +45,14 @@
 #' than the published margin. `sc_margins()` also reports five: four of those
 #' and Davidson, by 25 votes. It misses Lismore, where 209 votes would have done
 #' and it reports 1,172, because the preferences there were far from the
-#' average. The 90 per cent interval held the true margin in 92 seats of 93.
+#' average. In four seats it reports fewer votes than were needed, the most in
+#' Heffron: 5,385 against 5,824.
+#'
+#' The 90 per cent interval held the true margin in four of the five seats, all
+#' but Lismore. It also held it in the other 88, but that says little: in most
+#' of those the refits agree on the published margin and the interval has no
+#' width. The flows came from the same 93 counts, so expect to do less well with flows
+#' from another election.
 #'
 #' The second compares the modelled split of each federal bundle with the real
 #' one, by the share that went to the candidate who received most of it. With

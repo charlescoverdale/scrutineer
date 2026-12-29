@@ -2,7 +2,8 @@
 title: "The 2025 federal election, counted with Victoria's preferences"
 description: >
   The same 2025 federal first preferences, counted with Victoria's 2026
-  preference flows: Labor loses four seats and the Coalition gains.
+  preference flows: Labor wins four fewer seats than with federal flows, and the
+  Coalition four more.
 ---
 
 <!-- Source file. Edit this, then run Rscript vignettes/precompute.R from the
@@ -156,6 +157,15 @@ tally <- do.call(rbind, lapply(names(replays), function(n) {
 }))
 s_own <- seats(own)
 s_vic <- seats(vw)
+s_real <- seats(actual)
+# The text and the description say these.
+stopifnot(s_real[["ALP"]] == 94, own_right == 148,
+          s_own[["ALP"]] - s_vic[["ALP"]] == 4,
+          s_vic[["COAL"]] - s_own[["COAL"]] == 4,
+          identical(own$division[own$candidate != actual$candidate],
+                    c("Bullwinkel", "Monash")),
+          identical(actual$bloc[own$candidate != actual$candidate], c("ALP", "COAL")),
+          identical(own$bloc[own$candidate != actual$candidate], c("COAL", "IND")))
 
 # The two other ways to treat independents.
 x25_ind <- as_ind(x25)
@@ -240,22 +250,32 @@ candidate is knocked out, let their voters' preferences go where
 Victorians' went at the state election on 28 November 2026. Then count every
 seat again.
 
-`r tools::toTitleCase(words[nrow(flips)])` seats change hands. Labor falls
-from `r s_own[["ALP"]]` seats to `r s_vic[["ALP"]]`, still a majority, and the
-Coalition rises from `r s_own[["COAL"]]` to `r s_vic[["COAL"]]`. The Greens
-pick up Melbourne and Wills from Labor, and the Liberals take two teal seats.
+Labor won `r s_real[["ALP"]]` of the 150 seats in 2025. The yardstick here is not
+that result but a recount of it with average federal preferences, so that the
+only thing that changes is where preferences go. The recount gives Labor
+`r s_own[["ALP"]]` seats. It picks the real winner in `r own_right` of 150: it
+hands Bullwinkel, which Labor won, to the Liberals, and Monash, which the
+Liberals won, to an independent.
+
+Swap in Victoria's preferences and `r words[nrow(flips)]` seats change hands.
+Labor falls from `r s_own[["ALP"]]` seats to `r s_vic[["ALP"]]`, still a majority,
+and the Coalition rises from `r s_own[["COAL"]]` to `r s_vic[["COAL"]]`. The Greens
+pick up Melbourne and Wills from Labor, and the Liberals take Kooyong and Monash
+from the teals.
 That Labor loses seats is close to certain; exactly which ones is not.
 No first preference changed; only where the ballots went next.
 
-```{r hero, echo = FALSE, fig.height = 4.6, fig.alt = sprintf("Dot chart of seats won by Labor, the Coalition, the Greens and independents when the 2025 federal first preferences are counted with preference flows from the 2016, 2019, 2022 and 2025 federal elections and from the 2026 Victorian election. Labor wins between %d and %d seats with any federal flows and %d with Victoria's; the Coalition between %d and %d, and %d with Victoria's.", min(tally$seats[tally$bloc == 'ALP' & tally$flows != 'Vic 2026']), max(tally$seats[tally$bloc == 'ALP' & tally$flows != 'Vic 2026']), s_vic[['ALP']], min(tally$seats[tally$bloc == 'COAL' & tally$flows != 'Vic 2026']), max(tally$seats[tally$bloc == 'COAL' & tally$flows != 'Vic 2026']), s_vic[['COAL']])}
-h <- tally[tally$bloc %in% c("ALP", "COAL", "GRN", "IND"), ]
-h$flows <- factor(h$flows, levels = c("2016", "2019", "2022", "2025", "Vic 2026"),
-                  labels = c("Federal 2016", "Federal 2019", "Federal 2022",
-                             "Federal 2025", "Victoria 2026"))
+```{r hero, echo = FALSE, fig.height = 4.6, fig.alt = sprintf("Dot chart of seats won by Labor, the Coalition, the Greens and independents in 2025, and when the 2025 federal first preferences are counted with preference flows from the 2016, 2019, 2022 and 2025 federal elections and from the 2026 Victorian election. Labor really won %d seats and the Coalition %d. Labor wins between %d and %d seats with any federal flows and %d with Victoria's; the Coalition between %d and %d, and %d with Victoria's.", s_real[['ALP']], s_real[['COAL']], min(tally$seats[tally$bloc == 'ALP' & tally$flows != 'Vic 2026']), max(tally$seats[tally$bloc == 'ALP' & tally$flows != 'Vic 2026']), s_vic[['ALP']], min(tally$seats[tally$bloc == 'COAL' & tally$flows != 'Vic 2026']), max(tally$seats[tally$bloc == 'COAL' & tally$flows != 'Vic 2026']), s_vic[['COAL']])}
+h <- rbind(data.frame(flows = "real", bloc = names(party_name), seats = as.numeric(s_real)),
+           tally)
+h <- h[h$bloc %in% c("ALP", "COAL", "GRN", "IND"), ]
+h$flows <- factor(h$flows, levels = c("real", "2016", "2019", "2022", "2025", "Vic 2026"),
+                  labels = c("Real result 2025", "Federal 2016", "Federal 2019",
+                             "Federal 2022", "Federal 2025", "Victoria 2026"))
 h$bloc <- factor(h$bloc, levels = c("ALP", "COAL", "IND", "GRN"))
 ggplot(h, aes(seats, flows, colour = bloc)) +
   geom_vline(xintercept = 76, colour = muted, linetype = "dashed", linewidth = 0.4) +
-  annotate("text", x = 76.8, y = 5.45, label = "Majority, 76", hjust = 0,
+  annotate("text", x = 76.8, y = 6.45, label = "Majority, 76", hjust = 0,
            colour = muted, size = 3.2, family = "Lato") +
   geom_point(size = 3.6) +
   geom_text(aes(label = seats), nudge_y = 0.32, size = 3.2, family = "Lato",
@@ -263,8 +283,8 @@ ggplot(h, aes(seats, flows, colour = bloc)) +
   scale_colour_manual(values = party_col, labels = party_name, name = NULL) +
   scale_x_continuous(limits = c(0, 100), breaks = seq(0, 100, 25)) +
   scale_y_discrete(limits = rev) +
-  labs(title = sprintf("Same votes, Victoria's preferences: Labor loses %s seats", words[s_own[["ALP"]] - s_vic[["ALP"]]]),
-       subtitle = "Seats won when 2025 federal first preferences are counted with each election's preference flows",
+  labs(title = sprintf("Same votes, Victoria's preferences: %s fewer seats for Labor", words[s_own[["ALP"]] - s_vic[["ALP"]]]),
+       subtitle = "Seats won in 2025, and when its first preferences are counted with each election's preference flows",
        x = "Seats (of 150)", y = NULL, caption = src) +
   theme_showcase() +
   theme(legend.position = "top", legend.justification = "left",
@@ -273,8 +293,8 @@ ggplot(h, aes(seats, flows, colour = bloc)) +
         panel.grid.major.y = element_blank())
 ```
 
-The four federal rows are the control. Counted with the preferences of each
-federal election since 2016, the 2025 votes give Labor between
+The top row is the real result. The four federal rows are the control. Counted
+with the preferences of each federal election since 2016, the 2025 votes give Labor between
 `r min(tally$seats[tally$bloc == "ALP" & tally$flows != "Vic 2026"])` and
 `r max(tally$seats[tally$bloc == "ALP" & tally$flows != "Vic 2026"])` seats and
 the Coalition between
@@ -283,9 +303,8 @@ the Coalition between
 Coalition does best with the most recent flows, and better still with
 Victoria's. Any change of flows moves some close seats: older federal flows
 move between `r min(fed_moves)` and `r max(fed_moves)`. Victoria's move
-`r words[nrow(flips)]`, all away from Labor and the teals. Counting the 2025
-votes with 2025's own flows reproduces `r own_right` of the 150 real winners,
-so the gap between the last two rows is the preferences, not the method.
+`r words[nrow(flips)]`, all away from Labor and the teals. The last two rows use
+the same votes and the same method, so the gap between them is the preferences.
 
 ## Which seats
 
@@ -453,7 +472,8 @@ ggplot(bd, aes(n, fill = point)) +
   theme(panel.grid.major.x = element_blank())
 ```
 
-Labor loses seats in `r loses` of the 200 trials, and between
+Against the same votes counted with federal preferences, Labor loses seats in
+`r loses` of the 200 trials, and between
 `r q(alp_loss, 0.05)` and `r q(alp_loss, 0.95)` in nine out of ten. The Coalition gains between
 `r q(coal_gain, 0.05)` and `r q(coal_gain, 0.95)`. The direction is solid. The list
 of seats is not. `r flips$division[1]` changes hands in

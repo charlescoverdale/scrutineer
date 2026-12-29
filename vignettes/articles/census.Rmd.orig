@@ -70,7 +70,7 @@ by_tenth <- function(measure, parties = c("ALP", "COAL", "GRN", "ON", "IND")) {
                share = as.numeric(tapply(d[[p]] * d$formal, d$tenth, sum) /
                                     tapply(d$formal, d$tenth, sum)))
   }))
-  attr(out, "range") <- tapply(d[[measure]], d$tenth, function(x) range(x))
+  attr(out, "booths") <- as.vector(table(d$tenth))
   attr(out, "mid") <- as.numeric(tapply(d[[measure]] * d$formal, d$tenth, sum) /
                                    tapply(d$formal, d$tenth, sum))
   out
@@ -127,7 +127,13 @@ Below, "voters with a degree" is shorthand for the degree share of the
 neighbourhoods voters came from. The first thing it shows is how sharply the
 vote splits on education.
 
-```{r hero, echo = FALSE, fig.alt = sprintf("Line chart of 2025 first-preference vote by tenth of booths ranked by the share of voters with a university degree. One Nation falls from %s per cent in the least degree-educated tenth to %s per cent in the most; the Greens rise from %s to %s per cent; independents jump to %s per cent in the top tenth.", fmt(at(edu, 'ON', 1)), fmt(at(edu, 'ON', 10)), fmt(at(edu, 'GRN', 1)), fmt(at(edu, 'GRN', 10)), fmt(at(edu, 'IND', 10)))}
+The first two charts rank the booths by a Census measure and split them into ten
+groups with equal numbers of votes, not equal numbers of booths. Booths with few
+graduates tend to be small, so the first group in the chart below holds
+`r format(attr(edu, "booths")[1], big.mark = ",")` booths and the last
+`r attr(edu, "booths")[10]`.
+
+```{r hero, echo = FALSE, fig.alt = sprintf("Line chart of 2025 first-preference vote in ten groups of booths with equal numbers of votes, ranked by the share of voters with a university degree. One Nation falls from %s per cent in the group with the fewest graduates to %s per cent in the group with the most; the Greens rise from %s to %s per cent; independents jump to %s per cent in the last group.", fmt(at(edu, 'ON', 1)), fmt(at(edu, 'ON', 10)), fmt(at(edu, 'GRN', 1)), fmt(at(edu, 'GRN', 10)), fmt(at(edu, 'IND', 10)))}
 lab <- edu[edu$tenth == 10, ]
 lab$y <- lab$share
 lab$y[lab$party == "COAL"] <- lab$y[lab$party == "COAL"] - 1.2
@@ -144,26 +150,26 @@ ggplot(edu, aes(tenth, share, colour = party)) +
   scale_y_continuous(labels = function(x) paste0(x, "%"), limits = c(0, NA)) +
   labs(title = sprintf("One Nation's vote falls from %s%% to %s%% across the education divide",
                        fmt(at(edu, "ON", 1)), fmt(at(edu, "ON", 10))),
-       subtitle = "First-preference vote, 2025, by tenth of booths ranked by the share of voters with a university degree",
+       subtitle = "First-preference vote, 2025. Booths ranked by the share of voters with a university degree,\nin ten groups of equal votes",
        x = NULL, y = NULL, caption = src) +
   theme_showcase() +
   theme(axis.text.x = element_text(colour = ink, lineheight = 1.1))
 ```
 
-In the tenth of booths whose voters are least likely to hold a degree, One
+In the group of booths whose voters are least likely to hold a degree, One
 Nation won `r fmt(at(edu, "ON", 1))`% of first preferences and the Greens
-`r fmt(at(edu, "GRN", 1))`%. In the most educated tenth, the Greens won
+`r fmt(at(edu, "GRN", 1))`%. In the most educated group, the Greens won
 `r fmt(at(edu, "GRN", 10))`% and One Nation `r fmt(at(edu, "ON", 10))`%.
 Independents took `r fmt(at(edu, "IND", 10))`% there, three quarters of it in
 seats with a candidate backed by Climate 200. Labor's vote rises with education
 from `r fmt(at(edu, "ALP", 1))`% to `r fmt(at(edu, "ALP", 8))`% in the eighth
-tenth, then falls back to `r fmt(at(edu, "ALP", 10))`% in the last. The
+group, then falls back to `r fmt(at(edu, "ALP", 10))`% in the last. The
 Coalition's falls gently, from `r fmt(at(edu, "COAL", 1))`% to
 `r fmt(at(edu, "COAL", 10))`%.
 
 ## Language at home
 
-```{r language, echo = FALSE, fig.alt = sprintf("Line chart of 2025 first-preference vote by tenth of booths ranked by the share of voters who speak a language other than English at home. Labor rises from %s to %s per cent and the Coalition falls from %s to %s per cent.", fmt(at(lang, 'ALP', 1)), fmt(at(lang, 'ALP', 10)), fmt(at(lang, 'COAL', 1)), fmt(at(lang, 'COAL', 10)))}
+```{r language, echo = FALSE, fig.alt = sprintf("Line chart of 2025 first-preference vote in ten groups of booths with equal numbers of votes, ranked by the share of voters who speak a language other than English at home. Labor rises from %s to %s per cent and the Coalition falls from %s to %s per cent.", fmt(at(lang, 'ALP', 1)), fmt(at(lang, 'ALP', 10)), fmt(at(lang, 'COAL', 1)), fmt(at(lang, 'COAL', 10)))}
 lg <- lang[lang$party %in% c("ALP", "COAL", "GRN", "ON"), ]
 lab <- lg[lg$tenth == 10, ]
 lab$y <- lab$share
@@ -181,16 +187,16 @@ ggplot(lg, aes(tenth, share, colour = party)) +
   scale_y_continuous(labels = function(x) paste0(x, "%"), limits = c(0, NA)) +
   labs(title = sprintf("Labor's vote runs from %s%% to %s%% as other languages become more common",
                        fmt(at(lang, "ALP", 1)), fmt(at(lang, "ALP", 10))),
-       subtitle = "First-preference vote, 2025, by tenth of booths ranked by the share of voters using another language at home",
+       subtitle = "First-preference vote, 2025. Booths ranked by the share of voters using another language at home,\nin ten groups of equal votes",
        x = NULL, y = NULL, caption = src) +
   theme_showcase() +
   theme(axis.text.x = element_text(colour = ink, lineheight = 1.1))
 ```
 
 Language cuts the other way. Labor's first-preference vote runs from
-`r fmt(at(lang, "ALP", 1))`% in the most English-only booths to
-`r fmt(at(lang, "ALP", 10))`% where a language other than English is most
-common at home; the Coalition's falls from `r fmt(at(lang, "COAL", 1))`% to
+`r fmt(at(lang, "ALP", 1))`% in the most English-only group of booths to
+`r fmt(at(lang, "ALP", 10))`% in the one where a language other than English is
+most common at home; the Coalition's falls from `r fmt(at(lang, "COAL", 1))`% to
 `r fmt(at(lang, "COAL", 10))`%. The two measures are not the same divide.
 Western Sydney is multilingual and has few graduates; the inner suburbs of
 Melbourne and Brisbane have many graduates and speak mostly English.
