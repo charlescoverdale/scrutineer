@@ -6,28 +6,36 @@ candidate is knocked out, let their voters’ preferences go where
 Victorians’ went at the state election on 28 November 2026. Then count
 every seat again.
 
-Six seats change hands. Labor falls from 93 seats to 89, still a
-majority, and the Coalition rises from 43 to 47. The Greens pick up
-Melbourne and Wills from Labor, and the Liberals take two teal seats.
-That Labor loses seats is close to certain; exactly which ones is not.
-No first preference changed; only where the ballots went next.
+Labor won 94 of the 150 seats in 2025. The yardstick here is not that
+result but a recount of it with average federal preferences, so that the
+only thing that changes is where preferences go. The recount gives Labor
+93 seats. It picks the real winner in 148 of 150: it hands Bullwinkel,
+which Labor won, to the Liberals, and Monash, which the Liberals won, to
+an independent.
+
+Swap in Victoria’s preferences and six seats change hands. Labor falls
+from 93 seats to 89, still a majority, and the Coalition rises from 43
+to 47. The Greens pick up Melbourne and Wills from Labor, and the
+Liberals take Kooyong and Monash from the teals. That Labor loses seats
+is close to certain; exactly which ones is not. No first preference
+changed; only where the ballots went next.
 
 ![Dot chart of seats won by Labor, the Coalition, the Greens and
-independents when the 2025 federal first preferences are counted with
-preference flows from the 2016, 2019, 2022 and 2025 federal elections
-and from the 2026 Victorian election. Labor wins between 92 and 95 seats
-with any federal flows and 89 with Victoria's; the Coalition between 36
-and 43, and 47 with Victoria's.](figures/victoria-hero-1.png)
+independents in 2025, and when the 2025 federal first preferences are
+counted with preference flows from the 2016, 2019, 2022 and 2025 federal
+elections and from the 2026 Victorian election. Labor really won 94
+seats and the Coalition 43. Labor wins between 92 and 95 seats with any
+federal flows and 89 with Victoria's; the Coalition between 36 and 43,
+and 47 with Victoria's.](figures/victoria-hero-1.png)
 
-The four federal rows are the control. Counted with the preferences of
-each federal election since 2016, the 2025 votes give Labor between 92
-and 95 seats and the Coalition between 36 and 43: the Coalition does
-best with the most recent flows, and better still with Victoria’s. Any
-change of flows moves some close seats: older federal flows move between
-4 and 9. Victoria’s move six, all away from Labor and the teals.
-Counting the 2025 votes with 2025’s own flows reproduces 148 of the 150
-real winners, so the gap between the last two rows is the preferences,
-not the method.
+The top row is the real result. The four federal rows are the control.
+Counted with the preferences of each federal election since 2016, the
+2025 votes give Labor between 92 and 95 seats and the Coalition between
+36 and 43: the Coalition does best with the most recent flows, and
+better still with Victoria’s. Any change of flows moves some close
+seats: older federal flows move between 4 and 9. Victoria’s move six,
+all away from Labor and the teals. The last two rows use the same votes
+and the same method, so the gap between them is the preferences.
 
 ## Which seats
 
@@ -131,12 +139,12 @@ the 2025 federal first preferences are counted with Victorian rather
 than federal preference flows. The median is 7 and 90% of trials fall
 between 2 and 13.](figures/victoria-boot-1.png)
 
-Labor loses seats in 199 of the 200 trials, and between 2 and 13 in nine
-out of ten. The Coalition gains between 2 and 11. The direction is
-solid. The list of seats is not. Wills changes hands in 81% of trials;
-the other five on the list do so in 32% to 55%. Seats that are not on it
-change as often as some that are: Forrest (43%), Goldstein (43%) and
-Richmond (40%).
+Against the same votes counted with federal preferences, Labor loses
+seats in 199 of the 200 trials, and between 2 and 13 in nine out of ten.
+The Coalition gains between 2 and 11. The direction is solid. The list
+of seats is not. Wills changes hands in 81% of trials; the other five on
+the list do so in 32% to 55%. Seats that are not on it change as often
+as some that are: Forrest (43%), Goldstein (43%) and Richmond (40%).
 
 ## What this is and is not
 

@@ -60,6 +60,10 @@
 <code><a href="../reference/sc_count.html">sc_count()</a></code> takes <code>exhaust</code> from the counts the flows were fitted on, unless given. That is 0 for federal elections, as before.</li>
 <li>Ties for last place follow section 274(9) of the Commonwealth Electoral Act 1918: the candidate who was behind at the last count that separated them goes out.</li>
 <li>
+<code><a href="../reference/sc_regroup.html">sc_regroup()</a></code> warns when a name in <code>candidates</code> is not in the data. It used to leave the counts as they were and say nothing, so “Mandy Nolan”, which the AEC writes “Mandy NOLAN”, stayed with the other independents.</li>
+<li>
+<code><a href="../reference/sc_stages.html">sc_stages()</a></code> warns when a count skips a stage or gains ballots part way.</li>
+<li>
 <code>aec_dop</code> had two candidates called “NA ABHIMANYU KUMAR” and “NA MERVIN JOSHUA”. They have a single name, and the missing one had been read as <code>NA</code>.</li>
 <li>
 <code>booth_census</code> counted unaffiliated candidates (<code>NAFD</code>) in Newcastle, Moore, Oxley and Calwell as others. They are now independents, as in <code><a href="../reference/sc_party_groups.html">sc_party_groups()</a></code>.</li>
@@ -84,7 +88,9 @@
 <li>
 <code><a href="../reference/sc_count.html">sc_count()</a></code> builds its output much faster, which matters for thousands of polling places.</li>
 <li>Tables that cannot be right are refused with a reason: two candidates with one name in a count, negative or missing votes, a missing count, a pair given twice or a missing weight in <code><a href="../reference/sc_as_flows.html">sc_as_flows()</a></code>, regions that count a voter twice, and numbers that should be whole. <code><a href="../reference/sc_notional.html">sc_notional()</a></code> warns when many of its SA1s have no votes, a sign of the wrong edition.</li>
-<li>The README and articles are built from the package. The margins article said nine seats were closer than their published margin; it now says ten seats that did not look marginal were. The Census and Victoria articles had statements the data do not support, and the Victoria article overstated how sure it was which seats change hands.</li>
+<li>The README and articles are built from the package. The margins article said nine seats were closer than their published margin; it now says ten seats that did not look marginal were. The Census and Victoria articles had statements the data do not support, and the Victoria article overstated how sure it was which seats change hands. It also gave Labor’s 93 seats without saying that this is a recount with average preferences: Labor won 94. What the Census article and the README called a tenth of booths is a group with a tenth of the votes.</li>
+<li>
+<code><a href="../reference/sc_margins.html">?sc_margins</a></code> called the effective margin an upper bound. It is one only for the flows given: average flows can also make it too small, as in four of the 93 New South Wales seats. <code><a href="../reference/sc_notional.html">?sc_notional</a></code> now says how far out its estimates are.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>

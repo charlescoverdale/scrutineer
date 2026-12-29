@@ -47,6 +47,9 @@ If `x` has no `transfer` column, transfers are worked out from the
 change in each candidate's votes from one count to the next, and a
 candidate who drops out of `x` at a count is taken to be excluded at it.
 
+Ballots can run out during a count, but none can be added to it. A count
+whose total rises, or that skips a count number, gives a warning.
+
 ## Examples
 
 ``` r

@@ -82,6 +82,17 @@ two-candidate-preferred count by polling place
 (`sc_booth_votes(type = "tcp")`) and `by = "party"` for the notional
 two-party-preferred vote instead.
 
+## How far out is it?
+
+Put back into its own 150 seats, where the full count is known, the 2025
+vote comes out 0.3 points from the real first preference shares on
+average. The Liberals come out 0.5 points too low on average and 2.9 too
+low in the worst seat (Macnamara), because the votes that are not
+counted at polling places lean more to them than the SA1s' other votes
+do. That is the error from declaration votes. On other boundaries,
+assuming that an SA1's voters vote like the rest of their polling place
+adds to it.
+
 ## See also
 
 [`sc_count()`](https://charlescoverdale.github.io/scrutineer/reference/sc_count.md),

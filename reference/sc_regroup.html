@@ -83,7 +83,9 @@ polling place), with columns <code>division</code>, <code>candidate</code> and <
 <dt id="arg-candidates">candidates<a class="anchor" aria-label="anchor" href="#arg-candidates"></a></dt>
 <dd><p>A data frame with columns <code>division</code>, <code>candidate</code> and
 <code>group</code>, and optionally <code>year</code>, naming the candidates to move.
-Candidate names must match <code>x</code> exactly.</p></dd>
+Names must be spelt as in <code>x</code>; the AEC writes surnames in capitals, as in
+<code>"Justine ELLIOT"</code>. Rows for seats that are not in <code>x</code> are ignored. A
+warning lists any other row that matches nobody.</p></dd>
 
 
 <dt id="arg-groups">groups<a class="anchor" aria-label="anchor" href="#arg-groups"></a></dt>

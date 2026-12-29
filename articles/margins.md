@@ -243,7 +243,8 @@ smaller than the published margin.
 which sees only the totals at each count, finds four of the five, adds
 one that was not (by 25 votes), and misses Lismore, where preferences
 ran far from the state’s average. Its 90% range held the true margin in
-92 of the 93.
+four of those five, all but Lismore. The flows came from the same
+counts, so this is the method at its best.
 
 ## Ask your own question
 
@@ -281,9 +282,9 @@ how-to-vote card that sends Labor preferences elsewhere.
   can give some of them their own, as the [Victoria
   article](https://charlescoverdale.github.io/scrutineer/articles/victoria.md)
   does for candidates Climate 200 supported.
-- The effective margin is found from average flows. A seat where
-  preferences run far from the average, as in Lismore in 2015, can be
-  closer than it says.
+- The effective margin is found from average flows. Where preferences
+  run far from the average a seat can be closer than it says, as Lismore
+  was in 2015, or safer, as Heffron was.
 - Ranges are about right when the shift comes with two or three
   candidates left and too narrow with four or five: see
   [`?sc_margins`](https://charlescoverdale.github.io/scrutineer/reference/sc_margins.md).

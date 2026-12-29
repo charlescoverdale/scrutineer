@@ -133,13 +133,16 @@ round(coef(fit), 2)
 #>          10.96          -0.16           0.11          -0.09          -0.04
 ```
 
-![One Nation’s first-preference vote falls from 12% in the tenth of 2025
-booths with the fewest graduates to 2% in the tenth with the most, while
-the Greens rise from 7% to 19%.](reference/figures/README-census.png)
+![2025 booths ranked by their voters’ share of graduates and split into
+ten groups with equal numbers of votes: One Nation’s first-preference
+vote falls from 12% in the group with the fewest graduates to 2% in the
+group with the most, while the Greens rise from 7% to
+19%.](reference/figures/README-census.png)
 
-One Nation’s first-preference vote falls from 12% in the tenth of 2025
-booths with the fewest graduates to 2% in the tenth with the most, while
-the Greens rise from 7% to 19%.
+2025 booths ranked by their voters’ share of graduates and split into
+ten groups with equal numbers of votes: One Nation’s first-preference
+vote falls from 12% in the group with the fewest graduates to 2% in the
+group with the most, while the Greens rise from 7% to 19%.
 
 The booths whose voters came from areas with the most graduates gave One
 Nation the smallest share, and the Greens the largest.
@@ -190,8 +193,8 @@ Nation the smallest share, and the Greens the largest.
 - **Margins are estimates.** Preferences are averages for each group of
   parties. A seat where they ran far from the average can be closer than
   [`sc_margins()`](https://charlescoverdale.github.io/scrutineer/reference/sc_margins.md)
-  says. `sc_flows(boot = 200)` adds a range: for three of the ten seats
-  above (Durack, Lyne and O’Connor) it goes past 6 points.
+  says, or safer. `sc_flows(boot = 200)` adds a range: for three of the
+  ten seats above (Durack, Lyne and O’Connor) it goes past 6 points.
 - **The party groups are the author’s judgement.** All independents are
   one group, unless you split them with
   [`sc_regroup()`](https://charlescoverdale.github.io/scrutineer/reference/sc_regroup.md).

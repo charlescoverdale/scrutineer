@@ -30,8 +30,10 @@ sc_regroup(x, candidates, groups = sc_party_groups())
 - candidates:
 
   A data frame with columns `division`, `candidate` and `group`, and
-  optionally `year`, naming the candidates to move. Candidate names must
-  match `x` exactly.
+  optionally `year`, naming the candidates to move. Names must be spelt
+  as in `x`; the AEC writes surnames in capitals, as in
+  `"Justine ELLIOT"`. Rows for seats that are not in `x` are ignored. A
+  warning lists any other row that matches nobody.
 
 - groups:
 

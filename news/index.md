@@ -45,6 +45,12 @@
 - Ties for last place follow section 274(9) of the Commonwealth
   Electoral Act 1918: the candidate who was behind at the last count
   that separated them goes out.
+- [`sc_regroup()`](https://charlescoverdale.github.io/scrutineer/reference/sc_regroup.md)
+  warns when a name in `candidates` is not in the data. It used to leave
+  the counts as they were and say nothing, so “Mandy Nolan”, which the
+  AEC writes “Mandy NOLAN”, stayed with the other independents.
+- [`sc_stages()`](https://charlescoverdale.github.io/scrutineer/reference/sc_stages.md)
+  warns when a count skips a stage or gains ballots part way.
 - `aec_dop` had two candidates called “NA ABHIMANYU KUMAR” and “NA
   MERVIN JOSHUA”. They have a single name, and the missing one had been
   read as `NA`.
@@ -109,6 +115,16 @@
   now says ten seats that did not look marginal were. The Census and
   Victoria articles had statements the data do not support, and the
   Victoria article overstated how sure it was which seats change hands.
+  It also gave Labor’s 93 seats without saying that this is a recount
+  with average preferences: Labor won 94. What the Census article and
+  the README called a tenth of booths is a group with a tenth of the
+  votes.
+- [`?sc_margins`](https://charlescoverdale.github.io/scrutineer/reference/sc_margins.md)
+  called the effective margin an upper bound. It is one only for the
+  flows given: average flows can also make it too small, as in four of
+  the 93 New South Wales seats.
+  [`?sc_notional`](https://charlescoverdale.github.io/scrutineer/reference/sc_notional.md)
+  now says how far out its estimates are.
 
 ### Bug fixes
 

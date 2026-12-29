@@ -14,33 +14,40 @@ with a degree” is shorthand for the degree share of the neighbourhoods
 voters came from. The first thing it shows is how sharply the vote
 splits on education.
 
-![Line chart of 2025 first-preference vote by tenth of booths ranked by
-the share of voters with a university degree. One Nation falls from 12
-per cent in the least degree-educated tenth to 2 per cent in the most;
-the Greens rise from 7 to 19 per cent; independents jump to 16 per cent
-in the top tenth.](figures/census-hero-1.png)
+The first two charts rank the booths by a Census measure and split them
+into ten groups with equal numbers of votes, not equal numbers of
+booths. Booths with few graduates tend to be small, so the first group
+in the chart below holds 1,591 booths and the last 770.
 
-In the tenth of booths whose voters are least likely to hold a degree,
+![Line chart of 2025 first-preference vote in ten groups of booths with
+equal numbers of votes, ranked by the share of voters with a university
+degree. One Nation falls from 12 per cent in the group with the fewest
+graduates to 2 per cent in the group with the most; the Greens rise from
+7 to 19 per cent; independents jump to 16 per cent in the last
+group.](figures/census-hero-1.png)
+
+In the group of booths whose voters are least likely to hold a degree,
 One Nation won 12% of first preferences and the Greens 7%. In the most
-educated tenth, the Greens won 19% and One Nation 2%. Independents took
+educated group, the Greens won 19% and One Nation 2%. Independents took
 16% there, three quarters of it in seats with a candidate backed by
 Climate 200. Labor’s vote rises with education from 29% to 40% in the
-eighth tenth, then falls back to 32% in the last. The Coalition’s falls
+eighth group, then falls back to 32% in the last. The Coalition’s falls
 gently, from 35% to 29%.
 
 ## Language at home
 
-![Line chart of 2025 first-preference vote by tenth of booths ranked by
-the share of voters who speak a language other than English at home.
-Labor rises from 25 to 47 per cent and the Coalition falls from 38 to 23
-per cent.](figures/census-language-1.png)
+![Line chart of 2025 first-preference vote in ten groups of booths with
+equal numbers of votes, ranked by the share of voters who speak a
+language other than English at home. Labor rises from 25 to 47 per cent
+and the Coalition falls from 38 to 23 per
+cent.](figures/census-language-1.png)
 
 Language cuts the other way. Labor’s first-preference vote runs from 25%
-in the most English-only booths to 47% where a language other than
-English is most common at home; the Coalition’s falls from 38% to 23%.
-The two measures are not the same divide. Western Sydney is multilingual
-and has few graduates; the inner suburbs of Melbourne and Brisbane have
-many graduates and speak mostly English.
+in the most English-only group of booths to 47% in the one where a
+language other than English is most common at home; the Coalition’s
+falls from 38% to 23%. The two measures are not the same divide. Western
+Sydney is multilingual and has few graduates; the inner suburbs of
+Melbourne and Brisbane have many graduates and speak mostly English.
 
 ## Two kinds of three-way contest
 

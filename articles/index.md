@@ -19,4 +19,5 @@
   preferences](https://charlescoverdale.github.io/scrutineer/articles/victoria.md):
 
   The same 2025 federal first preferences, counted with Victoria’s 2026
-  preference flows: Labor loses four seats and the Coalition gains.
+  preference flows: Labor wins four fewer seats than with federal flows,
+  and the Coalition four more.
