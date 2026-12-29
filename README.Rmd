@@ -51,7 +51,7 @@ In a seat with three or four strong candidates, the result can depend on who com
 
 [readaec](https://github.com/charlescoverdale/readaec) downloads election results, and [eechidna](https://github.com/jforbes14/eechidna) bundles results and Census data for the elections from 2001 to 2022. Neither replays a count. General packages for preferential voting, such as [prefio](https://CRAN.R-project.org/package=prefio), work from the ballot papers themselves, and the AEC does not publish those for the House of Representatives.
 
-`scrutineer` works from what is published: how many votes passed from each excluded candidate to those still in. It also joins every polling place to the Census, through the AEC's count of where each neighbourhood voted.
+We built `scrutineer` to work from what is published: how many votes passed from each excluded candidate to those still in. It also joins every polling place to the Census, through the AEC's count of where each neighbourhood voted.
 
 ## Installation
 
@@ -143,7 +143,6 @@ The booths whose voters came from areas with the most graduates gave One Nation 
 | `sc_margins()` | The published margin, and the smallest shift that changes the winner |
 | `sc_count()` | A count replayed from first preferences or any later point |
 | `sc_backtest()` | How often replayed counts match the real ones |
-| `sc_notional()` | An election's votes moved onto other boundaries |
 
 ### Polling places and the Census
 

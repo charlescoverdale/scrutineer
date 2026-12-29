@@ -53,10 +53,6 @@
   at every polling place. Checked against the AEC's own two-candidate-preferred
   count by polling place for 2025: where the estimated final two match, the
   estimate is off by 1.7 percentage points on average.
-* `sc_notional()` moves an election's votes onto other boundaries (new
-  divisions, state electorates, local government areas) through votes by SA1,
-  ready for `sc_count()`. Rebuilt on the 2025 divisions, it reproduces each
-  division's first preference shares to within 0.3 points on average.
 * `sc_census()` gains `year = 2016`, the Census whose SA1s the AEC's 2019 and
   2022 votes-by-SA1 files use.
 * `sc_regroup()` moves named candidates into a group of their own, and the new
@@ -77,9 +73,7 @@
   polling places.
 * Tables that cannot be right are refused with a reason: two candidates with one
   name in a count, negative or missing votes, a missing count, a pair given twice
-  or a missing weight in `sc_as_flows()`, regions that count a voter twice, and
-  numbers that should be whole. `sc_notional()` warns when many of its SA1s have
-  no votes, a sign of the wrong edition.
+  or a missing weight in `sc_as_flows()`, and numbers that should be whole.
 * The README and articles are built from the package. The margins article said
   nine seats were closer than their published margin; it now says ten seats that
   did not look marginal were. The Census and Victoria articles had statements the
@@ -89,7 +83,7 @@
   the README called a tenth of booths is a group with a tenth of the votes.
 * `?sc_margins` called the effective margin an upper bound. It is one only for the
   flows given: average flows can also make it too small, as in four of the 93
-  New South Wales seats. `?sc_notional` now says how far out its estimates are.
+  New South Wales seats.
 
 ## Bug fixes
 

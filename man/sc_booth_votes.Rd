@@ -63,6 +63,5 @@ options(op)
 }
 }
 \seealso{
-\code{\link[=sc_count]{sc_count()}} to count each polling place, \code{\link[=sc_notional]{sc_notional()}} to
-move the votes onto other boundaries.
+\code{\link[=sc_count]{sc_count()}} to count each polling place.
 }

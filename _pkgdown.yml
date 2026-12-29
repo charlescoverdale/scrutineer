@@ -50,11 +50,10 @@ reference:
       - sc_count
       - sc_margins
       - sc_backtest
-  - title: "Polling places and boundaries"
-    desc: "Count every polling place, and move votes onto other boundaries."
+  - title: "Polling places"
+    desc: "Votes at every polling place."
     contents:
       - sc_booth_votes
-      - sc_notional
   - title: "Census bridge"
     desc: "Join election results to the 2016 or 2021 Census through votes by SA1."
     contents:

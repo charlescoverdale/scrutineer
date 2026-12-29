@@ -38,8 +38,7 @@
 #'   formal votes are dropped.
 #' @source Australian Electoral Commission, <https://results.aec.gov.au>,
 #'   licensed under CC BY 4.0.
-#' @seealso [sc_count()] to count each polling place, [sc_notional()] to
-#'   move the votes onto other boundaries.
+#' @seealso [sc_count()] to count each polling place.
 #' @export
 #' @examples
 #' \donttest{

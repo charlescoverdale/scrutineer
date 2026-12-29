@@ -55,10 +55,10 @@ as [prefio](https://CRAN.R-project.org/package=prefio), work from the
 ballot papers themselves, and the AEC does not publish those for the
 House of Representatives.
 
-`scrutineer` works from what is published: how many votes passed from
-each excluded candidate to those still in. It also joins every polling
-place to the Census, through the AEC’s count of where each neighbourhood
-voted.
+We built `scrutineer` to work from what is published: how many votes
+passed from each excluded candidate to those still in. It also joins
+every polling place to the Census, through the AEC’s count of where each
+neighbourhood voted.
 
 ## Installation
 
@@ -174,7 +174,6 @@ Nation the smallest share, and the Greens the largest.
 | `sc_margins()` | The published margin, and the smallest shift that changes the winner |
 | `sc_count()` | A count replayed from first preferences or any later point |
 | `sc_backtest()` | How often replayed counts match the real ones |
-| `sc_notional()` | An election’s votes moved onto other boundaries |
 
 ### Polling places and the Census
 

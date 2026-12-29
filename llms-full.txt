@@ -391,53 +391,6 @@ head(last3[, c("division", "candidate", "party", "share", "rank")])
 
 ---
 
-## `sc_notional()`
-
-**Votes on other boundaries**
-
-Estimates how an election's votes fall on boundaries it was not counted on: new divisions after a redistribution, state electorates, local government areas or any other set of areas built from SA1s.
-
-**Usage**
-
-```r
-sc_notional(
-  booths,
-  votes,
-  regions = NULL,
-  by = c("group", "party"),
-  groups = sc_party_groups()
-)
-```
-
-**Arguments**
-
-- `booths`: Votes by polling place, from `sc_booth_votes()`, with columns `division`, `polling_place_id`, `votes` and `party` or `group`.
-- `votes`: Votes by SA1 and polling place for the same election, from `sc_sa1_votes()`.
-- `regions`: Optional data frame mapping SA1s to regions, with columns `sa1_7` (in the SA1 edition of `votes`: 2021 SA1s for 2025, 2016 SA1s for 2019 and 2022) and `region`, and optionally `weight`, the share of the SA1's voters in that region (1 if not given; an SA1 split between regions has one row per region). SA1s not in `regions` are left out. If `NULL`, each SA1 is its own region.
-- `by`: `"group"` (the default) to count by party group, or `"party"` to count by party code. Two candidates of the same group or party in a division are added together, and so are independents from different divisions that fall in the same region.
-- `groups`: Party groups used when `booths` has no `group` column. See `sc_party_groups()`.
-
-**Returns**
-
-A data frame with one row per region per group (or party) and columns `year`, `division` (the region), `candidate` and `group` (or `party`), `votes` (estimated votes, fractional) and `share` (percent of the region's votes). The AEC's votes by SA1 count every ballot, formal or not, so `votes` runs 5 to 6 per cent above the formal vote; the shares are shares of formal votes.
-
-**Example**
-
-```r
-booths <- data.frame(
-  year = 2025, division = "Wills", polling_place_id = c(1L, 1L, 2L, 2L),
-  party = c("ALP", "GRN", "ALP", "GRN"), votes = c(60, 40, 30, 70)
-)
-votes <- data.frame(
-  year = 2025, division = "Wills", sa1_7 = c("2100101", "2100101", "2100102"),
-  polling_place_id = c(1L, 0L, 2L), votes = c(100, 20, 50)
-)
-regions <- data.frame(sa1_7 = c("2100101", "2100102"), region = c("North", "South"))
-sc_notional(booths, votes, regions)
-```
-
----
-
 ## `sc_party_groups()`
 
 **Party groups used to pool preference flows**
