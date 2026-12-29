@@ -33,7 +33,8 @@ sc_regroup(x, candidates, groups = sc_party_groups())
   optionally `year`, naming the candidates to move. Names must be spelt
   as in `x`; the AEC writes surnames in capitals, as in
   `"Justine ELLIOT"`. Rows for seats that are not in `x` are ignored. A
-  warning lists any other row that matches nobody.
+  warning lists any other row that matches nobody. With two-candidate
+  votes it also lists those who missed the final two.
 
 - groups:
 

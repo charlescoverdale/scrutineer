@@ -48,7 +48,9 @@
 - [`sc_regroup()`](https://charlescoverdale.github.io/scrutineer/reference/sc_regroup.md)
   warns when a name in `candidates` is not in the data. It used to leave
   the counts as they were and say nothing, so “Mandy Nolan”, which the
-  AEC writes “Mandy NOLAN”, stayed with the other independents.
+  AEC writes “Mandy NOLAN”, stayed with the other independents. On
+  two-candidate votes the warning also lists those who missed the final
+  two.
 - [`sc_stages()`](https://charlescoverdale.github.io/scrutineer/reference/sc_stages.md)
   warns when a count skips a stage or gains ballots part way.
 - `aec_dop` had two candidates called “NA ABHIMANYU KUMAR” and “NA
