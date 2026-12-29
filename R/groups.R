@@ -104,7 +104,8 @@ check_groups <- function(groups) {
 #'   `group`, and optionally `year`, naming the candidates to move.
 #'   Names must be spelt as in `x`; the AEC writes surnames in capitals, as in
 #'   `"Justine ELLIOT"`. Rows for seats that are not in `x` are ignored. A
-#'   warning lists any other row that matches nobody.
+#'   warning lists any other row that matches nobody. With two-candidate votes
+#'   it also lists those who missed the final two.
 #' @param groups Party groups used to fill the `group` column when `x` has
 #'   none. See [sc_party_groups()].
 #'
@@ -162,6 +163,6 @@ check_found <- function(x, candidates, lost, use_year) {
   more <- length(who) - 5
   warning("Not found in `x`, so not moved: ", paste(utils::head(who, 5), collapse = ", "),
           if (more > 0) paste(" and", more, "more"),
-          ". Spell names and seats as `x` does, for example \"", x$candidate[1],
-          "\" (", x$division[1], ").", call. = FALSE)
+          ". Either they are not in these counts, or the spelling differs: `x` has, for ",
+          "example, \"", x$candidate[1], "\" (", x$division[1], ").", call. = FALSE)
 }

@@ -58,6 +58,9 @@ test_that("sc_regroup warns about a name or seat it cannot find", {
   expect_warning(sc_regroup(x, pick("Richmnd", "Mandy NOLAN", year = 2025)),
                  "Mandy NOLAN (Richmnd)", fixed = TRUE)
   expect_warning(sc_regroup(x, pick("Richmond", letters[1:8])), "and 3 more")
+  # Someone who missed the final two is spelt correctly
+  final <- x[x$division == "Richmond" & x$party %in% c("ALP", "GRN"), ]
+  expect_warning(sc_regroup(final, pick("Richmond", "Kimberly HONE")), "not in these counts")
   expect_no_warning(y <- sc_regroup(x, pick("Richmond", "Mandy NOLAN")))
   expect_equal(unique(y$candidate[y$group == "LOCAL"]), "Mandy NOLAN")
 })

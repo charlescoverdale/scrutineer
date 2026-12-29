@@ -16,7 +16,8 @@ polling place), with columns \code{division}, \code{candidate} and \code{party} 
 \code{group}, and optionally \code{year}, naming the candidates to move.
 Names must be spelt as in \code{x}; the AEC writes surnames in capitals, as in
 \code{"Justine ELLIOT"}. Rows for seats that are not in \code{x} are ignored. A
-warning lists any other row that matches nobody.}
+warning lists any other row that matches nobody. With two-candidate votes
+it also lists those who missed the final two.}
 
 \item{groups}{Party groups used to fill the \code{group} column when \code{x} has
 none. See \code{\link[=sc_party_groups]{sc_party_groups()}}.}
