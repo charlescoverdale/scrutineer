@@ -74,3 +74,27 @@ test_that("counts with repeated or impossible rows are refused", {
   expect_error(sc_stages(s), "votes")
   expect_error(sc_ncp(st25(), 2.5), "whole number")
 })
+
+test_that("a count that skips a stage or gains ballots gives a warning", {
+  r <- aec_dop[aec_dop$year == 2025 & aec_dop$division == "Richmond", ]
+  expect_no_warning(sc_stages(r))
+  expect_warning(sc_stages(r[r$count != 2, ]), "Richmond goes from count 1 to count 3")
+  grown <- r
+  i <- which(grown$count == 3 & grown$votes > 0)[1]
+  grown$votes[i] <- grown$votes[i] + 5000
+  expect_warning(sc_stages(grown), "rise from 104,952 to 109,952 at count 3")
+  both <- rbind(r, transform(r, division = "Copy"))
+  expect_warning(sc_stages(both[both$count != 2, ]), "1 other contest")
+})
+
+test_that("real counts, rounded shares and ballots running out pass", {
+  expect_no_warning(st <- sc_stages(aec_dop))
+  st$votes <- round(st$share, 1)
+  st$transfer <- NULL
+  expect_no_warning(sc_stages(st))
+  s <- data.frame(division = "X", count = c(0, 0, 0, 1, 1), candidate = c("a", "b", "c", "a", "b"),
+                  party = "IND", votes = c(45, 35, 20, 50, 40))
+  expect_no_warning(sc_stages(s))
+  expect_no_warning(sc_stages(s[0, ]))
+  expect_no_warning(sc_stages(s[s$count == 0, ]))
+})

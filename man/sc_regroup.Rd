@@ -14,7 +14,9 @@ polling place), with columns \code{division}, \code{candidate} and \code{party} 
 
 \item{candidates}{A data frame with columns \code{division}, \code{candidate} and
 \code{group}, and optionally \code{year}, naming the candidates to move.
-Candidate names must match \code{x} exactly.}
+Names must be spelt as in \code{x}; the AEC writes surnames in capitals, as in
+\code{"Justine ELLIOT"}. Rows for seats that are not in \code{x} are ignored. A
+warning lists any other row that matches nobody.}
 
 \item{groups}{Party groups used to fill the \code{group} column when \code{x} has
 none. See \code{\link[=sc_party_groups]{sc_party_groups()}}.}

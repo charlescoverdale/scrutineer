@@ -45,3 +45,37 @@ test_that("every community independent is in the bundled counts", {
     aec_dop$party[match(paste(community_independents$year, community_independents$candidate),
                         paste(aec_dop$year, aec_dop$candidate))] %in% c("IND", "NAFD")))
 })
+
+test_that("sc_regroup warns about a name or seat it cannot find", {
+  x <- aec_dop[aec_dop$year == 2025, ]
+  pick <- function(division, candidate, ...) {
+    data.frame(division = division, candidate = candidate, group = "LOCAL", ...)
+  }
+  # The AEC writes "Mandy NOLAN".
+  expect_warning(y <- sc_regroup(x, pick("Richmond", "Mandy Nolan")),
+                 "Mandy Nolan (Richmond)", fixed = TRUE)
+  expect_false("LOCAL" %in% y$group)
+  expect_warning(sc_regroup(x, pick("Richmnd", "Mandy NOLAN", year = 2025)),
+                 "Mandy NOLAN (Richmnd)", fixed = TRUE)
+  expect_warning(sc_regroup(x, pick("Richmond", letters[1:8])), "and 3 more")
+  expect_no_warning(y <- sc_regroup(x, pick("Richmond", "Mandy NOLAN")))
+  expect_equal(unique(y$candidate[y$group == "LOCAL"]), "Mandy NOLAN")
+})
+
+test_that("sc_regroup says nothing about elections and seats not in the data", {
+  cand <- community_independents
+  expect_no_warning(sc_regroup(aec_dop, cand))
+  for (y in c(2016, 2019, 2022, 2025)) {
+    x <- aec_dop[aec_dop$year == y & aec_dop$count == 0, ]
+    expect_no_warning(sc_regroup(x, cand))
+    for (s in split(x, x$division)) expect_no_warning(sc_regroup(s, cand))
+  }
+})
+
+test_that("a list with years works on counts with none", {
+  x <- sc_stages(data.frame(division = "X", count = 0, candidate = c("a", "b"),
+                            party = "IND", votes = c(60, 40)))
+  y <- sc_regroup(x, data.frame(year = 2026, division = "X", candidate = "a",
+                                group = "LOCAL"))
+  expect_equal(y$group, c("LOCAL", "IND"))
+})

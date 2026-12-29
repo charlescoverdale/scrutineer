@@ -14,6 +14,9 @@
 #' each candidate's votes from one count to the next, and a candidate who
 #' drops out of `x` at a count is taken to be excluded at it.
 #'
+#' Ballots can run out during a count, but none can be added to it. A count
+#' whose total rises, or that skips a count number, gives a warning.
+#'
 #' @param x A data frame. Either the AEC's own file, read with
 #'   `read.csv(file, skip = 1)`, or a data frame with columns `division`, `count` (0 for first preferences),
 #'   `candidate` and `votes`, and optionally `year`, `state`, `party`,
@@ -71,6 +74,7 @@ sc_stages <- function(x, groups = sc_party_groups()) {
   key <- contest_key(x)
   stage <- paste(key, x$count, sep = "\r")
   tot <- stats::ave(x$votes, stage, FUN = sum)
+  check_totals(x, key, stage, tot)
   x$share <- ifelse(tot > 0, 100 * x$votes / tot, NA_real_)
   x$remaining <- as.integer(stats::ave(
     as.numeric(x$count == 0 | x$votes > 0), stage, FUN = sum
@@ -245,6 +249,38 @@ add_transfers <- function(x) {
     s
   })
   do.call(rbind, pieces)
+}
+
+# Warns when a contest skips a count, or gains more than one vote (so that
+# shares and rounded votes pass).
+check_totals <- function(x, key, stage, tot) {
+  first <- which(!duplicated(stage))
+  first <- first[order(key[first], x$count[first])]
+  if (length(first) < 2) return(invisible(x))
+  was <- first[-length(first)]
+  now <- first[-1]
+  same <- key[was] == key[now]
+  others <- function(i) {
+    n <- length(unique(key[now[i]])) - 1
+    if (n > 0) paste0(" (and ", n, " other contest", if (n > 1) "s", ")")
+  }
+  skip <- which(same & x$count[now] - x$count[was] > 1)
+  if (length(skip)) {
+    i <- skip[1]
+    warning("The count for ", x$division[now[i]], " goes from count ", x$count[was[i]],
+            " to count ", x$count[now[i]], others(skip), ". Is a count missing?",
+            call. = FALSE)
+  }
+  grow <- which(same & tot[now] - tot[was] > 1)
+  if (length(grow)) {
+    i <- grow[1]
+    big <- function(v) format(v, big.mark = ",", scientific = FALSE, trim = TRUE)
+    warning("The votes in ", x$division[now[i]], " rise from ", big(tot[was[i]]),
+            " to ", big(tot[now[i]]), " at count ", x$count[now[i]], others(grow),
+            ". Ballots can run out during a count but cannot be added. Check the votes.",
+            call. = FALSE)
+  }
+  invisible(x)
 }
 
 as_stages <- function(x) {

@@ -102,7 +102,9 @@ check_groups <- function(groups) {
 #'   [sc_stages()] or of [sc_booth_votes()].
 #' @param candidates A data frame with columns `division`, `candidate` and
 #'   `group`, and optionally `year`, naming the candidates to move.
-#'   Candidate names must match `x` exactly.
+#'   Names must be spelt as in `x`; the AEC writes surnames in capitals, as in
+#'   `"Justine ELLIOT"`. Rows for seats that are not in `x` are ignored. A
+#'   warning lists any other row that matches nobody.
 #' @param groups Party groups used to fill the `group` column when `x` has
 #'   none. See [sc_party_groups()].
 #'
@@ -131,7 +133,7 @@ sc_regroup <- function(x, candidates, groups = sc_party_groups()) {
     }
     x$group <- sc_group(x$party, groups)
   }
-  use_year <- "year" %in% names(candidates) && "year" %in% names(x)
+  use_year <- "year" %in% names(candidates) && !all(is.na(x$year))
   key <- function(d) {
     if (use_year) paste(d$year, d$division, d$candidate, sep = "\r")
     else paste(d$division, d$candidate, sep = "\r")
@@ -141,6 +143,25 @@ sc_regroup <- function(x, candidates, groups = sc_party_groups()) {
     stop("`candidates` names a candidate more than once.", call. = FALSE)
   }
   hit <- match(key(x), ck)
+  check_found(x, candidates, !ck %in% key(x), use_year)
   x$group[!is.na(hit)] <- candidates$group[hit[!is.na(hit)]]
   x
+}
+
+# A row of `candidates` that matches nobody is fine when its seat is not in `x`:
+# a list can cover more elections or seats. When the seat is there, or the same
+# name is there in another seat, something is misspelt.
+check_found <- function(x, candidates, lost, use_year) {
+  known <- function(col) {
+    k <- function(d) if (use_year) paste(d$year, d[[col]], sep = "\r") else as.character(d[[col]])
+    k(candidates) %in% k(x)
+  }
+  lost <- lost & (known("division") | known("candidate"))
+  if (!any(lost)) return(invisible(x))
+  who <- paste0(candidates$candidate[lost], " (", candidates$division[lost], ")")
+  more <- length(who) - 5
+  warning("Not found in `x`, so not moved: ", paste(utils::head(who, 5), collapse = ", "),
+          if (more > 0) paste(" and", more, "more"),
+          ". Spell names and seats as `x` does, for example \"", x$candidate[1],
+          "\" (", x$division[1], ").", call. = FALSE)
 }
