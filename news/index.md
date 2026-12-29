@@ -72,12 +72,6 @@
   two-candidate-preferred count by polling place for 2025: where the
   estimated final two match, the estimate is off by 1.7 percentage
   points on average.
-- [`sc_notional()`](https://charlescoverdale.github.io/scrutineer/reference/sc_notional.md)
-  moves an election’s votes onto other boundaries (new divisions, state
-  electorates, local government areas) through votes by SA1, ready for
-  [`sc_count()`](https://charlescoverdale.github.io/scrutineer/reference/sc_count.md).
-  Rebuilt on the 2025 divisions, it reproduces each division’s first
-  preference shares to within 0.3 points on average.
 - [`sc_census()`](https://charlescoverdale.github.io/scrutineer/reference/sc_census.md)
   gains `year = 2016`, the Census whose SA1s the AEC’s 2019 and 2022
   votes-by-SA1 files use.
@@ -108,10 +102,7 @@
   with one name in a count, negative or missing votes, a missing count,
   a pair given twice or a missing weight in
   [`sc_as_flows()`](https://charlescoverdale.github.io/scrutineer/reference/sc_as_flows.md),
-  regions that count a voter twice, and numbers that should be whole.
-  [`sc_notional()`](https://charlescoverdale.github.io/scrutineer/reference/sc_notional.md)
-  warns when many of its SA1s have no votes, a sign of the wrong
-  edition.
+  and numbers that should be whole.
 - The README and articles are built from the package. The margins
   article said nine seats were closer than their published margin; it
   now says ten seats that did not look marginal were. The Census and
@@ -125,8 +116,6 @@
   called the effective margin an upper bound. It is one only for the
   flows given: average flows can also make it too small, as in four of
   the 93 New South Wales seats.
-  [`?sc_notional`](https://charlescoverdale.github.io/scrutineer/reference/sc_notional.md)
-  now says how far out its estimates are.
 
 ### Bug fixes
 

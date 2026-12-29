@@ -67,9 +67,7 @@ then set it back to `NULL` when done:
 ## See also
 
 [`sc_count()`](https://charlescoverdale.github.io/scrutineer/reference/sc_count.md)
-to count each polling place,
-[`sc_notional()`](https://charlescoverdale.github.io/scrutineer/reference/sc_notional.md)
-to move the votes onto other boundaries.
+to count each polling place.
 
 ## Examples
 

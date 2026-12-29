@@ -67,23 +67,23 @@
 </h1></div>
 <!-- badges: start -->
 
-<p><strong>scrutineer</strong> finds the seats that were closer than they looked in Australian federal elections, by replaying the count of preferences.</p>
+<p><strong>This package is experimental.</strong> Its margins are estimates made with a new method, not official figures.</p>
+<p>Find the seats that were closer than they looked in Australian federal elections, by replaying the count of preferences.</p>
 <div class="section level2">
-<h2 id="the-margin-on-the-night-is-not-always-the-margin-that-matters">The margin on the night is not always the margin that matters<a class="anchor" aria-label="anchor" href="#the-margin-on-the-night-is-not-always-the-margin-that-matters"></a>
+<h2 id="what-the-package-does">What the package does<a class="anchor" aria-label="anchor" href="#what-the-package-does"></a>
 </h2>
-<p>Australians number every candidate on the ballot paper for the House of Representatives. The candidate with the fewest votes is excluded, their ballots pass to the next choice on each paper, and this repeats until two candidates are left. The published margin of a seat is how far the winner finished above 50 per cent of the vote between those two.</p>
-<p>In a seat with three or four strong candidates, the result can turn earlier, on who comes third. At the 2025 election Labor won Richmond by a published 10.0 points. But with three candidates left, a shift of 1.6 points from Labor to the Greens would have put Labor out, and the Greens or the Nationals would have won.</p>
-<p>The Australian Electoral Commission (AEC) calls a seat marginal when the margin is under 6 points. On the package’s estimates, ten more seats in 2025 were that close without their published margin showing it:</p>
+<p>In elections for the Australian House of Representatives, voters number the candidates in order. The candidate with the fewest votes is excluded and those ballots pass to the next choice. This repeats until two candidates are left. The published margin of a seat is how far the winner finished above 50 per cent.</p>
+<p>In a seat with three or four strong candidates, the result can depend on who comes third. In 2025 Labor won Richmond by a published 10.0 points. With three candidates left, a shift of 1.6 points from Labor to the Greens would have put Labor out, and another party would have won.</p>
+<p><code>scrutineer</code> estimates where each party’s preferences go, from the counts that the Australian Electoral Commission publishes. It then replays the count with small changes, and finds the smallest shift that would have elected somebody else. The chart shows the ten seats in 2025 that had a published margin of 6 points or more but were closer than that on this estimate.</p>
 <div class="float">
 <img src="reference/figures/README-margins.png" alt="Ten 2025 seats had a published margin of 6 points or more but could have changed hands on a smaller shift at an earlier count: Richmond’s published margin was 10.0 points and its effective margin 1.6."><div class="figcaption">Ten 2025 seats had a published margin of 6 points or more but could have changed hands on a smaller shift at an earlier count: Richmond’s published margin was 10.0 points and its effective margin 1.6.</div>
 </div>
-<p><code>scrutineer</code> learns where each party’s preferences go from the counts the AEC publishes, replays counts that never happened, and finds the smallest shift that would have elected someone else.</p>
 </div>
 <div class="section level2">
 <h2 id="how-is-this-different-from-what-already-exists">How is this different from what already exists?<a class="anchor" aria-label="anchor" href="#how-is-this-different-from-what-already-exists"></a>
 </h2>
 <p><a href="https://github.com/charlescoverdale/readaec" class="external-link">readaec</a> downloads election results, and <a href="https://github.com/jforbes14/eechidna" class="external-link">eechidna</a> bundles results and Census data for the elections from 2001 to 2022. Neither replays a count. General packages for preferential voting, such as <a href="https://CRAN.R-project.org/package=prefio" class="external-link">prefio</a>, work from the ballot papers themselves, and the AEC does not publish those for the House of Representatives.</p>
-<p><code>scrutineer</code> works from what is published: how many votes passed from each excluded candidate to those still in. It also joins every polling place to the Census, through the AEC’s count of where each neighbourhood voted.</p>
+<p>We built <code>scrutineer</code> to work from what is published: how many votes passed from each excluded candidate to those still in. It also joins every polling place to the Census, through the AEC’s count of where each neighbourhood voted.</p>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
@@ -251,10 +251,6 @@
 <td><code><a href="reference/sc_backtest.html">sc_backtest()</a></code></td>
 <td>How often replayed counts match the real ones</td>
 </tr>
-<tr>
-<td><code><a href="reference/sc_notional.html">sc_notional()</a></code></td>
-<td>An election’s votes moved onto other boundaries</td>
-</tr>
 </tbody>
 </table>
 </div>
@@ -397,6 +393,7 @@
 <h2 data-toc-skip>Dev status</h2>
 <ul class="list-unstyled">
 <li><a href="https://github.com/charlescoverdale/scrutineer/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/charlescoverdale/scrutineer/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a></li>
+<li><a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="https://img.shields.io/badge/lifecycle-experimental-orange.svg" alt="Lifecycle: experimental"></a></li>
 <li><a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a></li>
 <li><a href="https://creativecommons.org/licenses/by/4.0/" class="external-link"><img src="https://img.shields.io/badge/data-CC%20BY%204.0-blue.svg" alt="Data: CC BY 4.0"></a></li>
 </ul>

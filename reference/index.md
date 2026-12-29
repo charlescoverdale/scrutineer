@@ -39,14 +39,12 @@ Replay counts that never happened and find the margin that matters.
 - [`sc_backtest()`](https://charlescoverdale.github.io/scrutineer/reference/sc_backtest.md)
   : Test a flow model against real counts
 
-## Polling places and boundaries
+## Polling places
 
-Count every polling place, and move votes onto other boundaries.
+Votes at every polling place.
 
 - [`sc_booth_votes()`](https://charlescoverdale.github.io/scrutineer/reference/sc_booth_votes.md)
   : Votes at every polling place
-- [`sc_notional()`](https://charlescoverdale.github.io/scrutineer/reference/sc_notional.md)
-  : Votes on other boundaries
 
 ## Census bridge
 

@@ -1,25 +1,30 @@
 # scrutineer
 
-**scrutineer** finds the seats that were closer than they looked in
-Australian federal elections, by replaying the count of preferences.
+**This package is experimental.** Its margins are estimates made with a
+new method, not official figures.
 
-## The margin on the night is not always the margin that matters
+Find the seats that were closer than they looked in Australian federal
+elections, by replaying the count of preferences.
 
-Australians number every candidate on the ballot paper for the House of
-Representatives. The candidate with the fewest votes is excluded, their
-ballots pass to the next choice on each paper, and this repeats until
-two candidates are left. The published margin of a seat is how far the
-winner finished above 50 per cent of the vote between those two.
+## What the package does
 
-In a seat with three or four strong candidates, the result can turn
-earlier, on who comes third. At the 2025 election Labor won Richmond by
-a published 10.0 points. But with three candidates left, a shift of 1.6
-points from Labor to the Greens would have put Labor out, and the Greens
-or the Nationals would have won.
+In elections for the Australian House of Representatives, voters number
+the candidates in order. The candidate with the fewest votes is excluded
+and those ballots pass to the next choice. This repeats until two
+candidates are left. The published margin of a seat is how far the
+winner finished above 50 per cent.
 
-The Australian Electoral Commission (AEC) calls a seat marginal when the
-margin is under 6 points. On the package’s estimates, ten more seats in
-2025 were that close without their published margin showing it:
+In a seat with three or four strong candidates, the result can depend on
+who comes third. In 2025 Labor won Richmond by a published 10.0 points.
+With three candidates left, a shift of 1.6 points from Labor to the
+Greens would have put Labor out, and another party would have won.
+
+`scrutineer` estimates where each party’s preferences go, from the
+counts that the Australian Electoral Commission publishes. It then
+replays the count with small changes, and finds the smallest shift that
+would have elected somebody else. The chart shows the ten seats in 2025
+that had a published margin of 6 points or more but were closer than
+that on this estimate.
 
 ![Ten 2025 seats had a published margin of 6 points or more but could
 have changed hands on a smaller shift at an earlier count: Richmond’s
@@ -29,10 +34,6 @@ published margin was 10.0 points and its effective margin
 Ten 2025 seats had a published margin of 6 points or more but could have
 changed hands on a smaller shift at an earlier count: Richmond’s
 published margin was 10.0 points and its effective margin 1.6.
-
-`scrutineer` learns where each party’s preferences go from the counts
-the AEC publishes, replays counts that never happened, and finds the
-smallest shift that would have elected someone else.
 
 ## How is this different from what already exists?
 
@@ -44,10 +45,10 @@ as [prefio](https://CRAN.R-project.org/package=prefio), work from the
 ballot papers themselves, and the AEC does not publish those for the
 House of Representatives.
 
-`scrutineer` works from what is published: how many votes passed from
-each excluded candidate to those still in. It also joins every polling
-place to the Census, through the AEC’s count of where each neighbourhood
-voted.
+We built `scrutineer` to work from what is published: how many votes
+passed from each excluded candidate to those still in. It also joins
+every polling place to the Census, through the AEC’s count of where each
+neighbourhood voted.
 
 ## Installation
 
@@ -173,7 +174,6 @@ Nation the smallest share, and the Greens the largest.
 | [`sc_margins()`](https://charlescoverdale.github.io/scrutineer/reference/sc_margins.md) | The published margin, and the smallest shift that changes the winner |
 | [`sc_count()`](https://charlescoverdale.github.io/scrutineer/reference/sc_count.md) | A count replayed from first preferences or any later point |
 | [`sc_backtest()`](https://charlescoverdale.github.io/scrutineer/reference/sc_backtest.md) | How often replayed counts match the real ones |
-| [`sc_notional()`](https://charlescoverdale.github.io/scrutineer/reference/sc_notional.md) | An election’s votes moved onto other boundaries |
 
 ### Polling places and the Census
 
