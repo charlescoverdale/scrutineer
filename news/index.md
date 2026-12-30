@@ -4,6 +4,14 @@
 
 ### Results that change
 
+- [`sc_ncp()`](https://charlescoverdale.github.io/scrutineer/reference/sc_ncp.md)
+  keeps a candidate who is still in the count with no votes, which
+  happens at a few very small polling places. The last three there had
+  one or two rows.
+- [`sc_regroup()`](https://charlescoverdale.github.io/scrutineer/reference/sc_regroup.md)
+  and
+  [`sc_booth_votes()`](https://charlescoverdale.github.io/scrutineer/reference/sc_booth_votes.md)
+  read a factor by its label.
 - [`sc_margins()`](https://charlescoverdale.github.io/scrutineer/reference/sc_margins.md)
   finds the smallest shift. The first version only tried swapping the
   two lowest candidates at each count. In 2025 it reported 9 seats as
