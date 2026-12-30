@@ -145,7 +145,7 @@ sc_regroup <- function(x, candidates, groups = sc_party_groups()) {
   }
   hit <- match(key(x), ck)
   check_found(x, candidates, !ck %in% key(x), use_year)
-  x$group[!is.na(hit)] <- candidates$group[hit[!is.na(hit)]]
+  x$group[!is.na(hit)] <- as.character(candidates$group)[hit[!is.na(hit)]]
   x
 }
 

@@ -104,7 +104,7 @@ booth_votes_tidy <- function(x, year) {
   party[party == ""] <- NA
   name <- trimws(x$PollingPlace)
   out <- data.frame(
-    year = as.integer(year),
+    year = as.integer(as.character(year)),
     state = x$StateAb,
     division = x$DivisionNm,
     polling_place_id = as.integer(x$PollingPlaceID),

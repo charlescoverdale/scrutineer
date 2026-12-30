@@ -77,3 +77,19 @@ test_that("the bundled polling places use the current party groups", {
     }
   }
 })
+
+test_that("a candidate with no votes who is still in the count is among the last three", {
+  b <- data.frame(year = 2025L, state = "ACT", division = "X", polling_place_id = 1L, polling_place = "P",
+                  candidate = c("A", "B", "C", "D"), party = c("ALP", "LP", "GRN", "IND"), votes = c(5, 3, 0, 0))
+  fl <- sc_as_flows(data.frame(from = "IND", to = c("ALP", "LIB", "GRN"), weight = 1))
+  l3 <- sc_ncp(sc_count(b, fl, to = 3), 3)
+  expect_equal(nrow(l3), 3)
+  expect_equal(l3$votes, c(5, 3, 0))
+})
+
+test_that("a factor is read by its label", {
+  expect_equal(unique(booth_votes_tidy(booth_raw(), factor("2025"))$year), 2025L)
+  x <- data.frame(division = "X", year = 2025L, candidate = c("A", "B"), party = c("ALP", "IND"), votes = 2:1)
+  to <- data.frame(division = "X", candidate = "B", group = factor("TEAL"))
+  expect_equal(sc_regroup(x, to)$group, c("ALP", "TEAL"))
+})

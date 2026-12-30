@@ -110,7 +110,8 @@ sc_stages <- function(x, groups = sc_party_groups()) {
 sc_ncp <- function(x, n = 3) {
   x <- as_stages(x)
   n <- check_whole(n, "n", 1)
-  at <- x$remaining == n & (x$count == 0 | x$votes > 0) & !x$excluded
+  # A candidate can still be in the count with no votes at a small polling place
+  at <- x$remaining == n & !x$excluded
   key <- contest_key(x)
   first <- stats::ave(ifelse(at, x$count, Inf), key, FUN = min)
   out <- x[at & x$count == first, , drop = FALSE]

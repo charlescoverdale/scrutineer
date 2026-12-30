@@ -2,6 +2,9 @@
 
 ## Results that change
 
+* `sc_ncp()` keeps a candidate who is still in the count with no votes, which happens at
+  a few very small polling places. The last three there had one or two rows.
+* `sc_regroup()` and `sc_booth_votes()` read a factor by its label.
 * `sc_margins()` finds the smallest shift. The first version only tried swapping
   the two lowest candidates at each count. In 2025 it reported 9 seats as closer
   than their published margin; a full search finds 33. In 24 seats the answer
