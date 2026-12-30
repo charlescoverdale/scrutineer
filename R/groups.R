@@ -134,6 +134,7 @@ sc_regroup <- function(x, candidates, groups = sc_party_groups()) {
     }
     x$group <- sc_group(x$party, groups)
   }
+  x$group <- as.character(x$group) # a factor would not take a new group
   use_year <- "year" %in% names(candidates) && !all(is.na(x$year))
   key <- function(d) {
     if (use_year) paste(d$year, d$division, d$candidate, sep = "\r")

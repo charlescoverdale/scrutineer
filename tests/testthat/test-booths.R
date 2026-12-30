@@ -92,4 +92,6 @@ test_that("a factor is read by its label", {
   x <- data.frame(division = "X", year = 2025L, candidate = c("A", "B"), party = c("ALP", "IND"), votes = 2:1)
   to <- data.frame(division = "X", candidate = "B", group = factor("TEAL"))
   expect_equal(sc_regroup(x, to)$group, c("ALP", "TEAL"))
+  x$group <- factor(c("ALP", "IND"))
+  expect_equal(sc_regroup(x, to)$group, c("ALP", "TEAL"))
 })
