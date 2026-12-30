@@ -260,8 +260,8 @@ Liberals won, to an independent.
 Swap in Victoria's preferences and `r words[nrow(flips)]` seats change hands.
 Labor falls from `r s_own[["ALP"]]` seats to `r s_vic[["ALP"]]`, still a majority,
 and the Coalition rises from `r s_own[["COAL"]]` to `r s_vic[["COAL"]]`. The Greens
-pick up Melbourne and Wills from Labor, and the Liberals take Kooyong and Monash
-from the teals.
+pick up Melbourne and Wills from Labor. The Liberals take Kooyong from the teals,
+and Monash, which they really won in 2025, goes back to them.
 That Labor loses seats is close to certain; exactly which ones is not.
 No first preference changed; only where the ballots went next.
 
@@ -303,7 +303,7 @@ the Coalition between
 Coalition does best with the most recent flows, and better still with
 Victoria's. Any change of flows moves some close seats: older federal flows
 move between `r min(fed_moves)` and `r max(fed_moves)`. Victoria's move
-`r words[nrow(flips)]`, all away from Labor and the teals. The last two rows use
+`r words[nrow(flips)]`, all away from Labor and independents. The last two rows use
 the same votes and the same method, so the gap between them is the preferences.
 
 ## Which seats
@@ -323,9 +323,10 @@ ggplot(s, aes(y = division)) +
                       labels = party_name[intersect(names(party_col), c(s$from, s$to))]) +
   scale_x_continuous(breaks = c(0, 1), labels = c("Won with\nfederal 2025 flows", "Won with\nVictoria's flows"),
                      limits = c(-0.15, 1.55), position = "top") +
-  labs(title = sprintf("%s Labor seats and %s %s seats change hands", tools::toTitleCase(words[sum(flips$from == "ALP")]), words[sum(flips$from == "IND")], if (all(flips$from_group[flips$from == "IND"] == "TEAL")) "teal" else "independent"),
+  labs(title = sprintf("Labor loses %s seats and independents lose %s", words[sum(flips$from == "ALP")], words[sum(flips$from == "IND")]),
        subtitle = "Winner of each seat that changes hands on average flows, and the share of 200 trials in which it does\nonce each seat's preferences are allowed to differ from the average",
-       x = NULL, y = NULL, caption = src) +
+       x = NULL, y = NULL,
+       caption = paste0("The Liberals really won Monash in 2025. The recount with federal flows gives it to an independent.\n", src)) +
   theme_showcase() +
   theme(panel.grid.major = element_blank(), axis.text.y = element_text(colour = ink),
         axis.text.x.top = element_text(colour = ink, lineheight = 1.1),
@@ -341,8 +342,8 @@ in Victoria they reached Labor ahead of the Greens
 `r fmt(pair(vic_raw, "LIB", "ALP", "GRN"), 0)`% of the time, against
 `r fmt(pair(ref, "LIB", "ALP", "GRN"), 0)`% federally.
 
-Kooyong and Monash are teal seats, where the independent needs Labor
-preferences to overtake the Liberal. In this count Labor preferences reach
+Kooyong and Monash each come down to a teal and a Liberal, and the teal needs
+Labor preferences to win. Only Kooyong has a teal member. In this count Labor preferences reach
 Monique Ryan ahead of the Liberal
 `r fmt(pair(flows[["Vic 2026"]], "ALP", "TEAL", "LIB"), 0)`% of the time
 instead of `r fmt(pair(ref, "ALP", "TEAL", "LIB"), 0)`%, and Ryan falls

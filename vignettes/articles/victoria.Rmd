@@ -30,8 +30,8 @@ Liberals won, to an independent.
 Swap in Victoria's preferences and six seats change hands.
 Labor falls from 93 seats to 89, still a majority,
 and the Coalition rises from 43 to 47. The Greens
-pick up Melbourne and Wills from Labor, and the Liberals take Kooyong and Monash
-from the teals.
+pick up Melbourne and Wills from Labor. The Liberals take Kooyong from the teals,
+and Monash, which they really won in 2025, goes back to them.
 That Labor loses seats is close to certain; exactly which ones is not.
 No first preference changed; only where the ballots went next.
 
@@ -48,7 +48,7 @@ the Coalition between
 Coalition does best with the most recent flows, and better still with
 Victoria's. Any change of flows moves some close seats: older federal flows
 move between 4 and 9. Victoria's move
-six, all away from Labor and the teals. The last two rows use
+six, all away from Labor and independents. The last two rows use
 the same votes and the same method, so the gap between them is the preferences.
 
 ## Which seats
@@ -64,8 +64,8 @@ in Victoria they reached Labor ahead of the Greens
 57% of the time, against
 72% federally.
 
-Kooyong and Monash are teal seats, where the independent needs Labor
-preferences to overtake the Liberal. In this count Labor preferences reach
+Kooyong and Monash each come down to a teal and a Liberal, and the teal needs
+Labor preferences to win. Only Kooyong has a teal member. In this count Labor preferences reach
 Monique Ryan ahead of the Liberal
 63% of the time
 instead of 77%, and Ryan falls
