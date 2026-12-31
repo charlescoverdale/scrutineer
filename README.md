@@ -189,7 +189,9 @@ Nation the smallest share, and the Greens the largest.
 
 - **Federal elections only.** The counts for 2016, 2019, 2022 and 2025
   come with the package as `aec_dop`. A state count in the same shape
-  works too.
+  works too, once its parties have the AEC’s codes, such as `"ALP"` and
+  `"LP"`. A code it does not know gives a warning, but one that means
+  another party there does not: see `?sc_party_groups`.
 - **Margins are estimates.** Preferences are averages for each group of
   parties. A seat where they ran far from the average can be closer than
   `sc_margins()` says, or safer. `sc_flows(boot = 200)` adds a range:

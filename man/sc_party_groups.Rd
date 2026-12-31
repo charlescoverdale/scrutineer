@@ -22,9 +22,13 @@ affiliated (\code{NAFD}, or no code) count as independents.
 }
 \details{
 The table covers every party code that stood for the House of
-Representatives from 2016 to 2025. Codes it does not list map to \code{OTH}.
-Edit the returned table and pass it to \code{\link[=sc_group]{sc_group()}} (or to the \code{groups}
-argument of \code{\link[=sc_stages]{sc_stages()}}) to use your own grouping.
+Representatives from 2016 to 2025. Anything it does not list maps to \code{OTH},
+with a warning. Edit the returned table and pass it to \code{\link[=sc_group]{sc_group()}} (or to the
+\code{groups} argument of \code{\link[=sc_stages]{sc_stages()}}) to use your own grouping.
+
+State commissions do not use the AEC's codes. In New South Wales \code{"LAB"} is
+Labor, \code{"LIB"} the Liberals and \code{"CLP"} Country Labor, which here is the Country
+Liberal Party. Give state counts the AEC's codes, or a table of your own, first.
 }
 \examples{
 head(sc_party_groups())

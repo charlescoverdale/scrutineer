@@ -15,11 +15,16 @@ output of \code{\link[=sc_party_groups]{sc_party_groups()}}.}
 }
 \value{
 A character vector of groups, the same length as \code{party}. Codes
-not found in \code{groups} map to \code{OTH}.
+not found in \code{groups} map to \code{OTH}, with a warning that names the first five. Names
+such as \code{"Labor"} are not codes.
 }
 \description{
 Map party codes to flow groups
 }
 \examples{
-sc_group(c("ALP", "LNP", "GVIC", "AJP", "XYZ", NA))
+sc_group(c("ALP", "LNP", "GVIC", "AJP", NA))
+
+# A state count with other names for the parties
+parties <- data.frame(party = c("Labor", "Liberal"), group = c("ALP", "LIB"))
+sc_group(c("Labor", "Liberal", "GRN"), rbind(sc_party_groups(), parties))
 }

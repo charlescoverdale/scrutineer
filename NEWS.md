@@ -40,6 +40,9 @@
   leave the counts as they were and say nothing, so "Mandy Nolan", which the AEC
   writes "Mandy NOLAN", stayed with the other independents. On two-candidate votes
   the warning also lists those who missed the final two.
+* A party that is not in the table of codes gives a warning that names it. "Labor" and
+  "Liberal" used to join the small parties in the group `OTH` without a word, which can
+  change who wins. State commissions have codes of their own: see `?sc_party_groups`.
 * `sc_stages()` warns when a count skips a stage or gains ballots part way.
 * `aec_dop` had two candidates called "NA ABHIMANYU KUMAR" and "NA MERVIN JOSHUA".
   They have a single name, and the missing one had been read as `NA`.

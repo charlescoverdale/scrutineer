@@ -156,7 +156,7 @@ The booths whose voters came from areas with the most graduates gave One Nation 
 
 ### Good to know
 
-- **Federal elections only.** The counts for 2016, 2019, 2022 and 2025 come with the package as `aec_dop`. A state count in the same shape works too.
+- **Federal elections only.** The counts for 2016, 2019, 2022 and 2025 come with the package as `aec_dop`. A state count in the same shape works too, once its parties have the AEC's codes, such as `"ALP"` and `"LP"`. A code it does not know gives a warning, but one that means another party there does not: see `?sc_party_groups`.
 - **Margins are estimates.** Preferences are averages for each group of parties. A seat where they ran far from the average can be closer than `sc_margins()` says, or safer. `sc_flows(boot = 200)` adds a range: for three of the ten seats above (Durack, Lyne and O'Connor) it goes past 6 points.
 - **The party groups are the author's judgement.** All independents are one group, unless you split them with `sc_regroup()`.
 - **Census profiles describe neighbourhoods, not voters.** They say where a polling place's voters live, not who they are.

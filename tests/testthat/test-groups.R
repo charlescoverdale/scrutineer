@@ -4,7 +4,31 @@ test_that("party codes map to groups", {
 })
 
 test_that("missing codes are independents and unknown codes are OTH", {
-  expect_equal(sc_group(c(NA, "", "NOTAPARTY")), c("IND", "IND", "OTH"))
+  expect_no_warning(g <- sc_group(c(NA, "", "XEN")))
+  expect_equal(g, c("IND", "IND", "OTH"))
+  expect_warning(g <- sc_group(c(NA, "ALP", "NOTAPARTY")), '"NOTAPARTY"', fixed = TRUE)
+  expect_equal(g, c("IND", "ALP", "OTH"))
+  expect_warning(sc_group(factor(c("Labor", "ALP"))), '"Labor"', fixed = TRUE)
+  expect_warning(sc_group(paste("Party", 1:8)), "and 3 more")
+})
+
+test_that("party names that are not codes warn, as they can change who wins", {
+  fl <- sc_flows(sc_stages(aec_dop[aec_dop$year == 2025, ]))
+  s <- data.frame(division = "X", candidate = c("A", "B", "C"),
+                  party = c("Labor", "Liberal", "Greens"), votes = c(33, 40, 27))
+  expect_warning(wrong <- sc_count(s, fl), '"Labor", "Liberal", "Greens"', fixed = TRUE)
+  known <- rbind(sc_party_groups(),
+                 data.frame(party = s$party, group = c("ALP", "LIB", "GRN")))
+  expect_no_warning(right <- sc_count(s, fl, groups = known))
+  s$party <- c("ALP", "LP", "GRN")
+  codes <- sc_count(s, fl)
+  winner <- function(d) d$candidate[d$count == max(d$count) & d$elected %in% TRUE]
+  expect_equal(winner(right), "A")
+  expect_equal(right$votes, codes$votes)
+  expect_equal(winner(wrong), "B")
+  s$count <- 0
+  s$party <- c("Labor", "LP", "GRN")
+  expect_warning(sc_stages(s), '"Labor"', fixed = TRUE)
 })
 
 test_that("every party code in the bundled data is in the default table", {

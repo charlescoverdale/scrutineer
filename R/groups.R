@@ -10,9 +10,13 @@
 #' affiliated (`NAFD`, or no code) count as independents.
 #'
 #' The table covers every party code that stood for the House of
-#' Representatives from 2016 to 2025. Codes it does not list map to `OTH`.
-#' Edit the returned table and pass it to [sc_group()] (or to the `groups`
-#' argument of [sc_stages()]) to use your own grouping.
+#' Representatives from 2016 to 2025. Anything it does not list maps to `OTH`,
+#' with a warning. Edit the returned table and pass it to [sc_group()] (or to the
+#' `groups` argument of [sc_stages()]) to use your own grouping.
+#'
+#' State commissions do not use the AEC's codes. In New South Wales `"LAB"` is
+#' Labor, `"LIB"` the Liberals and `"CLP"` Country Labor, which here is the Country
+#' Liberal Party. Give state counts the AEC's codes, or a table of your own, first.
 #'
 #' @return A data frame with columns `party` (the AEC party code) and
 #'   `group`.
@@ -59,14 +63,28 @@ sc_party_groups <- function() {
 #'   output of [sc_party_groups()].
 #'
 #' @return A character vector of groups, the same length as `party`. Codes
-#'   not found in `groups` map to `OTH`.
+#'   not found in `groups` map to `OTH`, with a warning that names the first five. Names
+#'   such as `"Labor"` are not codes.
 #' @export
 #' @examples
-#' sc_group(c("ALP", "LNP", "GVIC", "AJP", "XYZ", NA))
+#' sc_group(c("ALP", "LNP", "GVIC", "AJP", NA))
+#'
+#' # A state count with other names for the parties
+#' parties <- data.frame(party = c("Labor", "Liberal"), group = c("ALP", "LIB"))
+#' sc_group(c("Labor", "Liberal", "GRN"), rbind(sc_party_groups(), parties))
 sc_group <- function(party, groups = sc_party_groups()) {
   check_groups(groups)
   out <- groups$group[match(party, groups$party)]
   out[is.na(party) | party == ""] <- "IND"
+  lost <- unique(as.character(party)[is.na(out)])
+  if (length(lost)) {
+    more <- length(lost) - 5
+    warning("Not in the table of parties, so put in the group \"OTH\" with the small ",
+            "parties: ", paste0('"', utils::head(lost, 5), '"', collapse = ", "),
+            if (more > 0) paste(" and", more, "more"),
+            ". The table has the AEC's codes, such as \"ALP\" and \"LP\". Recode the ",
+            "parties, or add them to the table: see ?sc_group.", call. = FALSE)
+  }
   out[is.na(out)] <- "OTH"
   out
 }
