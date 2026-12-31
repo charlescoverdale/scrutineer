@@ -22,12 +22,17 @@ A data frame with columns `party` (the AEC party code) and `group`.
 ## Details
 
 The table covers every party code that stood for the House of
-Representatives from 2016 to 2025. Codes it does not list map to `OTH`.
-Edit the returned table and pass it to
+Representatives from 2016 to 2025. Anything it does not list maps to
+`OTH`, with a warning. Edit the returned table and pass it to
 [`sc_group()`](https://charlescoverdale.github.io/scrutineer/reference/sc_group.md)
 (or to the `groups` argument of
 [`sc_stages()`](https://charlescoverdale.github.io/scrutineer/reference/sc_stages.md))
 to use your own grouping.
+
+State commissions do not use the AEC's codes. In New South Wales `"LAB"`
+is Labor, `"LIB"` the Liberals and `"CLP"` Country Labor, which here is
+the Country Liberal Party. Give state counts the AEC's codes, or a table
+of your own, first.
 
 ## Examples
 

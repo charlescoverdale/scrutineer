@@ -295,7 +295,7 @@
 </h3>
 <ul>
 <li>
-<strong>Federal elections only.</strong> The counts for 2016, 2019, 2022 and 2025 come with the package as <code>aec_dop</code>. A state count in the same shape works too.</li>
+<strong>Federal elections only.</strong> The counts for 2016, 2019, 2022 and 2025 come with the package as <code>aec_dop</code>. A state count in the same shape works too, once its parties have the AEC’s codes, such as <code>"ALP"</code> and <code>"LP"</code>. A code it does not know gives a warning, but one that means another party there does not: see <code><a href="reference/sc_party_groups.html">?sc_party_groups</a></code>.</li>
 <li>
 <strong>Margins are estimates.</strong> Preferences are averages for each group of parties. A seat where they ran far from the average can be closer than <code><a href="reference/sc_margins.html">sc_margins()</a></code> says, or safer. <code>sc_flows(boot = 200)</code> adds a range: for three of the ten seats above (Durack, Lyne and O’Connor) it goes past 6 points.</li>
 <li>

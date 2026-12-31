@@ -59,6 +59,11 @@
   AEC writes “Mandy NOLAN”, stayed with the other independents. On
   two-candidate votes the warning also lists those who missed the final
   two.
+- A party that is not in the table of codes gives a warning that names
+  it. “Labor” and “Liberal” used to join the small parties in the group
+  `OTH` without a word, which can change who wins. State commissions
+  have codes of their own: see
+  [`?sc_party_groups`](https://charlescoverdale.github.io/scrutineer/reference/sc_party_groups.md).
 - [`sc_stages()`](https://charlescoverdale.github.io/scrutineer/reference/sc_stages.md)
   warns when a count skips a stage or gains ballots part way.
 - `aec_dop` had two candidates called “NA ABHIMANYU KUMAR” and “NA

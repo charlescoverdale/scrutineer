@@ -23,10 +23,15 @@ sc_group(party, groups = sc_party_groups())
 ## Value
 
 A character vector of groups, the same length as `party`. Codes not
-found in `groups` map to `OTH`.
+found in `groups` map to `OTH`, with a warning that names the first
+five. Names such as `"Labor"` are not codes.
 
 ## Examples
 
 ``` r
-sc_group(c("ALP", "LNP", "GVIC", "AJP", "XYZ", NA))
+sc_group(c("ALP", "LNP", "GVIC", "AJP", NA))
+
+# A state count with other names for the parties
+parties <- data.frame(party = c("Labor", "Liberal"), group = c("ALP", "LIB"))
+sc_group(c("Labor", "Liberal", "GRN"), rbind(sc_party_groups(), parties))
 ```
